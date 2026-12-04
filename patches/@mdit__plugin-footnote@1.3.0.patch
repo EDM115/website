@@ -1,0 +1,21 @@
+diff --git a/dist/index.d.ts b/dist/index.d.ts
+index 434ccb9..2a70103 100644
+--- a/dist/index.d.ts
++++ b/dist/index.d.ts
+@@ -1,5 +1,5 @@
+-import { PluginWithOptions } from "@mdit/helper";
+-import { Env, Token } from "markdown-it";
++import type { PluginWithOptions } from "@mdit/helper";
++import type { MarkdownExitEnv, Token } from "markdown-exit";
+ /**
+  * Options of `@mdit/plugin-footnote`.
+  *
+@@ -112,7 +112,7 @@ interface FootnoteBlockOpenMeta {
+   /** Class of the footnote list. / 脚注列表的类名。 */
+   listClass: string;
+ }
+-interface FootNoteEnv extends Env {
++interface FootNoteEnv extends MarkdownExitEnv {
+   docId?: string;
+   footnotes?: {
+     label?: string;

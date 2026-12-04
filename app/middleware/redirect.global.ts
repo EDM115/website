@@ -59,4 +59,6 @@ export default defineNuxtRouteMiddleware((to, _from) => {
       })
     }
   }
+
+  return undefined
 })

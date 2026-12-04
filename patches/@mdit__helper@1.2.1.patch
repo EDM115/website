@@ -1,14 +1,23 @@
 diff --git a/dist/index.d.ts b/dist/index.d.ts
-index d2a67b01e15df4bc08850c0766c70242c76de92e..c672b84644772ed212fc210ff449edfcf4a031f7 100644
+index ef949c4..bec5d1e 100644
 --- a/dist/index.d.ts
 +++ b/dist/index.d.ts
 @@ -1,4 +1,4 @@
 -import { MarkdownIt, StateBlock, StateCore, StateInline } from "markdown-it";
 +import type { MarkdownExit, StateBlock, StateCore, StateInline } from "markdown-exit";
- //#region src/dedent.d.ts
  /**
-  * Removes common leading whitespace from each line in the given text.
-@@ -52,7 +52,7 @@ export declare const UNESCAPE_RE: RegExp;
+  * Removes the common leading whitespace from each line.
+  *
+@@ -84,7 +84,7 @@ export type RuleScope = "block" | "core" | "inline";
+  * @param scope - Ruler to check; defaults to all three / 要检测的 ruler，默认检测三者
+  * @returns Whether the rule is registered / 规则是否已注册
+  */
+-export declare const hasRule: (md: MarkdownIt, ruleName: string, scope?: RuleScope) => boolean;
++export declare const hasRule: (md: MarkdownExit, ruleName: string, scope?: RuleScope) => boolean;
+ /**
+  * Default patterns of files that must never be read.
+  *
+@@ -116,7 +116,7 @@ export declare const isSensitiveFile: (path: string, patterns?: readonly (string
   *
   * @param md - MarkdownIt instance / MarkdownIt 实例
   */
@@ -17,7 +26,7 @@ index d2a67b01e15df4bc08850c0766c70242c76de92e..c672b84644772ed212fc210ff449edfc
  /**
   * Plugin with options.
   *
-@@ -61,7 +61,7 @@ type PluginSimple = (md: MarkdownIt) => void;
+@@ -125,7 +125,7 @@ type PluginSimple = (md: MarkdownIt) => void;
   * @param md - MarkdownIt instance / MarkdownIt 实例
   * @param options - Plugin options / 插件选项
   */

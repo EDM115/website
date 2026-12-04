@@ -168,7 +168,6 @@ export default defineNuxtConfig({
   experimental: {
     asyncContext: true,
     buildCache: true,
-    clientFallback: true,
     clientNodeCompat: true,
     crossOriginPrefetch: true,
     defaults: { nuxtLink: {
@@ -185,6 +184,7 @@ export default defineNuxtConfig({
     parseErrorData: true,
     prefetchPreloadTags: true,
     sharedPrerenderData: true,
+    staticRoutes: true,
     typedPages: true,
     typescriptPlugin: true,
     viewTransition: false,
@@ -581,6 +581,7 @@ export default defineNuxtConfig({
   seo: { automaticDefaults: false },
   sitemap: {
     cacheMaxAgeSeconds: 432000,
+    xsl: true,
     zeroRuntime: true,
   },
   skewProtection: false,

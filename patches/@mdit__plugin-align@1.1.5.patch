@@ -1,10 +1,9 @@
 diff --git a/dist/index.d.ts b/dist/index.d.ts
-index fb33aa3d4e4553f5797f3da95089baf79f1b1e45..0bc90600c61de74651c672166da8ed969a6eed95 100644
+index 3d40b5c..d7b7520 100644
 --- a/dist/index.d.ts
 +++ b/dist/index.d.ts
-@@ -1,4 +1,4 @@
+@@ -1,2 +1,2 @@
 -import { PluginSimple } from "@mdit/helper";
 +import type { PluginSimple } from "@mdit/helper";
- //#region src/plugin.d.ts
  export declare const align: PluginSimple;
- //#endregion
+\ No newline at end of file

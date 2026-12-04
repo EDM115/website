@@ -1,10 +1,9 @@
 diff --git a/dist/index.d.ts b/dist/index.d.ts
-index 3111d3a722d5b96db14ce1241e52f4d49cc98a58..a64b42aaf65376404565c7d48a5c347cbfbc8555 100644
+index cb3074b..37e3c7a 100644
 --- a/dist/index.d.ts
 +++ b/dist/index.d.ts
-@@ -1,4 +1,4 @@
+@@ -1,2 +1,2 @@
 -import { PluginSimple } from "@mdit/helper";
 +import type { PluginSimple } from "@mdit/helper";
- //#region src/plugin.d.ts
  export declare const imgLazyload: PluginSimple;
- //#endregion
+\ No newline at end of file

@@ -1,5 +1,21 @@
 [
   {
+    "id": 49,
+    "name": "zed-industries/extensions",
+    "description": "Add embedded-languages-lsp",
+    "type": "pr",
+    "state": "open",
+    "link": "https://github.com/zed-industries/extensions/pull/8528"
+  },
+  {
+    "id": 48,
+    "name": "ramensoftware/windhawk-mods",
+    "description": "feat(taskbar-multi-tray): release 1.4.0",
+    "type": "pr",
+    "state": "merged",
+    "link": "https://github.com/ramensoftware/windhawk-mods/pull/8022"
+  },
+  {
     "id": 47,
     "name": "baliestri/pinentry-for-windows",
     "description": "fix(pinentry): handle localized GnuPG prompt encoding",
@@ -374,6 +390,22 @@
     "type": "pr",
     "state": "merged",
     "link": "https://github.com/TheCaduceus/WARP-UNLIMITED-ADVANCED/pull/30"
+  },
+  {
+    "id": 105,
+    "name": "openai/codex",
+    "description": "[BUG] The message shown when the reasoning is collapsed is the first answer of the model, not its final answer (ONLY when a Stop hook is triggered)",
+    "type": "issue",
+    "state": "open",
+    "link": "https://github.com/openai/codex/issues/65272"
+  },
+  {
+    "id": 104,
+    "name": "ramensoftware/windhawk-mods",
+    "description": "[taskbar-multi-tray] Incomplete system-icons duplication",
+    "type": "issue",
+    "state": "closed",
+    "link": "https://github.com/ramensoftware/windhawk-mods/issues/7624"
   },
   {
     "id": 103,

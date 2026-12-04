@@ -1,11 +1,13 @@
 diff --git a/types/index.d.ts b/types/index.d.ts
-index dea877ba8ac3f5a23c0938d588549f66d8f4afd5..334de1043e443a9f06bd47b56d610ea0cdf99fe9 100644
+index cfc3a3b..334de10 100644
 --- a/types/index.d.ts
 +++ b/types/index.d.ts
-@@ -1,6 +1,8 @@
--import MarkdownIt from 'markdown-it';
--import { default as MarkdownItToken } from 'markdown-it/lib/token.mjs';
--import { default as MarkdownItState} from 'markdown-it/lib/rules_core/state_core.mjs';
+@@ -1,8 +1,8 @@
+-import MarkdownItConstructor from 'markdown-it';
+-
+-type MarkdownIt = InstanceType<typeof MarkdownItConstructor>;
+-type MarkdownItState = InstanceType<MarkdownIt['core']['State']>;
+-type MarkdownItToken = InstanceType<MarkdownItState['Token']>;
 +import type {
 +  MarkdownExit,
 +  Token as MarkdownItToken,
@@ -14,7 +16,7 @@ index dea877ba8ac3f5a23c0938d588549f66d8f4afd5..334de1043e443a9f06bd47b56d610ea0
  
  declare namespace anchor {
    export type Token = MarkdownItToken
-@@ -70,6 +72,6 @@ declare namespace anchor {
+@@ -72,6 +72,6 @@ declare namespace anchor {
    };
  }
  

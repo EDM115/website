@@ -42,11 +42,11 @@ interface PolychromeWorkerControlMessage {
   type: "start" | "stop";
 }
 
-type PolychromeWorkerMessage
-  = | PolychromeWorkerInitMessage
-    | PolychromeWorkerResizeMessage
-    | PolychromeWorkerSetIntensityMessage
-    | PolychromeWorkerControlMessage
+type PolychromeWorkerMessage =
+  | PolychromeWorkerInitMessage
+  | PolychromeWorkerResizeMessage
+  | PolychromeWorkerSetIntensityMessage
+  | PolychromeWorkerControlMessage
 
 interface PolychromeWorkerConfig<State> {
   loadWasm: (baseURL: string) => Promise<PolychromeWasmInstance | null>;
