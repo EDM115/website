@@ -97,67 +97,78 @@ sudo apt install nginx-module-njs
 ```
 Prepare for Brotli compression (optional but recommended) :
 ```zsh
-sudo apt install brotli build-essential git ca-certificates wget libpcre2-dev zlib1g-dev libssl-dev
-# Get NGINX's version
-nginx -V  # here 1.30.7, note the flags
-mkdir -p /tmp/nginx-brotli-build
-cd /tmp/nginx-brotli-build
-wget http://nginx.org/download/nginx-1.30.7.tar.gz
-tar xf nginx-1.30.7.tar.gz
-git clone https://github.com/google/ngx_brotli.git
-cd ngx_brotli
-git submodule update --init --recursive
-# Run configure with the EXACT flags you had, plus the brotli module on top
-# Check for "adding module in /tmp/nginx-brotli-build/ngx_brotli" & "+ ngx_brotli was configured" in the output. Example :
-cd /tmp/nginx-brotli-build/nginx-1.30.7
-./configure \
-  --prefix=/etc/nginx \
-  --sbin-path=/usr/sbin/nginx \
-  --modules-path=/usr/lib/nginx/modules \
-  --conf-path=/etc/nginx/nginx.conf \
-  --error-log-path=/var/log/nginx/error.log \
-  --http-log-path=/var/log/nginx/access.log \
-  --pid-path=/run/nginx.pid \
-  --lock-path=/run/nginx.lock \
-  --http-client-body-temp-path=/var/cache/nginx/client_temp \
-  --http-proxy-temp-path=/var/cache/nginx/proxy_temp \
-  --http-fastcgi-temp-path=/var/cache/nginx/fastcgi_temp \
-  --http-uwsgi-temp-path=/var/cache/nginx/uwsgi_temp \
-  --http-scgi-temp-path=/var/cache/nginx/scgi_temp \
-  --user=nginx \
-  --group=nginx \
-  --with-compat \
-  --with-file-aio \
-  --with-threads \
-  --with-http_addition_module \
-  --with-http_auth_request_module \
-  --with-http_dav_module \
-  --with-http_flv_module \
-  --with-http_gunzip_module \
-  --with-http_gzip_static_module \
-  --with-http_mp4_module \
-  --with-http_random_index_module \
-  --with-http_realip_module \
-  --with-http_secure_link_module \
-  --with-http_slice_module \
-  --with-http_ssl_module \
-  --with-http_stub_status_module \
-  --with-http_sub_module \
-  --with-http_v2_module \
-  --with-http_v3_module \
-  --with-mail \
-  --with-mail_ssl_module \
-  --with-stream \
-  --with-stream_realip_module \
-  --with-stream_ssl_module \
-  --with-stream_ssl_preread_module \
-  --with-cc-opt='-g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/home/builder/debuild/nginx-1.30.7/debian/debuild-base/nginx-1.30.7=. -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/home/builder/debuild/nginx-1.30.7/debian/debuild-base/nginx-1.30.7=/usr/src/nginx-1.30.7-1~noble -fPIC' \
-  --with-ld-opt='-Wl,-Bsymbolic-functions -flto=auto -ffat-lto-objects -Wl,-z,relro -Wl,-z,now -Wl,--as-needed -pie' \
-  --add-dynamic-module=/tmp/nginx-brotli-build/ngx_brotli
-make modules
-# Install the files
-sudo cp objs/ngx_http_brotli_filter_module.so /usr/lib/nginx/modules/
-sudo cp objs/ngx_http_brotli_static_module.so /usr/lib/nginx/modules/
+sudo apt install brotli build-essential cmake git ca-certificates wget libpcre2-dev zlib1g-dev libssl-dev python3
+
+(
+  set -euo pipefail
+
+  NGINX_VERSION="$(nginx -v 2>&1 | sed 's|nginx version: nginx/||')"
+  BUILD_DIR="$(mktemp -d /tmp/nginx-brotli-build.XXXXXX)"
+
+  echo "NGINX version: $NGINX_VERSION"
+  echo "Build directory: $BUILD_DIR"
+
+  cd "$BUILD_DIR"
+
+  # Download matching NGINX sources
+  wget "https://nginx.org/download/nginx-${NGINX_VERSION}.tar.gz"
+  tar xf "nginx-${NGINX_VERSION}.tar.gz"
+
+  # Download Brotli module and its dependencies
+  git clone --recurse-submodules https://github.com/google/ngx_brotli.git
+
+  # Compile the Brotli library
+  cmake \
+    -S "$BUILD_DIR/ngx_brotli/deps/brotli" \
+    -B "$BUILD_DIR/ngx_brotli/deps/brotli/out" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_SHARED_LIBS=OFF \
+    -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+
+  cmake --build "$BUILD_DIR/ngx_brotli/deps/brotli/out" \
+    --config Release \
+    --target brotlienc \
+    --parallel "$(nproc)"
+
+  # Configure NGINX using the installed binary's exact flags
+  cd "$BUILD_DIR/nginx-${NGINX_VERSION}"
+
+  python3 - "$BUILD_DIR/ngx_brotli" <<'PY'
+import shlex
+import subprocess
+import sys
+
+output = subprocess.check_output(
+    ["nginx", "-V"],
+    stderr=subprocess.STDOUT,
+    text=True,
+)
+
+flags = shlex.split(
+    output.split("configure arguments:", 1)[1].strip()
+)
+
+subprocess.run(
+    [
+        "./configure",
+        *flags,
+        f"--add-dynamic-module={sys.argv[1]}",
+    ],
+    check=True,
+)
+PY
+
+  # Build only the dynamic modules
+  make -j"$(nproc)" modules
+
+  # Back up previous Brotli modules
+  sudo cp -a /usr/lib/nginx/modules "/root/nginx-modules-backup-$(date +%F-%H%M%S)"
+
+  # Install newly compiled modules
+  sudo install -m 644 objs/ngx_http_brotli_filter_module.so objs/ngx_http_brotli_static_module.so /usr/lib/nginx/modules/
+
+  echo "Brotli modules built and installed successfully"
+)
 ```
 > [!CAUTION]  
 > You will need to redo all that on **each NGINX update** !
@@ -207,6 +218,19 @@ http {
 
   gzip on;
   gzip_vary on;
+  gzip_comp_level 6;
+  gzip_types
+    text/plain
+    text/css
+    text/xml
+    text/markdown
+    application/xml
+    application/json
+    application/javascript
+    application/atom+xml
+    application/rss+xml
+    image/svg+xml;
+
   # Only if Brotli is available
   brotli on;
   brotli_static on;
@@ -214,13 +238,14 @@ http {
   brotli_types
     text/plain
     text/css
-    # text/html
+    text/markdown
     text/xml
     application/xml
     application/json
     application/javascript
+    application/atom+xml
+    application/rss+xml
     image/svg+xml;
-  #
 
   server_tokens off;
 
