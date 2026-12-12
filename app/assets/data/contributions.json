@@ -996,7 +996,7 @@
     "name": "oven-sh/bun",
     "description": "[BUG] Can't upgrade bun on windows if its install directory is symlinked to another drive",
     "type": "issue",
-    "state": "open",
+    "state": "ignored",
     "link": "https://github.com/oven-sh/bun/issues/15279"
   },
   {
