@@ -500,7 +500,7 @@
     "name": "microsoft/vscode",
     "description": "[BUG] No results returned for the fileSearch tool when querying a network drive, works fine when ommited",
     "type": "issue",
-    "state": "open",
+    "state": "ignored",
     "link": "https://github.com/microsoft/vscode/issues/317771"
   },
   {
