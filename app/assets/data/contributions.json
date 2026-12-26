@@ -60,7 +60,7 @@
     "name": "actions/runner-images",
     "description": "[Windows] Disable the first-logon privacy experience on ARM64 images",
     "type": "pr",
-    "state": "open",
+    "state": "closed",
     "link": "https://github.com/actions/runner-images/pull/14673"
   },
   {
@@ -396,7 +396,7 @@
     "name": "openai/codex",
     "description": "[BUG] The message shown when the reasoning is collapsed is the first answer of the model, not its final answer (ONLY when a Stop hook is triggered)",
     "type": "issue",
-    "state": "open",
+    "state": "ignored",
     "link": "https://github.com/openai/codex/issues/65272"
   },
   {
@@ -492,7 +492,7 @@
     "name": "antfu/ghfs",
     "description": "Saved replies does indeed have an API",
     "type": "issue",
-    "state": "open",
+    "state": "ignored",
     "link": "https://github.com/antfu/ghfs/issues/60"
   },
   {
