@@ -1,62 +1,165 @@
+@use "sass:map";
 @use "variables";
 
-@mixin counter-reset-start($max: 20) {
-  @for $i from 1 through $max {
-    &[start="#{$i}"] {
-      counter-reset: item #{$i - 1};
-    }
-  }
-}
-
-@mixin nested-ol($level: 1) {
-  > li {
-    @if $level == 1 {
-      margin-left: 0rem;
-    } @else {
-      margin-left: 1rem;
-    }
-
-    > ol {
-      @if $level < 6 {
-        @include nested-ol($level + 1);
-      }
-    }
-  }
-}
-
-@mixin nested-ul($level: 1) {
-  > li {
-    margin-left: 1rem;
-
-    > ul {
-      @if $level < 6 {
-        @include nested-ul($level + 1);
-      }
-    }
-  }
-}
-
-body,
 html {
-  margin: 0;
-  font-family: "Twemoji Country Flags", "Inter", sans-serif;
-  font-feature-settings: "liga" 1, "calt" 1, "case" 1, "ccmp" 1, "cpsp" 1,
-    "cv01" 1, "cv05" 1, "cv08" 1, "cv10" 1, "dlig" 1, "frac" 1, "ss01" 1,
-    "ss02" 1, "ss07" 1, "ss08" 1, "tnum" 0, "zero" 1;
-  background-color: var(--bg);
+  scroll-padding-top: calc(var(--bar-height) + 1rem);
+  font-family: var(--font-body);
+  font-feature-settings: "liga" 1, "calt" 1, "case" 0, "ccmp" 1, "cpsp" 1, "cv01" 1, "cv05" 1, "cv08" 1, "cv10" 1, "dlig" 1, "frac" 1, "ss01" 1, "ss02" 1, "ss07" 1, "ss08" 1, "tnum" 0, "zero" 1;
+  background: var(--bg);
   color: var(--text);
-  min-height: 100%;
-  background-image: var(--gradient-hero);
-  background-attachment: fixed;
-  background-size: cover;
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-color: var(--line) var(--bg);
+    scrollbar-width: thin;
+  }
 }
 
-main {
-  max-width: 100%;
-  padding-bottom: 1rem;
-  flex: 1 0 auto;
-  display: block;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 10px;
+
+  &:hover {
+    background: var(--sun);
+  }
+}
+
+body {
+  min-height: 100svh;
+  caret-color: var(--primary);
+
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--gradient-hero);
+    pointer-events: none;
+  }
+}
+
+.wrap {
+  width: min(var(--page-width), 100% - var(--gutter) * 2);
+  margin-inline: auto;
+}
+
+// Keep the outgoing page's spacing intact until its transition has finished
+main > .wrap {
+  padding-block: calc(var(--bar-height) + clamp(2.5rem, 5vw, 5rem)) var(--section-space);
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  font-size: 0.95rem;
+  font-weight: 580;
+  color: var(--primary-text);
+
+  svg {
+    width: 1.17em;
+    height: 1.17em;
+    transition: transform 200ms ease;
+  }
+
+  &:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
+}
+
+main[tabindex="-1"]:focus {
+  outline: none;
+}
+
+:root::selection {
+  color: var(--on-primary);
+  background-color: var(--primary);
+}
+
+a::selection,
+a *::selection {
+  color: var(--text);
+  background-color: color-mix(in srgb, var(--primary) 36%, var(--bg));
+}
+
+br::selection {
+  background-color: transparent;
+}
+
+// Trim the trailing selection highlight on text, without adding an item to a grid or a space before punctuation in prose
+:where(p, h1, h2, h3, h4, h5, h6, li > br, dt, summary > code, .ui-btn--inside-text:not(:has(> [aria-hidden="true"]:last-child)), .blog-post .meta, .post-preview .direction, .location)::after,
+:where(a, li, span, strong, time):where(:not(:empty, :has(> :not(svg)), .markdown-body *, p *, .blog-post .meta *, .ui-tooltip, .sr-only, [aria-hidden="true"], [aria-hidden="true"] *))::after,
+.markdown-body :where(li, button, span:not(.hljs *, span[class^="katex-"] span, .ui-tooltip, [aria-hidden="true"], [aria-hidden="true"] *))::after {
+  content: "\A\A";
+  display: contents;
+  // Collapse only the generated breaks, even when the paragraph preserves newlines
+  white-space: normal;
+}
+
+:root.theme-transition {
+  // Keep rolling counters live while the circular reveal still shows the old page
+  .odometer-animating {
+    view-transition-name: match-element;
+    view-transition-class: odometer;
+    transition: color 280ms ease, background-color 280ms ease, border-color 280ms ease;
+
+    .odometer-digit {
+      transition: background-color 280ms ease;
+    }
+  }
+
+  &::view-transition-old(.odometer) {
+    display: none;
+  }
+
+  &::view-transition-new(.odometer) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  
+  .site-header .theme-icon {
+    view-transition-name: theme-icon;
+  }
+
+  &::view-transition-old(theme-icon) {
+    animation: theme-roll-out 280ms ease-in both;
+  }
+
+  &::view-transition-new(theme-icon) {
+    animation: theme-roll-in 360ms ease-out 90ms both;
+  }
+}
+
+@keyframes theme-roll-out {
+  to { transform: rotate(120deg) scale(0.35); opacity: 0; }
+}
+
+@keyframes theme-roll-in {
+  from { transform: rotate(-120deg) scale(0.35); opacity: 0; }
 }
 
 // Credits to https://github.com/rudrodip/theme-toggle-effect
@@ -103,38 +206,137 @@ main {
   }
 }
 
-.app-bg {
-  position: fixed;
-  inset: 0;
-  width: fit-content;
-  height: fit-content;
-  pointer-events: none;
-  z-index: -2;
+:root.panorama-transition {
+  --shadow-time: 150ms;
+  --zoom-time: 430ms;
+  --zoom-curve: ease-in-out;
+  --zoom-delay: var(--shadow-time);
+  --shadow-delay: 0ms;
+  --shade-direction: normal;
+
+  .skyline .artwork {
+    view-transition-name: rouen;
+  }
+
+  .skyline:not(:has(.panorama[open])) .landscape,
+  .panorama[open] .pan {
+    view-transition-name: rouen-tint;
+  }
+
+  &:not(:has(.panorama[open])) {
+    --zoom-delay: 0ms;
+    --shadow-delay: var(--zoom-time);
+    --shade-direction: reverse;
+
+    .site-header {
+      view-transition-name: rouen-header;
+    }
+
+    .composition {
+      view-transition-name: rouen-intro;
+    }
+  }
+
+  .panorama[open] .controls {
+    view-transition-name: rouen-controls;
+  }
+
+  &::view-transition-group(rouen),
+  &::view-transition-group(rouen-tint) {
+    animation-duration: var(--zoom-time);
+    animation-timing-function: var(--zoom-curve);
+    animation-delay: var(--zoom-delay);
+    animation-fill-mode: both;
+  }
+
+  &::view-transition-group(rouen-tint) {
+    z-index: 1;
+  }
+
+  // The two views use different parallax offsets. Move one live scene instead of blending two sets of sprites
+  &::view-transition-old(rouen) {
+    animation: none;
+    opacity: 0;
+  }
+
+  &::view-transition-new(rouen) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  // Extend the solid end of the fade over the page before zooming, then draw it back last on exit
+  &::view-transition-image-pair(rouen-tint) {
+    box-shadow: 0 0 0 100vmax var(--bg);
+    animation: rouen-shadow var(--shadow-time) ease-out var(--shadow-delay) var(--shade-direction) both;
+  }
+
+  &::view-transition-old(rouen-tint),
+  &::view-transition-new(rouen-tint) {
+    // Overlap the edges by a pixel to absorb rounding at fractional zoom levels
+    top: -1px;
+    height: calc(100% + 2px);
+    object-fit: fill;
+  }
+
+  // The fullscreen scroller supplies the final bounds, keep its scrollbar out of the moving shade
+  &:has(.panorama[open])::view-transition-new(rouen-tint),
+  &:not(:has(.panorama[open]))::view-transition-old(rouen-tint) {
+    animation: none;
+    opacity: 0;
+  }
+
+  &::view-transition-image-pair(rouen) {
+    animation: rouen-crop var(--zoom-time) var(--zoom-curve) var(--zoom-delay) var(--shade-direction) both;
+  }
+
+  &:has(.panorama[open])::view-transition-old(rouen-tint) {
+    animation: rouen-clear 150ms ease-in var(--zoom-time) both;
+  }
+
+  &:not(:has(.panorama[open]))::view-transition-new(rouen-tint) {
+    animation: rouen-clear 150ms ease-in reverse both;
+  }
+
+  &:has(.panorama[open])::view-transition-old(root),
+  &:has(.panorama[open])::view-transition-new(root) {
+    animation-delay: var(--shadow-time);
+    animation-fill-mode: both;
+  }
+
+  @each $layer in rouen-header, rouen-intro, rouen-controls {
+    &::view-transition-group(#{$layer}) {
+      z-index: 2;
+    }
+
+    &::view-transition-old(#{$layer}) {
+      animation: rouen-fade 190ms ease-in both;
+    }
+
+    &::view-transition-new(#{$layer}) {
+      animation: rouen-fade 280ms ease-out 220ms reverse both;
+    }
+  }
 }
 
-.app-bg::before {
-  content: "";
-  position: absolute;
-  inset: -10lvh;
-  background: var(--gradient-hero);
-  filter: blur(40px) saturate(140%);
+@keyframes rouen-shadow {
+  from { clip-path: inset(0 calc(-1 * var(--page-scrollbar)) 0 0); }
+  to { clip-path: inset(0 calc(-1 * var(--page-scrollbar)) calc(-1 * var(--rouen-gap)) 0); }
 }
 
-.app-bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-      60rem 30rem at 50% -10%,
-      rgb(255 255 255 / 06%),
-      transparent
-    ),
-    radial-gradient(
-      50rem 26rem at 10% 110%,
-      rgb(255 255 255 / 04%),
-      transparent
-    );
-  mix-blend-mode: overlay;
+@keyframes rouen-crop {
+  from { clip-path: inset(0 0 var(--rouen-crop)); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes rouen-clear {
+  to { opacity: 0; }
+}
+
+@keyframes rouen-fade {
+  to {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
 }
 
 .glass {
@@ -144,158 +346,19 @@ main {
   box-shadow: var(--glass-shadow);
 }
 
-.frost {
-  background: var(--glass-bg-strong);
-  backdrop-filter: var(--backdrop-filter);
-  border: var(--glass-border);
-  box-shadow: var(--glass-shadow);
-}
-
-.navbar-glass {
-  background: rgb(from var(--surface) r g b / 40%);
-  backdrop-filter: var(--backdrop-filter);
-  border-bottom: 1px solid rgb(255 255 255 / 10%);
-}
-
-.ui-app-bar.navbar-glass {
-  background: rgb(from var(--surface) r g b / 40%) !important;
-  box-shadow: var(--glass-shadow) !important;
-}
-
-.centered-stack-home {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 1rem;
-}
-
-.centered-stack-blog {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-}
-
-.hero {
-  padding-block: clamp(1rem, 3vw, 3rem);
-}
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-  align-items: start;
-}
-
-.hero-left {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: sticky;
-  top: 0;
-  height: calc(100svh - 5rem);
-}
-
-.hero-image {
-  border-radius: 24px;
-  max-width: 100%;
-}
-
-.hero-right {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.hero-about {
-  margin-top: 0.25rem;
-}
-
-@media (max-width: 900px) {
-  .hero-grid {
-    grid-template-columns: 1fr;
-    padding-inline: 1rem;
-  }
-
-  .hero-left {
-    position: static;
-    height: auto;
-  }
-}
-
-.gradient-text {
-  background: var(--gradient-brand);
-  background-clip: text;
-  color: transparent;
-  padding-bottom: 0.5rem;
-}
-
-:root:not(:where(.hljs, .hljs *, [class^="hljs-"]))::selection {
-  background: var(--primary);
-  color: var(--text);
-}
-
-:root.dark:not(:where(.hljs, .hljs *, [class^="hljs-"]))::selection {
-  background: var(--primary);
-  color: var(--bg);
-}
-
-br::selection {
-  background-color: transparent !important;
-}
-
-p::after,
-li::after,
-h1::after,
-h2::after,
-h3::after,
-h4::after,
-h5::after,
-h6::after,
-li > br::after,
-span:not([class^="hljs-"], [class="ui-tooltip"]):not(:where(span[class^="katex-"] span))::after,
-button::after {
-  content:"\A\A"
-}
-
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-*::-webkit-scrollbar-track {
-  background: var(--bg);
-  border-radius: 10px;
-}
-
-*::-webkit-scrollbar-thumb {
-  background: var(--text-light);
-  border-radius: 10px;
-  transition: all 0.3s ease-in-out;
-}
-
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--primary);
-}
-
 code,
 code > span,
 kbd,
 pre,
 samp {
   font-family: "Fira Code", monospace !important;
-  font-feature-settings: "liga" 1, "calt" 1, "case" 0, "ccmp" 0, "cpsp" 0,
-    "cv01" 0, "cv05" 0, "cv08" 0, "cv10" 0, "cv11" 0, "cv25" 1, "cv26" 1,
-    "cv28" 1, "cv32" 1, "dlig" 0, "frac" 0, "ss01" 0, "ss02" 0, "ss03" 1,
-    "ss05" 1, "ss06" 1, "ss07" 1, "ss08" 1, "ss09" 1, "zero" 0;
+  font-feature-settings: var(--font-mono-features);
 }
 
 a {
-  color: var(--primary);
+  color: var(--primary-text);
   text-decoration: none;
-  transition: all 0.4s ease-in-out;
+  transition: color 180ms ease;
 }
 
 a:hover {
@@ -309,9 +372,15 @@ h4,
 h5,
 h6 {
   font-family: "Twemoji Country Flags", "Nunito", sans-serif;
-  font-feature-settings: "liga" 1, "calt" 1, "case" 1, "ccmp" 1, "frac" 0,
-    "ss01" 0, "ss02" 0;
+  font-feature-settings: "liga" 1, "calt" 1, "case" 1, "ccmp" 1, "frac" 0, "ss01" 0, "ss02" 0;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
   text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(1.7rem, 2.55vw, 2.45rem);
 }
 
 summary h1,
@@ -325,12 +394,7 @@ summary h6 {
 
 mark {
   background: var(--primary);
-  color: var(--text);
-}
-
-:root.dark mark {
-  background: var(--primary);
-  color: var(--bg);
+  color: var(--on-primary);
 }
 
 p,
@@ -339,38 +403,50 @@ li {
 }
 
 .markdown-body {
-  width: 80%;
-  margin-bottom: 8rem;
+  --list-indent: 2rem;
+  --heading-control-size: 2.5rem;
+  --code-inset: 1rem;
 
-  @media (max-width: 960px) {
-    width: 90svw;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  h1, h2, h3, h4, h5, h6 {
+    position: relative;
+    font-size: revert;
+    line-height: inherit;
+    letter-spacing: normal;
+    margin: 1.5rem 0 0.5rem;
+
+    @media (max-width: 820px) {
+      &:has(> .header-copy-icon) {
+        padding-inline-end: var(--heading-control-size);
+      }
+    }
   }
-}
 
-.md-container {
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: flex-start;
-  gap: 1.5rem;
-  width: 80%;
-
-  .markdown-body {
-    flex: 1 1 auto;
-    min-width: 80%;
+  pre:not(:has(> code.hljs)),
+  .katex-display {
+    max-width: 100%;
+    overflow-x: auto;
   }
 
-  > nav.table-of-contents {
-    flex: 0 1 auto;
-    position: sticky;
-    padding-left: 1.5rem;
-    top: 6rem;
-    width: 100%;
-    margin-right: -3rem;
-    font-size: 0.95rem;
+  nav.table-of-contents {
+    display: none;
   }
 }
 
 .table-of-contents {
+  &::before {
+    content: attr(aria-label);
+    display: block;
+    margin-bottom: 1.125rem;
+    color: var(--text);
+    font-weight: 650;
+    font-size: 1rem;
+  }
+
   @media (max-width: 600px) {
     padding-bottom: 2rem;
   }
@@ -414,7 +490,7 @@ li {
   }
 
   a:hover {
-    color: var(--primary);
+    color: var(--primary-text);
     transform: translateX(2px);
   }
 
@@ -428,7 +504,7 @@ li {
   }
 
   li.is-active > a {
-    color: var(--primary);
+    color: var(--primary-text);
     font-weight: 600;
   }
 
@@ -438,76 +514,57 @@ li {
 }
 
 .md-drt {
-  margin-bottom: 16px;
+  margin-bottom: 1rem;
   display: inline-block;
   color: var(--text-muted);
 }
 
-.ui-card.glass,
-.ui-app-bar.navbar-glass {
-  border-radius: 16px;
-}
-
-.markdown-body h1,
-.markdown-body h2,
-.markdown-body h3,
-.markdown-body h4,
-.markdown-body h5,
-.markdown-body h6 {
-  margin-top: 1.5rem;
-  margin-bottom: 0.5rem;
-  position: relative;
-  transition: text-decoration 0.3s ease-in-out;
-}
-
 .header-anchor {
   color: inherit;
+
+  &:is(:hover, :focus-visible) {
+    color: var(--primary-text);
+  }
 }
 
-.header-anchor:hover {
-  color: inherit;
-}
-
-.markdown-body h1:hover,
-.markdown-body h2:hover,
-.markdown-body h3:hover,
-.markdown-body h4:hover,
-.markdown-body h5:hover,
-.markdown-body h6:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-decoration-color: currentColor;
-}
-
-.header-copy-icon {
-  position: relative;
-  top: -0.4rem;
-  padding-right: 1rem;
+.markdown-body .header-copy-icon {
+  position: absolute;
+  inset-inline-end: 100%;
+  inset-block-start: 0.5lh;
+  translate: 0 -50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--heading-control-size);
+  height: max(2rem, 1lh);
   cursor: pointer;
-}
+  background: transparent;
+  color: var(--primary-text);
+  transition: color 240ms ease-in-out;
 
-.header-copy-icon svg {
-  width: 1rem;
-  height: 1rem;
-  overflow: visible;
-  fill: var(--primary);
-  color: var(--primary);
-  vertical-align: middle;
-  transition: fill 0.2s ease-in-out, color 0.2s ease-in-out;
-}
+  @media (max-width: 820px) {
+    inset-inline-end: 0;
+    inset-block-start: 50%;
+  }
 
-.header-copy-icon svg:hover {
-  fill: var(--success);
-  color: var(--success);
-}
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    overflow: visible;
+  }
 
-.header-copy-icon-clicked svg {
-  fill: var(--success);
-  color: var(--success);
+  &:is(:hover, :focus-visible),
+  &:has(+ :where(.header-anchor:is(:hover, :focus-visible))) {
+    color: var(--secondary);
+  }
+
+  &.header-copy-icon-clicked {
+    color: var(--success);
+  }
 }
 
 .markdown-body hr {
-  border: 2px solid var(--gone);
+  border: 2px solid var(--text);
   border-radius: 10px;
   margin: 1.5rem 0;
 }
@@ -519,7 +576,6 @@ li {
   max-height: 50svw;
 
   @media (max-width: 600px) {
-    max-width: 90svw;
     max-height: 80svw;
   }
 }
@@ -530,10 +586,6 @@ li {
   max-width: 100%;
   aspect-ratio: 16 / 9;
   height: auto;
-
-  @media (max-width: 600px) {
-    max-width: 90svw;
-  }
 }
 
 video {
@@ -548,64 +600,46 @@ video {
 
 .markdown-body summary {
   cursor: pointer;
+}
 
-  & > h1:hover,
-  & > h2:hover,
-  & > h3:hover,
-  & > h4:hover,
-  & > h5:hover,
-  & > h6:hover {
-    text-decoration: none;
+.markdown-body :is(ul, ol) {
+  list-style-position: outside;
+  padding-inline-start: var(--list-indent);
+  padding-bottom: 0.5rem;
+
+  &:has(+ ul, + ol) {
+    padding-bottom: 0;
   }
 }
 
-.markdown-body ul {
-  list-style-position: outside;
-  padding-bottom: 0.5rem;
-  @include nested-ul();
+.markdown-body li > ul {
+  padding-inline-start: 1.5rem;
 }
 
-.markdown-body ol {
-  list-style: none;
-  counter-reset: item;
-  padding-bottom: 0.5rem;
-  @include nested-ol();
-}
-
-.markdown-body ol[start] {
-  @include counter-reset-start;
-}
-
-.markdown-body ol > li::before {
-  content: counter(item, decimal-leading-zero) ")";
-  counter-increment: item;
+.markdown-body ol > li::marker {
+  content: counter(list-item, decimal-leading-zero) ")\2002";
   font-weight: bold;
-  margin-right: 0.5rem;
 }
 
-.markdown-body li > ul,
-.markdown-body li > ol,
-.markdown-body ul:has(+ ul),
-.markdown-body ul:has(+ ol),
-.markdown-body ol:has(+ ul),
-.markdown-body ol:has(+ ol),
-.markdown-body .markdown-alert ul,
-.markdown-body .markdown-alert ol,
+.markdown-body li > :is(ul, ol),
+.markdown-body .markdown-alert :is(ul, ol),
 .markdown-body ol:has(+ .code-block) {
   padding-bottom: 0;
 }
 
+// Two-space fences can render as siblings of the numbered step they illustrate
 .markdown-body ol + .code-block {
-  margin-left: 1rem;
+  margin-inline-start: var(--list-indent);
 }
 
 .markdown-body table {
   border-collapse: collapse;
   width: 100%;
   overflow-x: auto;
+  overflow-wrap: normal;
   display: contents;
 
-  @media (max-width: 600px) {
+  @container (width < 40rem) {
     display: block;
   }
 }
@@ -634,10 +668,12 @@ video {
 
 .markdown-body .task-list-item {
   pointer-events: none;
-}
 
-.markdown-body .footnote-item p {
-  display: inline-block;
+  input[type="checkbox"] {
+    accent-color: var(--primary);
+    margin-inline-end: 0.4em;
+    vertical-align: -0.05em;
+  }
 }
 
 .markdown-body .footnote-item p {
@@ -646,25 +682,16 @@ video {
 
 .markdown-body pre:has(> code.hljs) {
   margin: 0.5rem 0;
-}
-
-.markdown-body pre > code.hljs {
-  border-radius: 20px;
+  padding: 1rem var(--code-inset) 0.75rem;
+  border-radius: var(--code-inset);
 }
 
 .markdown-body .code-block pre:has(> code.hljs) {
   margin: 0;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-}
-
-.markdown-body .code-block pre > code.hljs {
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
+  border-radius: 0 0 var(--code-inset) var(--code-inset);
 }
 
 .code-block {
-  position: relative;
   margin: 0.5rem 0;
 }
 
@@ -672,9 +699,9 @@ video {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.5rem 1rem;
-  background-color: rgb(from #0b0d0f r g b / 80%);
-  border-radius: 20px 20px 0px 0px;
+  padding: 0.5rem var(--code-inset);
+  background-color: rgb(11 13 15 / 80%);
+  border-radius: var(--code-inset) var(--code-inset) 0 0;
   font-size: 0.8rem;
   color: #e9e9f4;
   backdrop-filter: blur(8px);
@@ -686,81 +713,72 @@ video {
 
 .copy-code-button {
   background: none;
-  border: none;
-  color: var(--primary);
-  cursor: pointer;
   font-size: 0.85rem;
-  padding: 0.2rem 0.5rem;
-  transition: all 0.5s ease-in-out;
-}
-
-.copy-code-button-clicked {
-  background: none;
-  border: none;
-  color: var(--secondary);
-  cursor: pointer;
-  font-size: 0.85rem;
-  padding: 0.2rem 0.5rem;
-  transition: all 0.5s ease-in-out;
-}
-
-.copy-code-button:hover {
-  color: var(--secondary);
-}
-
-.code-block pre > code {
-  margin: 0;
-  border-radius: 0px 0px 20px 20px;
-}
-
-kbd {
-  border-radius: 5px;
+  margin-inline-end: -0.5rem;
   padding: 0.2rem 0.5rem;
 }
 
-*:not(pre) > code.hljs {
-  border-radius: 10px;
-  padding: 0.2rem 0.5rem;
+.markdown-body .copy-code-button,
+.markdown-body a > code {
+  color: map.get(variables.$colors, primary);
+  transition: color 180ms ease;
+}
+
+.markdown-body .copy-code-button:is(:hover, :focus-visible, .copy-code-button-clicked),
+.markdown-body a:is(:hover, :focus-visible) > code {
+  color: map.get(variables.$colors, secondary);
+}
+
+.markdown-body kbd {
   display: inline-block;
-  text-wrap: pretty;
-  white-space: pre-line;
-  word-break: break-all;
+  min-width: 1.75em;
+  padding-inline: 0.35em;
+  font-size: 0.9em;
+  line-height: 1.35;
+  text-align: center;
+  border: 1px solid color-mix(in srgb, var(--text) 35%, var(--surface));
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  background: var(--surface);
+  box-shadow: inset 0 1px rgb(255 255 255 / 16%), 0 2px 3px rgb(0 0 0 / 16%);
 }
 
-*:not(pre) > code.hljs span {
-  color: inherit !important;
-  font-weight: inherit;
-  font-style: inherit;
-}
+.markdown-body :not(pre) > code {
+  box-decoration-break: clone;
+  font-size: 0.875em;
+  line-height: 1.9;
+  margin-inline: 0.125em;
+  padding: 0.13em 0.4em;
+  border-radius: 0.4em;
+  overflow-wrap: anywhere;
 
-a > code.hljs {
-  color: var(--primary) !important;
+  &.wrapped {
+    position: relative;
+    z-index: 0;
+    background: transparent;
 
-  &:hover {
-    color: var(--secondary) !important;
+    // The background spans the full middle rows without changing text flow, selection or copying
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      top: 0;
+      left: var(--snippet-left);
+      width: var(--snippet-width);
+      height: var(--snippet-height);
+      background: var(--code-bg);
+      clip-path: polygon(var(--snippet-outline));
+
+      @supports (clip-path: polygon(round 1px, 0 0, 1px 0, 0 1px)) {
+        clip-path: polygon(round 0.4em, var(--snippet-outline));
+      }
+    }
   }
 }
 
-a:not(h1 a, h2 a, h3 a, h4 a, h5 a, h6 a) > code.hljs {
-  text-decoration: underline;
-  text-decoration-color: var(--primary);
-  text-underline-offset: 0.1rem;
-  transition: all 0.4s ease-in-out;
-}
-
-a:not(h1 a, h2 a, h3 a, h4 a, h5 a, h6 a):hover > code.hljs {
-  text-decoration-color: var(--secondary);
-}
-
-h1 a:hover > code.hljs,
-h2 a:hover > code.hljs,
-h3 a:hover > code.hljs,
-h4 a:hover > code.hljs,
-h5 a:hover > code.hljs,
-h6 a:hover > code.hljs {
-  text-decoration: underline;
-  text-decoration-color: inherit;
-  text-underline-offset: 0.1rem;
+.markdown-body a > code span {
+  color: inherit;
 }
 
 .force-nuxt-fonts-inter {
@@ -771,15 +789,11 @@ h6 a:hover > code.hljs {
   font-family: "Nunito";
 }
 
-@media (max-width: 960px) {
-  .markdown-body {
-    width: 90svw;
-  }
-}
-
 /* Reduce motion preference */
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

@@ -1,0 +1,186 @@
+.skyline {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--sky);
+}
+
+.landscape {
+  --align: 66%;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  container-type: size;
+  overflow: clip;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgb(from var(--sky) r g b / 70%), transparent 25%),
+      linear-gradient(to top, var(--bg) 0%, rgb(from var(--bg) r g b / 84%) 7%, transparent 30%),
+      linear-gradient(to right, rgb(from var(--sky) r g b / 82%) 0%, rgb(from var(--sky) r g b / 83%) 26%, rgb(from var(--sky) r g b / 63%) 36%, transparent 57%);
+  }
+}
+
+.composition {
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(39rem, 47vw, 52rem);
+  padding-top: var(--bar-height);
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+.introduction {
+  padding-block: 4rem;
+  margin-block: auto;
+  width: min(45%, 36rem);
+}
+
+h1 {
+  margin-block: clamp(1rem, 1.5vw, 1.5rem) clamp(1.4rem, 2vw, 2rem);
+
+  .wordmark {
+    filter: drop-shadow(0 5px 0 rgb(84 57 142 / 42%));
+  }
+}
+
+.intro {
+  max-width: 21em;
+  font-size: clamp(1.125rem, 1.45vw, 1.5rem);
+  font-weight: 450;
+  line-height: 1.55;
+  letter-spacing: -0.02em;
+  color: var(--text-dark);
+  text-wrap: balance;
+}
+
+.actions {
+  --action-inset: 1.375rem;
+  display: flex;
+  gap: 1rem;
+  margin-top: clamp(1.75rem, 2.7vw, 2.5rem);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 0.8rem var(--action-inset);
+    text-align: center;
+    min-height: 3.125rem;
+    border-radius: var(--action-inset);
+    font-weight: 630;
+    letter-spacing: -0.02em;
+    box-shadow: var(--button-shadow);
+
+    .ui-icon {
+      font-size: 1.2em;
+    }
+  }
+
+  .secondary-action {
+    position: relative;
+    isolation: isolate;
+    color: var(--text);
+
+    &:is(:hover, :focus-visible) .glass-surface {
+      background-color: var(--glass-hover);
+    }
+  }
+}
+
+@media (max-width: 1180px) {
+  .introduction {
+    width: 45%;
+  }
+
+  .composition {
+    min-height: 35rem;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .landscape {
+    inset: auto 0 0;
+    height: min(100%, 53vw);
+    --align: 69%;
+
+    &::after {
+      background:
+        linear-gradient(to bottom, var(--sky), transparent 25%),
+        linear-gradient(to top, var(--bg), rgb(from var(--bg) r g b / 86%) 9%, transparent 33%),
+        linear-gradient(to right, var(--sky), rgb(from var(--sky) r g b / 83%) 35%, transparent 60%);
+    }
+  }
+
+  .composition {
+    min-height: max(32rem, 55vw);
+  }
+
+  .introduction {
+    padding-block: 2rem;
+  }
+
+  .actions {
+    --action-inset: 1rem;
+    gap: 0.75rem;
+
+    a {
+      font-size: 0.925rem;
+      gap: 0.45rem;
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .landscape {
+    inset: auto 0 0;
+    height: clamp(22rem, 86vw, 30rem);
+    --align: 86%;
+
+    &::after {
+      background:
+        linear-gradient(to bottom, var(--sky), transparent 30%),
+        linear-gradient(to top, var(--bg), rgb(from var(--bg) r g b / 82%) 9%, transparent 32%);
+    }
+  }
+
+  .composition {
+    min-height: auto;
+  }
+
+  .introduction {
+    padding-block: 2.5rem 0;
+    width: min(100%, 28rem);
+  }
+
+  .actions {
+    --action-inset: 1rem;
+    gap: 0.75rem;
+
+    a {
+      gap: 0.5rem;
+      font-size: 0.95rem;
+      min-height: 2.875rem;
+      padding-block: 0.7rem;
+    }
+  }
+}
+
+@media (max-width: 370px) {
+  .actions {
+    --action-inset: 0.625rem;
+    gap: 0.5rem;
+  }
+
+  .actions a {
+    font-size: 0.875rem;
+  }
+}

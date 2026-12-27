@@ -8,23 +8,9 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+import type { UiRowProps } from "~/types"
 
-  /**
-   * Align items on the cross axis
-   */
-  align?: "start" | "center" | "end" | "stretch";
-
-  /**
-   * Justify content on the main axis
-   */
-  justify?: "start" | "center" | "end" | "space-between" | "space-around" | "space-evenly";
-
-  /**
-   * Align multi-line content on the cross axis
-   */
-  alignContent?: "start" | "center" | "end" | "stretch";
-}>()
+const props = defineProps<UiRowProps>()
 
 const classes = computed(() => [
   props.align

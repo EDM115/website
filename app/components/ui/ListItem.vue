@@ -17,17 +17,9 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
-  /**
-   * Marks the list item as active (highlighted)
-   */
-  active?: boolean;
+import type { UiListItemProps } from "~/types"
 
-  /**
-   * Disables hover effect
-   */
-  noHover?: boolean;
-}>()
+defineProps<UiListItemProps>()
 </script>
 
 <style scoped lang="scss">

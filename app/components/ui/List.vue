@@ -5,12 +5,9 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
-  /**
-   * Disables the minimum width
-   */
-  compact?: boolean;
-}>()
+import type { UiListProps } from "~/types"
+
+const props = defineProps<UiListProps>()
 
 const classes = computed(() => [
   "ui-list",

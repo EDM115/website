@@ -39,65 +39,14 @@
 </template>
 
 <script setup lang="ts">
-import { colorVars } from "./colors"
+import type {
+  UiCheckboxEmits,
+  UiCheckboxProps,
+} from "~/types"
 
-const props = defineProps<{
+const props = defineProps<UiCheckboxProps>()
 
-  /**
-   * The checked state of the checkbox (v-model)
-   */
-  modelValue?: boolean;
-
-  /**
-   * Optional color theme for the control
-   */
-  color?: keyof typeof colorVars;
-
-  /**
-   * Render as a toggle (switch) instead of a square checkbox
-   */
-  toggle?: boolean;
-
-  /**
-   * When true, shows an indeterminate state (only for the default checkbox)
-   */
-  indeterminate?: boolean;
-
-  /**
-   * Disable interaction
-   */
-  disabled?: boolean;
-
-  /**
-   * Optional label text when no default slot is provided
-   */
-  label?: string;
-
-  /**
-   * Checkbox ID
-   */
-  id?: string;
-
-  /**
-   * Checkbox name
-   */
-  name?: string;
-
-  /**
-   * Checkbox value
-   */
-  value?: string;
-
-  /**
-   * Aria label when no visible label is present
-   */
-  aria?: string;
-}>()
-
-const emit = defineEmits<{
-  (e: "update:modelValue" | "change", value: boolean): void;
-  (e: "focus" | "blur"): void;
-}>()
+const emit = defineEmits<UiCheckboxEmits>()
 
 const inputEl = useTemplateRef("inputEl")
 

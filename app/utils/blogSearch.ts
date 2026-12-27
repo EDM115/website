@@ -1,10 +1,11 @@
+import { Temporal } from "temporal-polyfill"
+
 import type {
   BlogFilters,
+  BlogQueryValue,
   DateMode,
   ParsedBlogSearch,
 } from "~/types"
-
-import { Temporal } from "temporal-polyfill"
 
 function tokenize(query: string): string[] {
   const tokens: string[] = []
@@ -194,7 +195,7 @@ function normalizeDate(value: string, mode: DateMode): string | undefined {
   return undefined
 }
 
-function getFirstQueryValue(value: string | Array<string | null> | null | undefined): string | undefined {
+function getFirstQueryValue(value: BlogQueryValue): string | undefined {
   if (!value) {
     return undefined
   }
@@ -206,7 +207,7 @@ function getFirstQueryValue(value: string | Array<string | null> | null | undefi
   return value
 }
 
-function getAllQueryValues(value: string | Array<string | null> | null | undefined): string[] {
+function getAllQueryValues(value: BlogQueryValue): string[] {
   if (!value) {
     return []
   }
@@ -376,7 +377,7 @@ export function stringifyBlogSearch(filters: BlogFilters): string {
     .trim()
 }
 
-export function buildSearchInputFromQuery(query: Record<string, string | Array<string | null> | null | undefined>): string {
+export function buildSearchInputFromQuery(query: Record<string, BlogQueryValue>): string {
   const baseSearch = getFirstQueryValue(query.search) ?? ""
   const parsedBase = parseBlogSearch(baseSearch)
   const extras: string[] = []

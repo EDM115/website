@@ -1,3 +1,5 @@
+import type { ColorTheme } from "~/types"
+
 export function useCustomTheme() {
   const theme = ref(useColorMode())
 
@@ -19,7 +21,7 @@ export function useCustomTheme() {
     return theme.value.value === "dark"
   })
 
-  function changeTheme(themeName: "dark" | "light") {
+  function changeTheme(themeName: ColorTheme) {
     theme.value.preference = themeName
   }
 

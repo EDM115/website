@@ -34,33 +34,9 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+import type { UiProgressCircularProps } from "~/types"
 
-  /**
-   * Progress percentage (0-100) when determinate
-   */
-  modelValue?: number;
-
-  /**
-   * Shows an indeterminate spinner
-   */
-  indeterminate?: boolean;
-
-  /**
-   * Size in pixels of the spinner square
-   */
-  size?: number;
-
-  /**
-   * Stroke width for the circle in pixels
-   */
-  width?: number;
-
-  /**
-   * CSS color for the progress stroke
-   */
-  color?: string;
-}>()
+const props = defineProps<UiProgressCircularProps>()
 
 const size = computed(() => props.size ?? 40)
 
@@ -75,7 +51,6 @@ const dashOffset = computed(() => {
 
   return circumference * (1 - (val / 100))
 })
-
 
 const strokeWidth = computed(() => props.width ?? 4)
 const wrapperClass = computed(() => ({

@@ -3,30 +3,12 @@
 const BUFFER_CAPACITY: i32 = 4 * 1024 * 1024
 const GRID_SIZE: i32 = 144
 const CHANNELS: i32 = 4
-const MAX_CAUSTIC_SITES: i32 = 32 * 32
 const outputBuffer = new StaticArray<u8>(BUFFER_CAPACITY)
 const fieldGrid = new StaticArray<f32>(GRID_SIZE * GRID_SIZE * CHANNELS)
-const causticSitesX = new StaticArray<f32>(MAX_CAUSTIC_SITES)
-const causticSitesY = new StaticArray<f32>(MAX_CAUSTIC_SITES)
 const TAU: f32 = Mathf.PI * 2.0
-let causticSiteColumns: i32 = 0
-let causticSiteOriginX: i32 = 0
-let causticSiteOriginY: i32 = 0
 
 function fract(value: f32): f32 {
   return value - Mathf.floor(value)
-}
-
-function hash1(i: i32, j: i32): f32 {
-  return fract(Mathf.sin(((f32(i) * 127.1) + (f32(j) * 311.7)) + 134.1) * 43758.5453123)
-}
-
-function rand2x(i: i32, j: i32): f32 {
-  return fract(Mathf.sin((f32(i) * 269.5) + (f32(j) * 183.3)) * 43758.5453123)
-}
-
-function rand2y(i: i32, j: i32): f32 {
-  return fract(Mathf.sin((f32(i) * 113.5) + (f32(j) * 271.9)) * 43758.5453123)
 }
 
 function clamp(value: f32, minimum: f32 = 0.0, maximum: f32 = 1.0): f32 {
@@ -56,27 +38,16 @@ function writeGridPixel(pointer: i32, hue: f32, brightness: f32, white: f32, alp
   unchecked(fieldGrid[pointer + 3] = clamp(alpha) * 255.0)
 }
 
-function prepareCausticSites(scale: f32, aspect: f32, time: f32): void {
-  causticSiteOriginX = -1
-  causticSiteOriginY = -1
-  causticSiteColumns = i32(Mathf.ceil(scale * aspect)) + 3
-  const rows: i32 = i32(Mathf.ceil(scale)) + 3
-
-  for (let row = 0; row < rows; row++) {
-    const cellY: i32 = causticSiteOriginY + row
-
-    for (let column = 0; column < causticSiteColumns; column++) {
-      const cellX: i32 = causticSiteOriginX + column
-      const phase: f32 = hash1(cellX, cellY) * TAU
-      const index: i32 = (row * causticSiteColumns) + column
-
-      unchecked(causticSitesX[index] = f32(cellX) + rand2x(cellX, cellY) + (Mathf.sin((time * 1.2) + phase) * 0.28))
-      unchecked(causticSitesY[index] = f32(cellY) + rand2y(cellX, cellY) + (Mathf.cos((time * 1.35) + phase) * 0.28))
-    }
-  }
-}
-
 function rasterizeGrid(width: i32, height: i32): void {
+  // The GPU consumes the field at its native size, so there is no need to interpolate it
+  if (width === GRID_SIZE && height === GRID_SIZE) {
+    for (let i = 0; i < GRID_SIZE * GRID_SIZE * CHANNELS; i++) {
+      unchecked(outputBuffer[i] = <u8>Mathf.floor(fieldGrid[i] + 0.5))
+    }
+
+    return
+  }
+
   const gridMaximum: i32 = GRID_SIZE - 1
   const widthMaximum: f32 = f32(Math.max(1, width - 1))
   const heightMaximum: f32 = f32(Math.max(1, height - 1))
@@ -135,65 +106,28 @@ export function render(width: i32, height: i32, time: f32, intensity: f32, quali
   }
 
   const gridMaximum: f32 = f32(GRID_SIZE - 1)
-  const aspect: f32 = f32(width) / f32(height)
-  const scale: f32 = 8.5 * quality
-  const interaction: f32 = 0.35 + (clamp(intensity) * 0.65)
   const lightX: f32 = clamp(pointerX)
   const lightY: f32 = clamp(pointerY)
+  const lift: f32 = 0.62 + (clamp(intensity) * 0.38)
+  const tilt: f32 = (lightX * 0.78) + (lightY * 0.52)
   let pointer = 0
 
-  prepareCausticSites(scale, aspect, time)
-
+  // Model the broad reflected light here, the native-resolution pass adds the fixed foil grain
   for (let gridY = 0; gridY < GRID_SIZE; gridY++) {
     const v: f32 = f32(gridY) / gridMaximum
-    const positionY: f32 = v * scale
 
     for (let gridX = 0; gridX < GRID_SIZE; gridX++) {
       const u: f32 = f32(gridX) / gridMaximum
-      const positionX: f32 = u * scale * aspect
-      const cellX: i32 = i32(Mathf.floor(positionX))
-      const cellY: i32 = i32(Mathf.floor(positionY))
-      let firstDistance: f32 = 1.0e9
-      let secondDistance: f32 = 1.0e9
-
-      for (let offsetY = -1; offsetY <= 1; offsetY++) {
-        for (let offsetX = -1; offsetX <= 1; offsetX++) {
-          const neighbourX: i32 = cellX + offsetX
-          const neighbourY: i32 = cellY + offsetY
-          const siteIndex: i32 = ((neighbourY - causticSiteOriginY) * causticSiteColumns) + (neighbourX - causticSiteOriginX)
-          const deltaX: f32 = unchecked(causticSitesX[siteIndex]) - positionX
-          const deltaY: f32 = unchecked(causticSitesY[siteIndex]) - positionY
-          const distance: f32 = (deltaX * deltaX) + (deltaY * deltaY)
-
-          if (distance < firstDistance) {
-            secondDistance = firstDistance
-            firstDistance = distance
-          } else if (distance < secondDistance) {
-            secondDistance = distance
-          }
-        }
-      }
-
-      const causticDistance: f32 = Mathf.sqrt(secondDistance) - Mathf.sqrt(firstDistance)
-      const causticOffset: f32 = causticDistance - 0.09
-      const caustic: f32 = Mathf.pow(Mathf.exp(-((causticOffset * causticOffset) / (2.0 * 0.045 * 0.045))), 0.85)
-      const interference: f32 = (Mathf.sin(((u * 15.7) + (v * 9.2)) - (time * 0.34)) + Mathf.cos(((u * 8.1) - (v * 17.3)) + (time * 0.27))) * 0.5
-      const hue: f32 = fract((u * 0.86) - (v * 0.58) + (time * 0.018) + (lightX * 0.22) - (lightY * 0.14) + (interference * 0.055))
-      const sweepDistance: f32 = ((u - lightX) * 0.78) + ((v - lightY) * 0.42)
-      const sweep: f32 = Mathf.exp(-((sweepDistance * sweepDistance) / 0.055))
-      const foilLine: f32 = Mathf.pow(Mathf.abs(Mathf.sin((((u * aspect) * 39.0) - (v * 31.0)) + (time * 0.45))), 18.0)
-      const sparkleX: f32 = u * 46.0 * aspect
-      const sparkleY: f32 = v * 46.0
-      const sparkleCellX: i32 = i32(Mathf.floor(sparkleX))
-      const sparkleCellY: i32 = i32(Mathf.floor(sparkleY))
-      const sparkleDeltaX: f32 = fract(sparkleX) - rand2x(sparkleCellX, sparkleCellY)
-      const sparkleDeltaY: f32 = fract(sparkleY) - rand2y(sparkleCellX, sparkleCellY)
-      const sparklePulse: f32 = clamp(1.0 - (Mathf.abs(fract((time * 0.27) + hash1(sparkleCellX, sparkleCellY)) - 0.5) * 5.0))
-      const sparkleDistance: f32 = (sparkleDeltaX * sparkleDeltaX) + (sparkleDeltaY * sparkleDeltaY)
-      const sparkle: f32 = Mathf.pow(clamp(1.0 - (sparkleDistance * 55.0)), 4.0) * Mathf.pow(sparklePulse, 3.0)
-      const white: f32 = clamp((sweep * 0.22) + (sparkle * 0.82) + (foilLine * caustic * 0.18))
-      const brightness: f32 = 0.72 + (caustic * 0.28) + (sweep * 0.12)
-      const alpha: f32 = interaction * (0.10 + (caustic * 0.32) + (sweep * 0.17) + (foilLine * 0.08) + (sparkle * 0.62))
+      // Bend across the bands so the highlight and its colours follow the same curve
+      const bend: f32 = ((u - 0.5) * (v - 0.5) * 0.2) + (0.04 * Mathf.sin((v * 7.5) - (u * 4.6) + tilt))
+      const phase: f32 = (u * 0.87) + (v * 0.53) + bend - tilt
+      const sheen: f32 = 0.5 + (0.5 * Mathf.cos(phase * 11.0))
+      const secondary: f32 = 0.5 + (0.5 * Mathf.cos(((u - v) * 16.0) + (tilt * 6.0)))
+      const reflection: f32 = Mathf.exp(-(phase * phase) * 62.0)
+      const hue: f32 = fract((phase * 2.45) + (tilt * 0.35) + (0.06 * secondary) + (time * 0.018) + 0.36)
+      const white: f32 = (reflection * 0.18) + (sheen * secondary * 0.08)
+      const brightness: f32 = 0.84 + (sheen * 0.16)
+      const alpha: f32 = lift * (0.095 + (sheen * 0.36) + (reflection * 0.17) + (secondary * 0.05))
 
       writeGridPixel(pointer, hue, brightness, white, alpha)
       pointer += CHANNELS

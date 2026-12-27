@@ -7,7 +7,6 @@ const OFFSETS_SIZE: i32 = 6
 const outputBuffer = new StaticArray<u8>(BUFFER_CAPACITY)
 const fieldGrid = new StaticArray<f32>(GRID_SIZE * GRID_SIZE * CHANNELS)
 const polychromeOffsets = new StaticArray<f32>(OFFSETS_SIZE)
-const holographicOffsets = new StaticArray<f32>(OFFSETS_SIZE)
 const TAU: f32 = Mathf.PI * 2.0
 
 function fract(value: f32): f32 {
@@ -67,6 +66,15 @@ function holographicField(u: f32, v: f32, scale: f32, offsets: StaticArray<f32>)
 }
 
 function rasterizeGrid(width: i32, height: i32): void {
+  // The GPU consumes the field at its native size, so there is no need to interpolate it
+  if (width === GRID_SIZE && height === GRID_SIZE) {
+    for (let i = 0; i < GRID_SIZE * GRID_SIZE * CHANNELS; i++) {
+      unchecked(outputBuffer[i] = <u8>Mathf.floor(fieldGrid[i] + 0.5))
+    }
+
+    return
+  }
+
   const gridMaximum: i32 = GRID_SIZE - 1
   const widthMaximum: f32 = f32(Math.max(1, width - 1))
   const heightMaximum: f32 = f32(Math.max(1, height - 1))
@@ -125,14 +133,15 @@ export function render(width: i32, height: i32, timeSeconds: f32, intensity: f32
   }
 
   const gridMaximum: f32 = f32(GRID_SIZE - 1)
-  const polychromeScale: f32 = quality * 50.0
-  const holographicScale: f32 = quality * 250.0
   const interaction: f32 = clamp(intensity)
   const lightX: f32 = clamp(pointerX)
   const lightY: f32 = clamp(pointerY)
+  // Move the centre of all three waves together, independently of the colour rotation
+  const offsetX: f32 = (lightX - 0.5) * interaction * 0.42
+  const offsetY: f32 = (lightY - 0.5) * interaction * 0.42
+  const angle: f32 = ((lightX - 0.5) * 2.4) + ((lightY - 0.5) * 1.25) + (timeSeconds * 0.38)
 
-  setFieldOffsets(polychromeOffsets, timeSeconds + (lightY * 2.221))
-  setFieldOffsets(holographicOffsets, timeSeconds + (lightY * 7.221))
+  setFieldOffsets(polychromeOffsets, (timeSeconds * 1.8) + (lightY * 2.221))
 
   let pointer = 0
 
@@ -141,22 +150,12 @@ export function render(width: i32, height: i32, timeSeconds: f32, intensity: f32
 
     for (let gridX = 0; gridX < GRID_SIZE; gridX++) {
       const u: f32 = f32(gridX) / gridMaximum
-      const polychromeField: f32 = holographicField(u, v, polychromeScale, polychromeOffsets)
-      const holographicFieldValue: f32 = holographicField(u, v, holographicScale, holographicOffsets)
-      const polychrome: f32 = 0.5 + (0.5 * Mathf.cos((lightX * 2.612) + ((polychromeField - 0.5) * Mathf.PI)))
-      const holographic: f32 = 0.5 + (0.5 * Mathf.cos((lightX * 2.612) + ((holographicFieldValue - 0.5) * Mathf.PI)))
-      const gridScale: f32 = 0.79
-      const diagonalA: f32 = Mathf.max(0.0, (7.0 * Mathf.cos((v * gridScale * 45.0) + (u * gridScale * 20.0))) - 6.0)
-      const diagonalB: f32 = Mathf.max(0.0, (7.0 * Mathf.cos((v * gridScale * 45.0) - (u * gridScale * 20.0))) - 6.0)
-      const vertical: f32 = Mathf.max(0.0, (7.0 * Mathf.abs(Mathf.cos(u * gridScale * 20.0))) - 6.0)
-      const lattice: f32 = 0.5 * Mathf.max(vertical, Mathf.max(diagonalA, diagonalB))
-      const edgeDistance: f32 = Mathf.max(Mathf.abs((u - 0.5) * 2.0), Mathf.abs((v - 0.5) * 2.0))
-      const edgeRamp: f32 = clamp((edgeDistance - 0.42) / 0.58)
-      const edgeEmphasis: f32 = edgeRamp * edgeRamp * (3.0 - (2.0 * edgeRamp))
-      const hue: f32 = fract(polychrome + (holographic * 0.34) + (lattice * 0.18) + (timeSeconds * 0.04))
-      const white: f32 = clamp((lattice * 0.34) + (Mathf.pow(holographic, 10.0) * 0.16))
-      const brightness: f32 = 0.42 + (polychrome * 0.18) + (holographic * 0.08) + (lattice * 0.10) + (edgeEmphasis * 0.08)
-      const alpha: f32 = ((0.22 + (interaction * 0.38)) * (0.28 + (polychrome * 0.18) + (holographic * 0.14) + (lattice * 0.22))) + (edgeEmphasis * 0.10)
+      const field: f32 = holographicField(u - offsetX, v - offsetY, 54.0, polychromeOffsets)
+      const turn: f32 = 0.5 + (0.5 * Mathf.cos(angle + ((field - 0.5) * Mathf.PI)))
+      const hue: f32 = fract(turn + (lightY * 0.04) + 0.58)
+      const white: f32 = 0.11 + (turn * 0.055)
+      const brightness: f32 = 0.96
+      const alpha: f32 = 0.44 + (interaction * 0.28) + (turn * 0.1)
 
       writeGridPixel(pointer, hue, brightness, white, alpha)
       pointer += CHANNELS

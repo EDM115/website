@@ -1,11 +1,11 @@
 import type { Token } from "markdown-exit"
 
 import brOnEmptyLines from "./app/utils/mdBreaks"
+import mdCode from "./app/utils/mdCode"
 import videoControls from "./app/utils/mdVideoControls"
 import videoTag from "./app/utils/mdVideoTag"
 import ogSlugify from "@sindresorhus/slugify"
 import emojiRegex from "emoji-regex-xs"
-import hljs from "highlight.js"
 import mditAnchor from "markdown-it-anchor"
 import mditAttrs from "markdown-it-attrs"
 import mditHljs from "markdown-it-highlightjs"
@@ -16,7 +16,7 @@ import Icons from "unplugin-icons/vite"
 import Components from "unplugin-vue-components/vite"
 import Markdown from "unplugin-vue-markdown/vite"
 
-import { lookupCollection } from "@iconify/json"
+import { headingLink } from "./app/components/ui/headingLink"
 import { alert } from "@mdit/plugin-alert"
 import { footnote } from "@mdit/plugin-footnote"
 import { imgLazyload } from "@mdit/plugin-img-lazyload"
@@ -33,8 +33,7 @@ import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { readFile } from "node:fs/promises"
 
-const localMdi = await lookupCollection("mdi")
-const mdiLinkVariant = `<svg>${localMdi.icons["link-variant"]?.body || ""}</svg>`
+import type { PrerenderItem } from "./app/types.ts"
 
 const erx = emojiRegex()
 
@@ -69,7 +68,6 @@ export default defineNuxtConfig({
     "@nuxt/scripts",
     "@nuxtjs/color-mode",
     "@nuxtjs/i18n",
-    "@nuxtjs/partytown",
     "@nuxtjs/seo",
     "@vueuse/nuxt",
     "nuxt-svgo",
@@ -92,8 +90,9 @@ export default defineNuxtConfig({
       ],
       htmlAttrs: { translate: "no" },
       link: [
+        // The layout updates this same icon on navigation, without auto-discovered sizes competing with it
         {
-          rel: "icon", type: "image/webp", href: "/img/profile-img.webp",
+          key: "favicon", rel: "icon", type: "image/webp", href: "/img/profile-img.webp",
         },
         {
           rel: "alternate",
@@ -210,7 +209,6 @@ export default defineNuxtConfig({
       rolldownOptions: {
         experimental: {
           lazyBarrel: true,
-          nativeMagicString: true,
           resolveNewUrlToAsset: true,
         },
         output: {
@@ -262,10 +260,8 @@ export default defineNuxtConfig({
           typographer: true,
         },
         markdownSetup(md) {
-          md.use(mditHljs, {
-            hljs,
-            inline: true,
-          })
+          md.use(mditHljs, { inline: true })
+          md.use(mdCode)
           md.use(emoji, { shortcuts: {} })
           md.use(mditAnchor, {
             getTokensText,
@@ -312,49 +308,13 @@ export default defineNuxtConfig({
                 const inline = tokens[i + 1]
                 const id = tokens[i]?.attrGet("id") || ""
 
-                const html = `
-                  <span
-                    class="header-copy-icon"
-                    role="button"
-                    data-slug="${id}"
-                  >
-                    ${mdiLinkVariant}
-                  </span>
-                `.trim()
-
                 const newToken = new state.Token("html_inline", "", 0)
 
-                newToken.content = html
+                newToken.content = headingLink(id)
                 inline?.children?.unshift(newToken)
               }
             }
           })
-          md.renderer.rules.fence = (tokens, idx) => {
-            const token = tokens[idx]
-
-            if (!token) {
-              return ""
-            }
-
-            const langName = token.info.trim()
-            const isSupported = hljs.getLanguage(langName)
-
-            const highlightedCode = isSupported
-              ? hljs.highlight(token.content, { language: langName }).value
-              : hljs.highlightAuto(token.content).value
-
-            return `
-              <div class='code-block'>
-                <div class='code-block-header'>
-                  <span class='code-block-lang'>${langName || "plaintext"}</span>
-                  <button class='copy-code-button' type='button'>
-                    Copy
-                  </button>
-                </div>
-                <pre><code class='hljs ${langName}'>${highlightedCode}</code></pre>
-              </div>
-            `
-          }
         },
       }),
       Components({
@@ -404,7 +364,7 @@ export default defineNuxtConfig({
           continue
         }
 
-        let items: Array<{ link?: string }> = []
+        let items: PrerenderItem[] = []
 
         try {
           items = JSON.parse(res.value)
@@ -456,11 +416,12 @@ export default defineNuxtConfig({
   } },
   fonts: {
     devtools: true,
+    // On a local variable face, weight is a continuous [min, max] range in the generated @font-face
     families: [
       {
         name: "Inter",
         src: "/fonts/Inter/InterVariable.woff2",
-        weights: ["100 900"],
+        weight: [ 100, 900 ],
         style: "normal",
         preload: true,
         global: true,
@@ -468,15 +429,15 @@ export default defineNuxtConfig({
       {
         name: "Inter",
         src: "/fonts/Inter/InterVariable-Italic.woff2",
-        weights: ["100 900"],
+        weight: [ 100, 900 ],
         style: "italic",
-        preload: true,
+        preload: false,
         global: true,
       },
       {
         name: "Fira Code",
         src: "/fonts/FiraCode-VF.woff2",
-        weights: ["300 700"],
+        weight: [ 300, 700 ],
         style: "normal",
         preload: true,
         global: true,
@@ -484,7 +445,7 @@ export default defineNuxtConfig({
       {
         name: "Nunito",
         src: "/fonts/Nunito/Nunito-VariableFont_wght.woff2",
-        weights: ["200 1000"],
+        weight: [ 200, 1000 ],
         style: "normal",
         preload: true,
         global: true,
@@ -492,17 +453,32 @@ export default defineNuxtConfig({
       {
         name: "Nunito",
         src: "/fonts/Nunito/Nunito-Italic-VariableFont_wght.woff2",
-        weights: ["200 1000"],
+        weight: [ 200, 1000 ],
         style: "italic",
-        preload: true,
+        preload: false,
+        global: true,
+      },
+      // The flag polyfill registers this local font only when the browser lacks native country flags
+      {
+        name: "Twemoji Country Flags",
+        provider: "none",
+      },
+      // Use the bitmap font for Takumi, Nuxt OG Image skips the system family name without the OG suffix
+      {
+        name: "Noto Color Emoji OG",
+        src: "/fonts/og/NotoColorEmoji.woff2",
+        weight: 400,
+        style: "normal",
+        preload: false,
         global: true,
       },
       {
-        name: "Twemoji Country Flags",
-        src: "/fonts/TwemojiCountryFlags.woff2",
+        name: "STIX Two Math",
+        src: "/fonts/og/STIXTwoMath-Regular.woff2",
         weight: 400,
         style: "normal",
-        preload: true,
+        preload: false,
+        global: true,
       },
     ],
     processCSSVariables: true,
@@ -519,10 +495,8 @@ export default defineNuxtConfig({
   i18n: {
     baseUrl: "https://edm115.dev",
     defaultLocale: "en",
-    detectBrowserLanguage: {
-      fallbackLocale: "en",
-      useCookie: false,
-    },
+    // Apply the browser preference after hydrating the shared static HTML
+    detectBrowserLanguage: false,
     experimental: {
       prerenderMessages: true,
       typedOptionsAndMessages: "all",
@@ -556,6 +530,7 @@ export default defineNuxtConfig({
     componentDirs: ["system"],
     defaults: {
       cacheMaxAgeSeconds: 432000,
+      emojis: false,
       height: 1080,
       width: 1920,
     },

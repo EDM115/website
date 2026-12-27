@@ -62,33 +62,9 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+import type { UiShowcaseProps } from "~/types"
 
-  /**
-   * Controls whether the image slot is rendered
-   */
-  image?: string;
-
-  /**
-   * Alternative text for the image
-   */
-  alt?: string;
-
-  /**
-   * Optional link; when provided, the title is wrapped in a NuxtLink
-   */
-  link?: string;
-
-  /**
-   * Controls whether the actions slot is rendered
-   */
-  actions?: boolean;
-
-  /**
-   * Aria label for the title link (when link is provided)
-   */
-  aria?: string;
-}>()
+defineProps<UiShowcaseProps>()
 </script>
 
 <style scoped lang="scss">
@@ -145,8 +121,7 @@ defineProps<{
       text-decoration: none;
 
       &:hover {
-        text-decoration: underline;
-        text-underline-offset: 2px;
+        color: var(--primary-text);
       }
     }
   }

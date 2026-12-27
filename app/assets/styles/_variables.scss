@@ -22,68 +22,69 @@ $colors: (
     --#{$name}: #{$value};
   }
 
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
-    0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --dark-mode-bg: #00040e;
-  --dark-mode-text: #eae7de;
+  color-scheme: dark;
+  --line: #353846;
+  --on-primary: #00040e;
+  --primary-text: var(--primary);
+  --sun: #ffb86c;
+  --sky: #0e0c25;
+  --font-body: "Twemoji Country Flags", "Inter", sans-serif;
+  --font-mono: "Fira Code", monospace;
+  --font-mono-features: "liga" 1, "calt" 1, "case" 0, "ccmp" 0, "cpsp" 0, "cv01" 0, "cv05" 0, "cv08" 0, "cv10" 0, "cv11" 0, "cv25" 1, "cv26" 1, "cv28" 1, "cv32" 1, "dlig" 0, "frac" 0, "ss01" 0, "ss02" 0, "ss03" 1, "ss05" 1, "ss06" 1, "ss07" 1, "ss08" 1, "ss09" 1, "zero" 0;
+  --page-width: 80rem;
+  --gutter: clamp(1.25rem, 7.5vw, 9rem);
+  --bar-height: 5.25rem;
+  --section-space: clamp(4rem, 7.5vw, 7rem);
+  --glass-bg: rgb(31 35 52 / 30%);
+  --glass-hover: rgb(31 35 52 / 54%);
+  --glass-bg-strong: rgb(16 19 34 / 78%);
+  --glass-border: 1px solid rgb(255 255 255 / 15%);
+  --glass-sheen: linear-gradient(156deg, rgb(255 255 255 / 11%), transparent 42%, rgb(148 174 255 / 4%) 75%, rgb(255 255 255 / 9%));
+  --glass-shadow: 0 3px 12px rgb(3 5 17 / 15%);
+  --button-shadow: inset 0 1px 0 rgb(255 255 255 / 13%), inset 0 -1px 0 rgb(0 0 0 / 9%), 0 2px 5px rgb(0 0 0 / 12%);
+  --backdrop-filter: saturate(170%) blur(18px);
+  --gradient-hero: radial-gradient(75rem 37.5rem at 80% -10%, rgb(from var(--secondary) r g b / 12%), transparent),
+    radial-gradient(56.25rem 25rem at -10% 10%, rgb(from var(--info) r g b / 12%), transparent),
+    radial-gradient(50rem 37.5rem at 50% 120%, rgb(from var(--primary) r g b / 10%), transparent);
+  --shadow-md: 0 6px 12px rgb(6 6 16 / 12%);
 
-  --glass-bg: rgb(13 17 23 / 55%);
-  --glass-bg-strong: rgb(13 17 23 / 75%);
-  --glass-border: 1px solid rgb(255 255 255 / 10%);
-  --glass-shadow: 0 10px 30px rgb(0 0 0 / 40%);
-  --backdrop-filter: saturate(160%) blur(14px);
+  @media (max-width: 1100px) {
+    --gutter: max(1rem, 5vw);
+  }
 
-  --gradient-hero: radial-gradient(
-      1200px 600px at 80% -10%,
-      color-mix(in srgb, var(--secondary) 25%, transparent),
-      transparent
-    ),
-    radial-gradient(
-      900px 400px at -10% 10%,
-      color-mix(in srgb, var(--info) 25%, transparent),
-      transparent
-    ),
-    radial-gradient(
-      800px 600px at 50% 120%,
-      color-mix(in srgb, var(--primary) 20%, transparent),
-      transparent
-    );
-  --gradient-brand: linear-gradient(
-    135deg,
-    var(--primary) 25%,
-    var(--info) 50%,
-    var(--secondary) 75%
-  );
-  --ring-hero: conic-gradient(
-    from 180deg at 50% 50%,
-    var(--primary),
-    var(--secondary),
-    var(--accent),
-    var(--primary)
-  );
+  @media (max-width: 820px) {
+    --bar-height: 4.25rem;
+  }
 }
 
 :root.light {
+  color-scheme: light;
   --bg: #eae7de;
   --bg-light: #f8f8f2;
   --bg-dark: #c7c4b6;
   --gone: #ffffff;
   --text: #00040e;
   --text-light: #282a36;
-  --text-muted: #282a36;
+  --text-muted: #41404b;
   --text-dark: #000000;
   --surface: #f8f8f2;
+  --line: #c7c4b6;
+  --sky: #ddf3ff;
 
-  --accent: #e1409b;
+  --accent: #ad2d63;
   --primary: #f17e26;
-  --secondary: #a84ef2;
-  --success: #1ee34f;
-  --info: #18c4eb;
-  --warning: #cede1c;
-  --error: #f52828;
+  --primary-text: #984008;
+  --secondary: #6740bb;
+  --success: #117451;
+  --info: #125f9b;
+  --warning: #894c0a;
+  --error: #b62b37;
 
-  --glass-bg: rgb(255 255 255 / 65%);
-  --glass-bg-strong: rgb(255 255 255 / 85%);
-  --glass-border: 1px solid rgb(10 10 10 / 10%);
-  --glass-shadow: 0 10px 30px rgb(17 24 39 / 15%);
+  --glass-bg: rgb(255 255 255 / 26%);
+  --glass-hover: rgb(255 255 255 / 52%);
+  --glass-bg-strong: rgb(250 248 243 / 82%);
+  --glass-border: 1px solid rgb(68 58 76 / 13%);
+  --glass-sheen: linear-gradient(156deg, rgb(255 255 255 / 32%), transparent 45%, rgb(223 227 255 / 6%) 75%, rgb(255 255 255 / 23%));
+  --glass-shadow: 0 3px 12px rgb(17 24 39 / 9%);
+  --button-shadow: inset 0 1px 0 rgb(255 255 255 / 60%), inset 0 -1px 0 rgb(0 0 0 / 4%), 0 2px 5px rgb(30 28 45 / 7%);
 }

@@ -5,28 +5,9 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+import type { UiColProps } from "~/types"
 
-  /**
-   * Number of columns (1-12) the col spans on xs screens
-   */
-  cols?: number | string;
-
-  /**
-   * Number of columns (1-12) on md (>= 960px) screens
-   */
-  md?: number | string;
-
-  /**
-   * Number of columns (1-12) on lg (>= 1280px) screens
-   */
-  lg?: number | string;
-
-  /**
-   * Cross-axis alignment for content
-   */
-  align?: "start" | "center" | "end";
-}>()
+const props = defineProps<UiColProps>()
 
 function toSpan(n?: number | string) {
   if (!n && n !== 0) {

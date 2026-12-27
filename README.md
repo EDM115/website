@@ -25,8 +25,9 @@ Basically my website, hosted at [edm115.dev](https://edm115.dev), real-time prev
 - Blog posts written in Markdown, with custom theme, syntax highlighting, multiple plugins (headings anchor links, image lazyload, dynamic table of contents, ...). Posts from my Telegram channel have also been ported here
 - Homemade blog posts fuzzy search with tags and date filtering + fast WASM-based keyword & full-text search powered by [docfind](https://github.com/microsoft/docfind) and [pagefind](https://pagefind.app/)
 - The projects page actually fetches the repo README at build time and pre-renders it with the above pipeline + some cleanup of GitHub-first Markdown quirks
-- The "polychrome" effect on my logo (Balatro inspired) uses multiple layers (glow, color overlay and caustic waves) with usage of Web Workers and WASM for better performance. Check the code to find how to enable the alternative rendering :wink:
-- Nice "liquid-esque" effect on the navbar buttons + stylish mobile menu
+- Two [pixel art views of Rouen](./artwork/rouen/README.md), with an optional Web Audio loop. You can pan across the skyline in the expanded view and pet the cat
+- The polychrome effect on my logo uses a worker and WebAssembly for the lighting. WebGL draws the foil at the display’s pixel density, with a Canvas 2D fallback. There’s also a hidden hologram mode inspired by Balatro :wink:
+- Searchable project directory and a mobile menu with the current article’s table of contents
 - The odometers have been created using a personal fork of an existing library to make it smaller and faster
 - Every single UI component is custom made. No Vuetify, no Tailwind, no shadcn-vue, ...
 - Everything has been optimized for performance and will continue to be !
@@ -34,8 +35,7 @@ Basically my website, hosted at [edm115.dev](https://edm115.dev), real-time prev
 - Local fonts with Country Flags polyfill for Windows and custom ligature sets
 - Image optimization + lazyloading + progressive quality
 - Working Open Graph with dynamically generated custom images at build time
-- Privacy-respectful analytics (Cloudflare Web Analytics) + any click outside of the banner is considered as reject \:)
-- 100% Lighthouse score (desktop)
+- Cloudflare Web Analytics loads after you opt in. You can change your choice in the footer
 - Automatic redirection of URLs from the v1 website
 
 ---
@@ -50,6 +50,9 @@ pnpm prebuild
 pnpm dev
 ```
 
+`pnpm build:projects` uses an authenticated [GitHub CLI](https://cli.github.com/) to fetch public project descriptions in one request. Without it, the script uses the public REST API and keeps previously generated descriptions if requests fail.  
+To preview an Open Graph card, run `pnpm cli:generate-og /projects/spendly` while the dev server is running. It saves the actual page card to `.output/og/projects/spendly.png`. For projects without custom artwork, add `--thumbnail` to refresh the project's WebP in `public/img/projects/` with ImageMagick 7.  
+Run `pnpm cli:update-oss` to refresh pull request and issue titles and statuses in `app/assets/data/contributions.json`. It uses your signed-in GitHub CLI or a `GH_TOKEN` or `GITHUB_TOKEN` environment variable. The weekly workflow runs the same command.  
 Before commits :
 ```zsh
 pnpm format
@@ -372,6 +375,7 @@ server {
 ```nginx
 js_import blog from /etc/nginx/js/blog.js;
 js_set $blog_search_redirect blog.blog_redirect;
+js_set $telegram_post_redirect blog.telegram_post_redirect;
 
 js_import markdown from /etc/nginx/js/markdown.js;
 js_set $markdown_redirect markdown.redirect;
@@ -386,6 +390,14 @@ server {
 
   include /etc/nginx/mime.types;
   default_type application/octet-stream;
+
+  location ~ '^/blog/telegram/go(?:/|$)' {
+    if ($telegram_post_redirect = "") {
+      return 302 /blog/telegram$is_args$args;
+    }
+
+    return 301 $telegram_post_redirect$is_args$args;
+  }
 
   location ~ '^/blog(?:/telegram)?/\d{4}(?:/\d{2}(?:/\d{2})?)?/?$' {
     add_header X-Redirect $blog_search_redirect always;
@@ -530,6 +542,10 @@ server {
 
 #### `/etc/nginx/js/blog.js`
 ```javascript
+import fs from "fs"
+
+let telegramLinks
+
 function blog_redirect(r) {
   // strip trailing slash
   const uri = (r.uri || "").replace(/\/+$/, "")
@@ -564,7 +580,24 @@ function blog_redirect(r) {
   return `${base}?search=at:${m[2]}`
 }
 
-export default { blog_redirect }
+function telegram_post_redirect(r) {
+  const match = r.uri.match(/^\/blog\/telegram\/go\/0*([1-9]\d*)(?:\.html|\/)?$/)
+
+  if (!match) {
+    return ""
+  }
+
+  // Only build the lookup on the first shortcut in each QuickJS context
+  if (!telegramLinks) {
+    const feed = JSON.parse(fs.readFileSync(`${r.variables.document_root}/feeds/telegram.json`, "utf8"))
+
+    telegramLinks = new Map(feed.items.map((item) => [item.title, item.url]))
+  }
+
+  return telegramLinks.get(`#${match[1]}`) || ""
+}
+
+export default { blog_redirect, telegram_post_redirect }
 ```
 
 #### `/etc/nginx/js/markdown.js`

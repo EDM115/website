@@ -1,271 +1,131 @@
 <template>
-  <UiContainer>
-    <section class="hero">
-      <div class="hero-grid">
-        <div class="hero-left">
-          <HomePolychromeEffect
-            :id="`hero-polychrome-effect-${alternativeRendering ? 'alt' : 'default'}`"
-            v-model="enableAnimation"
-            :alt="alternativeRendering"
-          >
-            <NuxtImg
-              :draggable="false"
-              preload
-              class="hero-image"
-              sizes="350px sm:250px lg:350px"
-              alt="EDM115 logo"
-              src="/img/profile-img.webp"
-              :placeholder="[150, 150, 50, 5]"
-            />
-          </HomePolychromeEffect>
-          <UiCheckbox
-            name="enable-polychrome-animation"
-            color="primary"
-            toggle
-            style="padding-top: 32px;"
-            :model-value="enableAnimation"
-            @update:model-value="(val) => enableAnimation = val"
-          >
-            {{ t('home.disableAnimation') }}
-          </UiCheckbox>
-          <UiCheckbox
-            v-if="enableCounter >= 2"
-            name="alt-polychrome-animation"
-            color="secondary"
-            toggle
-            style="padding-top: 16px;"
-            :model-value="alternativeRendering"
-            @update:model-value="(val) => alternativeRendering = val"
-          >
-            {{ t('home.alternativeAnimation') }}
-          </UiCheckbox>
+  <div>
+    <HomeSkyline />
+    <div class="wrap home">
+      <section id="about">
+        <div class="profile">
+          <div class="identity">
+            <HomePolychromeEffect
+              :id="alternativeRendering ? 'hero-polychrome-effect-alt' : 'hero-polychrome-effect-default'"
+              :model-value="enableAnimation"
+              :alt="alternativeRendering"
+            >
+              <NuxtImg
+                :draggable="false"
+                loading="lazy"
+                densities="x1"
+                width="828"
+                height="828"
+                alt="EDM115"
+                src="/img/profile-img.webp"
+              />
+            </HomePolychromeEffect>
+            <UiCheckbox
+              v-model="enableAnimation"
+              name="enable-polychrome-animation"
+              color="primary"
+              toggle
+            >
+              {{ t("home.disableAnimation") }}
+            </UiCheckbox>
+            <UiCheckbox
+              v-if="enableCounter >= 2"
+              v-model="alternativeRendering"
+              name="alt-polychrome-animation"
+              color="secondary"
+              toggle
+            >
+              {{ t("home.alternativeAnimation") }}
+            </UiCheckbox>
+          </div>
+          <div class="bio">
+            <h2><NuxtLink to="#about">{{ t("home.about.title") }}</NuxtLink></h2>
+            <p>{{ t("home.about.tagline.1") }}</p>
+            <p>{{ t("home.about.tagline.2") }}</p>
+            <p>{{ t("home.about.fav") }}</p>
+            <div class="facts">
+              <strong>Lussandre Lederrey</strong>
+              <span>
+                <UiIcon :icon="cake" />
+                {{ t("home.about.birthday") }} · {{ t("home.about.age", { age }) }}
+              </span>
+              <NuxtLink
+                to="https://open.spotify.com/artist/5O33If0zoso9G3RkEKrERI"
+                external
+                target="_blank"
+              >
+                <UiIcon :icon="spotify" />
+                {{ t("home.about.listen") }}
+              </NuxtLink>
+            </div>
+          </div>
         </div>
-
-        <div class="hero-right">
-          <h1
-            class="gradient-text"
-            style="font-size:clamp(2rem,6vw,4rem); line-height:1.05; margin:0 0 0.5rem 0;"
-          >
-            EDM115
-          </h1>
-
-          <UiCard
-            id="about"
-            class="glass hero-about"
-            variant="outlined"
-            style="margin-top:1rem;"
-          >
-            <template #title>
-              <h2>
-                <NuxtLink
-                  to="#about"
-                  class="internal-link"
-                  aria-label="About section"
-                >
-                  {{ t('home.about.title') }}
-                </NuxtLink>
-              </h2>
-            </template>
-            <p>
-              {{ t('home.about.tagline.1') }}<br>
-              {{ t('home.about.tagline.2') }}<br><br>
-
-              {{ t('home.about.recap') }}<br>
-              {{ t('home.about.fav') }}<br>
-              {{ t('home.about.github') }}
-              <NuxtLink
-                to="https://github.com/EDM115"
-                target="_blank"
-                external
-                aria-label="EDM115's GitHub"
-              >
-                GitHub
-              </NuxtLink><br><br>
-
-              <UiIcon
-                class="about-icons"
-                :icon="mdiAccountTieOutline"
-              />
-              <span style="font-weight: 600;">Lussandre Lederrey</span><br>
-
-              <UiIcon
-                class="about-icons"
-                :icon="mdiCakeVariantOutline"
-              />
-              {{ t('home.about.birthday') }}<br>
-
-              <UiIcon
-                class="about-icons"
-                :icon="mdiHourglass"
-              />
-              {{ t('home.about.age', { age }) }}<br>
-
-              <UiIcon
-                class="about-icons"
-                :icon="mdiMapMarkerOutline"
-              />
-              {{ t('home.resume.summary.location') }}<br>
-
-              <UiIcon
-                class="about-icons"
-                :icon="mdiWeb"
-              />
-              <NuxtLink
-                to="/"
-                aria-label="EDM115's website"
-              >
-                edm115.dev
-              </NuxtLink><br>
-
-              <UiIcon
-                class="about-icons"
-                :icon="mdiEmailOutline"
-              />
-              <NuxtLink
-                to="mailto:contact@edm115.dev"
-                target="_blank"
-                external
-                aria-label="EDM115's email"
-              >
-                contact@edm115.dev
-              </NuxtLink><br>
-
-              <UiIcon
-                class="about-icons"
-                :icon="mdiPhoneOutline"
-              />
-              <NuxtLink
-                to="tel:+33667980504"
-                target="_blank"
-                external
-                aria-label="EDM115's phone number"
-              >
-                +33 6 67 98 05 04
-              </NuxtLink><br>
-
-              <UiIcon
-                class="about-icons"
-                :icon="diplomaOutline"
-              />
-              {{ t('home.resume.education.university.title') }}<br>
-            </p>
-          </UiCard>
-
-          <UiCard
-            id="stats"
-            class="glass"
-            variant="outlined"
-          >
-            <template #title>
-              <h2>
-                <NuxtLink
-                  to="#stats"
-                  class="internal-link"
-                  aria-label="Statistics section"
-                >
-                  {{ t('home.stats') }}
-                </NuxtLink>
-              </h2>
-            </template>
-            <LazyHomeStats hydrate-on-idle />
-          </UiCard>
-
-          <UiCard
-            id="skills"
-            class="glass"
-            variant="outlined"
-          >
-            <template #title>
-              <h2>
-                <NuxtLink
-                  to="#skills"
-                  class="internal-link"
-                  aria-label="Skills section"
-                >
-                  {{ t('home.skills') }}
-                </NuxtLink>
-              </h2>
-            </template>
-            <LazyHomeSkills hydrate-on-idle />
-          </UiCard>
-
-          <UiCard
-            id="resume"
-            class="glass"
-            variant="outlined"
-          >
-            <template #title>
-              <h2>
-                <NuxtLink
-                  to="#resume"
-                  class="internal-link"
-                  aria-label="Resume section"
-                >
-                  {{ t('home.resume.title') }}
-                </NuxtLink>
-              </h2>
-            </template>
-            <LazyHomeResume hydrate-on-idle />
-          </UiCard>
-
-          <UiCard
-            id="opensource"
-            class="glass"
-            variant="outlined"
-          >
-            <template #title>
-              <h2>
-                <NuxtLink
-                  to="#opensource"
-                  class="internal-link"
-                  aria-label="Open Source section"
-                >
-                  {{ t('home.oss') }}
-                </NuxtLink>
-              </h2>
-            </template>
-            <LazyHomeOpenSourceContributions hydrate-on-idle />
-          </UiCard>
-
-          <UiCard
-            id="social"
-            class="glass"
-            variant="outlined"
-          >
-            <template #title>
-              <h2>
-                <NuxtLink
-                  to="#social"
-                  class="internal-link"
-                  aria-label="Social links section"
-                >
-                  EDM115 • {{ t('home.social') }}
-                </NuxtLink>
-              </h2>
-            </template>
-            <LazyHomeSocialLinks hydrate-on-idle />
-          </UiCard>
+        <div id="stats">
+          <h2><NuxtLink to="#stats">{{ t("home.stats") }}</NuxtLink></h2>
+          <HomeStats />
         </div>
+      </section>
+
+      <div class="experience">
+        <section id="skills">
+          <h2><NuxtLink to="#skills">{{ t("home.skills") }}</NuxtLink></h2>
+          <HomeSkills />
+        </section>
+        <section id="resume">
+          <h2><NuxtLink to="#resume">{{ t("home.resume.title") }}</NuxtLink></h2>
+          <HomeResume />
+        </section>
       </div>
-    </section>
-  </UiContainer>
+      <section id="opensource">
+        <h2><NuxtLink to="#opensource">{{ t("home.oss") }}</NuxtLink></h2>
+        <HomeOpenSourceContributions />
+      </section>
+      <section id="social">
+        <h2><NuxtLink to="#social">{{ t("home.social") }}</NuxtLink></h2>
+        <div class="contacts">
+          <NuxtLink
+            to="mailto:contact@edm115.dev"
+            external
+          >
+            <UiIcon
+              :icon="mail"
+              aria-hidden="true"
+            />
+            contact@edm115.dev
+          </NuxtLink>
+          <NuxtLink
+            to="tel:+33667980504"
+            external
+          >
+            <UiIcon
+              :icon="phone"
+              aria-hidden="true"
+            />
+            +33 6 67 98 05 04
+          </NuxtLink>
+        </div>
+        <HomeSocialLinks />
+      </section>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
-import mdiAccountTieOutline from "~icons/mdi/accountTieOutline"
-import mdiCakeVariantOutline from "~icons/mdi/cakeVariantOutline"
-import diplomaOutline from "~icons/mdi/diplomaOutline"
-import mdiEmailOutline from "~icons/mdi/emailOutline"
-import mdiHourglass from "~icons/mdi/hourglass"
-import mdiMapMarkerOutline from "~icons/mdi/mapMarkerOutline"
-import mdiPhoneOutline from "~icons/mdi/phoneOutline"
-import mdiWeb from "~icons/mdi/web"
+import cake from "~icons/lucide/cake"
+import mail from "~icons/lucide/mail"
+import phone from "~icons/lucide/phone"
+import spotify from "~icons/simple-icons/spotify"
 
 import { Temporal } from "temporal-polyfill"
 
 const { t } = useI18n()
 
-const age = ref(21)
+usePageMetadata({
+  title: () => t("main.head"),
+  description: () => t("main.description"),
+})
+
+const age = useState("age", getAge)
 const enableAnimation = ref(false)
 const alternativeRendering = ref(false)
 const enableCounter = ref(0)
@@ -298,7 +158,6 @@ watch(enableAnimation, (val) => {
   localStorage.setItem("enable-polychrome-animation", val
     ? "true"
     : "false")
-  window.dispatchEvent(new CustomEvent("polychrome-toggle", { detail: val }))
 
   if (val) {
     enableCounter.value++
@@ -307,20 +166,125 @@ watch(enableAnimation, (val) => {
 </script>
 
 <style scoped lang="scss">
-.internal-link {
+.home {
+  padding-top: clamp(2.5rem, 3.75vw, 4rem);
+  padding-bottom: var(--section-space);
+
+  > * + * {
+    margin-top: var(--section-space);
+  }
+}
+
+h2 a {
   color: inherit;
+
+  &:hover {
+    color: var(--primary-text);
+  }
 }
 
-.hero-image {
-  display: block;
-  border-radius: inherit;
+.profile,
+.experience {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr;
+  gap: 7%;
+  align-items: start;
 }
 
-.about-icons {
-  width: 1.25rem;
-  height: 1.25rem;
-  vertical-align: middle;
-  margin-right: 0.15rem;
-  transform: translateY(-0.12rem);
+.identity {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+
+  .holo-card {
+    width: min(17.25rem, 100%);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.bio {
+  margin-block: auto;
+  max-width: 40rem;
+
+  p {
+    font-size: clamp(1.125rem, 1.45vw, 1.375rem);
+    line-height: 1.65;
+    letter-spacing: -0.02em;
+    margin-top: 1rem;
+    color: var(--text-dark);
+  }
+}
+
+.facts,
+.contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem 1.5rem;
+  align-items: center;
+  margin-top: 1.5rem;
+
+  .ui-icon {
+    margin-right: 0.25rem;
+    font-size: 1.25em;
+    vertical-align: -0.2em;
+  }
+}
+
+#stats {
+  margin-top: 4.5rem;
+}
+
+#stats,
+#skills,
+#resume,
+#opensource {
+  min-width: 0;
+
+  h2 {
+    margin-bottom: 2rem;
+  }
+}
+
+.contacts {
+  justify-content: space-between;
+  margin-bottom: 2.5rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2.75rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+
+    .ui-icon {
+      margin: 0;
+      font-size: 1.1em;
+    }
+  }
+}
+
+@media (max-width: 820px) {
+  .experience {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--section-space);
+  }
+}
+
+@media (max-width: 700px) {
+  .profile {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .identity {
+    order: 2;
+  }
 }
 </style>

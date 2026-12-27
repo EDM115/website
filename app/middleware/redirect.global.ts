@@ -1,5 +1,28 @@
 // skipcq: JS-0045
-export default defineNuxtRouteMiddleware((to, _from) => {
+export default defineNuxtRouteMiddleware(async (to) => {
+  if (to.path === "/blog/telegram/go" || to.path.startsWith("/blog/telegram/go/")) {
+    const id = to.path.match(/^\/blog\/telegram\/go\/0*([1-9]\d*)(?:\.html|\/)?$/)?.[1]
+    let link: string | undefined
+
+    if (id) {
+      const { default: posts } = await import("~/assets/data/telegram-posts.json")
+
+      // Telegram message IDs are stored as #123 titles, post.id is the dated slug
+      link = posts.find((post) => post.title === `#${id}`)?.link
+    }
+
+    return navigateTo({
+      path: link ?? "/blog/telegram",
+      hash: to.hash,
+      query: to.query,
+    }, {
+      redirectCode: link
+        ? 301
+        : 302,
+      replace: true,
+    })
+  }
+
   if (to.path.endsWith(".html")) {
     return navigateTo({
       path: to.path.replace(".html", ""),

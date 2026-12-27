@@ -1,245 +1,214 @@
 <template>
   <div>
-    <UiTabs
-      v-model="tab"
-      align-tabs="center"
-      color="primary"
+    <div class="filters">
+      <UiButton
+        v-for="type in types"
+        :key="type"
+        variant="flat"
+        :aria-pressed="selected === type"
+        @click="selected = type"
+      >
+        {{ t(`opensource.${type}.multiple`) }}
+        <span>{{ groups[type].length }}</span>
+      </UiButton>
+    </div>
+
+    <ul
+      :key="selected"
+      class="contributions"
+      :aria-label="t(`opensource.${selected}.multiple`)"
+      tabindex="0"
     >
-      <template #tabs="{ current, select }">
-        <UiTab
-          :text="t('opensource.pr.multiple')"
-          :value="1"
-          :current-value="current"
-          @select="select"
-        />
-        <UiTab
-          :text="t('opensource.issue.multiple')"
-          :value="2"
-          :current-value="current"
-          @select="select"
-        />
-      </template>
-
-      <template #panels="{ current }">
-        <UiTabPanel
-          :value="1"
-          :current-value="current"
+      <li
+        v-for="entry in groups[selected]"
+        :key="entry.id"
+      >
+        <NuxtLink
+          :to="entry.link"
+          target="_blank"
+          external
         >
-          <UiStepperVertical :max-items="10">
-            <UiStepperVerticalItem
-              v-for="contrib in pullRequests"
-              :key="contrib.id"
-              :icon="getContribIcon(contrib.state, contrib.type)"
-              :bg-color="getContribColor(contrib.state, contrib.type)[1]"
-              color="#eae7de"
-              :subtitle="getContribName(contrib.state, contrib.type)"
-              :title="contrib.name"
-              :class="getContribColor(contrib.state, contrib.type)[0]"
+          <span class="repo">{{ entry.name }}</span>
+          <span class="description">{{ entry.description }}</span>
+          <span :class="['status', selected, entry.state]">
+            <span
+              class="badge"
+              aria-hidden="true"
             >
-              {{ contrib.description }}<br>
-              <UiButton
-                color="primary"
-                class="mt-2"
-                :prepend-icon="simpleGithub"
-                :text="t('opensource.link')"
-                :link="contrib.link"
-                aria="GitHub link"
-              />
-            </UiStepperVerticalItem>
-          </UiStepperVertical>
-        </UiTabPanel>
-
-        <UiTabPanel
-          :value="2"
-          :current-value="current"
-        >
-          <UiStepperVertical :max-items="10">
-            <UiStepperVerticalItem
-              v-for="contrib in issues"
-              :key="contrib.id"
-              :icon="getContribIcon(contrib.state, contrib.type)"
-              :bg-color="getContribColor(contrib.state, contrib.type)[1]"
-              color="#eae7de"
-              :subtitle="getContribName(contrib.state, contrib.type)"
-              :title="contrib.name"
-              :class="getContribColor(contrib.state, contrib.type)[0]"
-            >
-              {{ contrib.description }}<br>
-              <UiButton
-                color="primary"
-                class="mt-2"
-                :prepend-icon="simpleGithub"
-                :text="t('opensource.link')"
-                :link="contrib.link"
-                aria="GitHub link"
-              />
-            </UiStepperVerticalItem>
-          </UiStepperVertical>
-        </UiTabPanel>
-      </template>
-    </UiTabs>
+              <UiIcon :icon="icons[selected][entry.state]" />
+            </span>
+            <span>{{ t(`opensource.${selected}.${entry.state}`) }}</span>
+          </span>
+          <UiIcon
+            :icon="arrowUpRight"
+            aria-hidden="true"
+          />
+        </NuxtLink>
+      </li>
+    </ul>
   </div>
 </template>
 
 <script setup lang="ts">
+import arrowUpRight from "~icons/lucide/arrow-up-right"
 import octiconIssueClosed from "~icons/octicon/issue-closed-16"
+import octiconIssueDuplicate from "~icons/octicon/duplicate-16"
+import octiconIssueIgnored from "~icons/octicon/skip-16"
 import octiconIssueOpened from "~icons/octicon/issue-opened-16"
 import octiconPullRequest from "~icons/octicon/git-pull-request-16"
 import octiconPullRequestClosed from "~icons/octicon/git-pull-request-closed-16"
+import octiconPullRequestDraft from "~icons/octicon/git-pull-request-draft-16"
 import octiconPullRequestMerged from "~icons/octicon/git-merge-16"
-import pajamasIssueClose from "~icons/pajamas/issueClose"
-import simpleGithub from "~icons/simple-icons/github"
+
+import type { Component } from "vue"
 
 import contributions from "~/assets/data/contributions.json"
 
-const {
-  locale,
-  t,
-} = useI18n()
+import type { ContributionType } from "~/types"
 
-const tab = ref(1)
-// https://github.com/pulls?q=is%3Apr%20author%3A%40me%20sort%3Acreated-desc
-const pullRequests = contributions.filter((c) => c.type === "pr")
-// https://github.com/issues/created?q=is%3Aissue%20author%3A%40me%20sort%3Acreated-desc
-const issues = contributions.filter((c) => c.type === "issue")
+const { t } = useI18n()
+const types: ContributionType[] = [ "pr", "issue" ]
 
-function getContribColor(state: string, type: string) {
-  if (type === "pr") {
-    switch (state) {
-      case "open":
-        return [ "open-contrib-color", "#238636" ]
-      case "closed":
-        return [ "closed-contrib-color", "#AD0116" ]
-      case "merged":
-        return [ "merged-contrib-color", "#8957E5" ]
-      default:
-        return [ "closed-contrib-color", "#3D444D" ]
-    }
-  } else {
-    switch (state) {
-      case "open":
-        return [ "open-contrib-color", "#238636" ]
-      case "closed":
-        return [ "merged-contrib-color", "#8957E5" ]
-      case "ignored":
-        return [ "ignored-contrib-color", "#3D444D" ]
-      default:
-        return [ "ignored-contrib-color", "#3D444D" ]
-    }
-  }
+const selected = ref<ContributionType>("pr")
+const groups = {
+  // https://github.com/pulls?q=is%3Apr%20author%3A%40me%20sort%3Acreated-desc
+  pr: contributions.filter((c) => c.type === "pr"),
+  // https://github.com/issues/created?q=is%3Aissue%20author%3A%40me%20sort%3Acreated-desc
+  issue: contributions.filter((c) => c.type === "issue"),
 }
-
-function getContribIcon(state: string, type: string) {
-  if (type === "pr") {
-    switch (state) {
-      case "open":
-        return octiconPullRequest
-      case "closed":
-        return octiconPullRequestClosed
-      case "merged":
-        return octiconPullRequestMerged
-      default:
-        return octiconPullRequestClosed
-    }
-  } else {
-    switch (state) {
-      case "open":
-        return octiconIssueOpened
-      case "closed":
-        return octiconIssueClosed
-      case "ignored":
-        return pajamasIssueClose
-      default:
-        return pajamasIssueClose
-    }
-  }
-}
-
-function getContribName(state: string, type: string) {
-  const name = {
-    title: "",
-    state: "",
-  }
-
-  if (type === "pr") {
-    switch (state) {
-      case "open":
-        name.title = t("opensource.pr.title")
-        name.state = t("opensource.pr.open")
-
-        break
-      case "closed":
-        name.title = t("opensource.pr.title")
-        name.state = t("opensource.pr.closed")
-
-        break
-      case "merged":
-        name.title = t("opensource.pr.title")
-        name.state = t("opensource.pr.merged")
-
-        break
-      default:
-        return `${t("opensource.pr.unknown")}`
-    }
-  } else {
-    switch (state) {
-      case "open":
-        name.title = t("opensource.issue.title")
-        name.state = t("opensource.issue.open")
-
-        break
-      case "closed":
-        name.title = t("opensource.issue.title")
-        name.state = t("opensource.issue.closed")
-
-        break
-      case "ignored":
-        name.title = t("opensource.issue.title")
-        name.state = t("opensource.issue.ignored")
-
-        break
-      default:
-        return `${t("opensource.issue.unknown")}`
-    }
-  }
-
-  switch (locale.value) {
-    case "fr":
-      return `${name.title} ${name.state}`
-    case "en":
-      return `${name.state} ${name.title}`
-    default:
-      return `${name.state} ${name.title}`
-  }
+const icons: Record<ContributionType, Record<string, Component>> = {
+  pr: {
+    open: octiconPullRequest,
+    draft: octiconPullRequestDraft,
+    closed: octiconPullRequestClosed,
+    merged: octiconPullRequestMerged,
+  },
+  issue: {
+    open: octiconIssueOpened,
+    closed: octiconIssueClosed,
+    duplicate: octiconIssueDuplicate,
+    ignored: octiconIssueIgnored,
+  },
 }
 </script>
 
 <style scoped lang="scss">
-.mt-2 {
-  margin-top: 16px;
+.filters {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+
+  .ui-btn {
+    --button-inset: 1rem;
+    color: var(--text-muted);
+    font-size: 1rem;
+    padding-block: 0.75rem;
+
+    span {
+      font: 0.8rem var(--font-mono);
+      font-feature-settings: var(--font-mono-features);
+      margin-left: 0.3rem;
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--bg-light);
+      color: var(--text);
+    }
+
+    &:hover {
+      color: var(--primary-text);
+    }
+  }
 }
 
-.open-contrib-color {
-  background-color: #238636E6;
+.contributions {
+  list-style: none;
+  max-height: min(22rem, 55svh);
+  overflow-y: auto;
+  border-block: 1px solid var(--line);
+
+  li + li {
+    border-top: 1px solid var(--line);
+  }
+}
+
+a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) 7rem auto;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 1rem 1rem 0;
+  outline-offset: -3px;
+  overflow-wrap: anywhere;
   color: var(--text);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--primary-text);
+  }
 }
 
-.merged-contrib-color {
-  background-color: #8957E5E6;
-  color: var(--text);
+.repo {
+  font-weight: 580;
 }
 
-.closed-contrib-color {
-  background-color: #AD0116E6;
-  color: var(--text);
+.description {
+  color: var(--text-muted);
 }
 
-.ignored-contrib-color {
-  background-color: #3D444DE6;
-  color: var(--text);
+.status {
+  --status-color: #3d444d;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-dark);
+
+  .badge {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 50%;
+    background: var(--status-color);
+    color: #fff;
+    font-size: 1rem;
+  }
+
+  &.open {
+    --status-color: #238636;
+  }
+
+  &.pr.closed {
+    --status-color: #ad0116;
+  }
+
+  &.merged,
+  &.issue.closed {
+    --status-color: #8957e5;
+  }
 }
 
-.ignored-contrib-color :deep(.ui-stepper-item--marker-icon) {
-  rotate: -45deg;
+@media (max-width: 820px) {
+  a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem 1rem;
+
+    > .ui-icon {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+
+  .description,
+  .status {
+    grid-column: 1 / -1;
+  }
+
+  .filters .ui-btn {
+    --button-inset: 0.625rem;
+    font-size: 0.875rem;
+  }
 }
 </style>

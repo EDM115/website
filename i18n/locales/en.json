@@ -7,24 +7,29 @@
     "loading": "Loading...",
     "nav": {
       "next": "Next",
+      "posts": "Post navigation",
       "previous": "Previous",
       "range": "Page {page} of {totalPages}"
     },
-    "no_results": "No blog posts found matching your search",
+    "no_results": "No posts match \"{query}\", try a different keyword or clear the search",
     "rss": "RSS feeds",
     "search_help": "Just type what you're looking for, 3 characters minimum\nYou can quote text to search for an exact match (\"search\")\nYou can search before or after a date (before:YYYY-MM-DD, after:YYYY-MM)\nIt is also possible to search for a specific date (at:YYYY)\nYou can filter by tags using tag:name\nUse one tag: clause with commas to require all tags on the same post (tag:nuxt,typescript)\nUse separate tag: clauses to match any of several tags (tag:nuxt tag:typescript)\nIf a tag has spaces, use quotes around it",
-    "search_placeholder": "Search blog posts...",
+    "search_placeholder": "Search posts...",
     "tag_filter": "Filter blog posts by the tag {tag}",
     "telegram": {
       "description": "Telegram posts from my channel (\\@EDM115bots)",
       "head": "Telegram posts - EDM115",
       "link": "\\@EDM115bots",
-      "no_results": "No telegram posts found matching your search",
-      "search_placeholder": "Search telegram posts...",
+      "no_results": "No posts match \"{query}\", try a different keyword or clear the search",
+      "search_placeholder": "Search Telegram posts...",
       "title": "Telegram posts"
     },
-    "telegram_button": "Telegram channel posts",
-    "title": "Blog"
+    "telegram_button": "Telegram archive",
+    "title": "Blog",
+    "help": "Search tips",
+    "results": "{count} posts | {count} post | {count} posts",
+    "copySection": "Copy link to this section",
+    "copied": "Copied !"
   },
   "codex": {
     "description": "Unofficial tooling, SDKs, RFCs, and mods for the Codex desktop app",
@@ -35,25 +40,26 @@
   "cookies": {
     "accept": "Accept",
     "reject": "Reject",
-    "text": "We use Cloudflare Web Analytics to collect anonymous data about your usage of this website. Are you okay with this ?"
+    "text": "Allow anonymous site statistics with Cloudflare Web Analytics ?",
+    "settings": "Analytics settings"
   },
   "error": {
-    "back": "Go back home"
+    "back": "Go back home",
+    "notFound": "Page not found"
   },
   "home": {
     "about": {
       "age": "{age} years old",
       "birthday": "18th June",
       "fav": "My favorite technologies at the moment are Vue, TS and Python",
-      "github": "You can check all my projects on my ",
-      "recap": "Fullstack dev • Python enthusiast • Fast learner",
       "tagline": {
         "1": "I'm a versatile junior French developer who like to tackle various programming languages and love open source",
         "2": "I'm very passionate and involved in everything I try out"
       },
-      "title": "About"
+      "title": "About",
+      "listen": "Listen on Spotify"
     },
-    "alternativeAnimation": "Alternative effect rendering",
+    "alternativeAnimation": "Hologram mode",
     "back": "Back",
     "blog": "Blog",
     "codex": "CodexMods",
@@ -103,7 +109,7 @@
             "date": "February 2025 - June 2025",
             "description": {
               "details": [
-                "Update and cleanup of a TypeScript monorepo (Next.js, Fastify, Prisma, …) and improvement of build times",
+                "Update and cleanup of a TypeScript monorepo (Next.js, Fastify, Prisma, ...) and improvement of build times",
                 "Overhaul of code quality : introduction of OxLint, fixed hundreds of warnings and removal of almost all any's",
                 "Improvement of DX & CI : local Actions with act, labels to target jobs, hash tool and Git hooks",
                 "Performance & UX improvement : memoization, dynamic import, CSS purge and fixes of UI inconsistencies",
@@ -142,14 +148,27 @@
     "skills": "Skills",
     "social": "Social links",
     "stats": "Stats",
-    "unzip": "unzip-bot"
+    "unzip": "unzip-bot",
+    "intro": "I build open-source tools and make electronic music",
+    "soundOn": "Music on",
+    "soundOff": "Music off",
+    "soundError": "Audio unavailable",
+    "expand": "Expand artwork",
+    "pauseScene": "Pause animation",
+    "resumeScene": "Resume animation",
+    "view": "Rouen from the rooftops",
+    "pet": "Pet the cat"
   },
   "main": {
     "description": "Find all infos about EDM115, my projects, blog posts, ...",
     "head": "EDM115 - French dev/gamer/music producer"
   },
   "navbar": {
-    "close": "Close"
+    "close": "Close",
+    "main": "Main menu",
+    "top": "Back to top",
+    "theme": "Change theme",
+    "toc": "In this article"
   },
   "nuxtSiteConfig": {
     "description": "Find all infos about EDM115, my projects, blog posts, ...",
@@ -158,6 +177,7 @@
   "opensource": {
     "issue": {
       "closed": "Closed",
+      "duplicate": "Duplicate",
       "ignored": "Ignored",
       "multiple": "Issues",
       "open": "Open",
@@ -167,6 +187,7 @@
     "link": "Open in GitHub",
     "pr": {
       "closed": "Closed",
+      "draft": "Draft",
       "merged": "Merged",
       "multiple": "Pull Requests",
       "open": "Open",
@@ -180,19 +201,22 @@
     "demo": "Demo",
     "description": "A list of all my interesting projects",
     "documentation": "Documentation",
-    "gh": "Find all my projects on my GitHub",
+    "gh": "My GitHub profile",
     "head": "Projects - EDM115",
     "more-info": "More info",
     "npm": "View on npmx",
     "project": "Project",
     "pypi": "View on PyPI",
-    "title": "My projects"
+    "title": "My projects",
+    "search": "Search projects...",
+    "empty": "No projects match \"{query}\", try a different keyword or clear the search",
+    "count": "{count} projects | {count} project | {count} projects"
   },
   "stats": {
-    "loc": "Lines of code in my projects",
-    "projects": "Projects made (public)",
+    "loc": "Lines of code",
+    "projects": "Public repositories",
     "title": "Stats",
-    "users": "Users of my services (has yet to be refreshed through an API)"
+    "users": "Users at last count"
   },
   "unzip": {
     "about": {
@@ -205,8 +229,36 @@
     "github": "EDM115/unzip-bot",
     "head": "unzip-bot - EDM115",
     "help": {
-      "subtitle": "You have an error with the bot ? You want to know what it means ? This section is for you !",
-      "title": "Help"
+      "subtitle": "Select the error the bot sent you to see what it means",
+      "title": "Help",
+      "topics": {
+        "archives": "Archives",
+        "telegram": "Telegram",
+        "downloads": "Downloads",
+        "other": "Other issues"
+      },
+      "missing": "No error message",
+      "other": "Another error",
+      "errors": {
+        "rename": "The bot couldn't rename the file, try a different name",
+        "extract": "The bot couldn't unpack this archive, check that you sent all the parts",
+        "empty": "Enter a file name before you confirm",
+        "password": "Check the password and make sure you sent all the parts, the archive may also be corrupt or in an unsupported format",
+        "forward": "The source channel restricts saving files, the bot can't forward this one",
+        "deleted": "Send the file again and keep the bot's message until the transfer finishes",
+        "edit": "You can ignore this error, Telegram refused a duplicate edit",
+        "host": "The bot couldn't reach the host, check the URL and try again",
+        "interrupted": "The download stopped before the file was complete, try the download again",
+        "disconnected": "The server closed the connection, try again later",
+        "certificate": "The bot couldn't verify the site's certificate, send the file directly on Telegram",
+        "chunk": "The server sent an invalid response, try a different download link",
+        "absolute": "Send the full URL, including https:// or http://",
+        "blocked": "Unblock the bot in Telegram before you try again",
+        "concurrent": "Wait for the current transfer to finish before starting another",
+        "memory": "The server ran out of memory, try again later",
+        "contact": "Send me a message on Telegram",
+        "report": "Report the error in the Telegram chat"
+      }
     },
     "stats": {
       "data": "Gigabytes processed",

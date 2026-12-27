@@ -11,6 +11,10 @@ import { stdout } from "node:process"
 import grayMatter from "@11ty/gray-matter"
 
 import { Feed } from "feed"
+import type {
+  PluginSimple,
+  Token,
+} from "markdown-exit"
 import { nameToEmoji } from "gemoji"
 import {
   close as closePagefind,
@@ -21,10 +25,15 @@ import { Temporal } from "temporal-polyfill"
 import type {
   BlogPostMeta,
   DocfindSchema,
+  FileInfo,
   Frontmatter,
   FrontmatterMeta,
-  FileInfo,
+  HighlightPlugin,
+  MarkRendered,
+  MarkdownRenderer,
+  ParsedBlogData,
   ParsedPost,
+  PublishedDate,
 } from "./app/types.ts"
 
 const siteUrl = "https://edm115.dev"
@@ -120,8 +129,6 @@ function normalizeFeedHtml(content: string): string {
     .join("")
 }
 
-type MarkdownRenderer = (content: string) => Promise<string>
-
 let markdownRendererPromise: Promise<MarkdownRenderer> | undefined
 
 async function getMarkdownRenderer(): Promise<MarkdownRenderer> {
@@ -180,17 +187,6 @@ async function createMarkdownRenderer(): Promise<MarkdownRenderer> {
     import("gemoji"),
     import("markdown-exit"),
   ])
-
-  type Token = import("markdown-exit").Token
-
-  type PluginSimple = import("markdown-exit").PluginSimple
-
-  type HighlightPluginOptions = {
-    hljs: typeof hljs;
-    inline: boolean;
-  }
-
-  type HighlightPlugin = (md: import("markdown-exit").MarkdownExit, options?: HighlightPluginOptions) => void
 
   const erx = emojiRegex()
 
@@ -295,10 +291,7 @@ async function renderMarkdown(content: string): Promise<string> {
   return rendered
 }
 
-function parsePublishedTime(publishedTime: Date | string | undefined): {
-  date: string;
-  link: string;
-} {
+function parsePublishedTime(publishedTime: Date | string | undefined): PublishedDate {
   if (!(publishedTime instanceof Date) && typeof publishedTime !== "string") {
     return {
       date: "", link: "",
@@ -576,10 +569,7 @@ async function scanDirectoryParsed(
   return postsWithTime
 }
 
-async function generateBlogData(): Promise<{
-  blogParsed: ParsedPost[];
-  telegramParsed: ParsedPost[];
-}> {
+async function generateBlogData(): Promise<ParsedBlogData> {
   console.log("🔄️ Generating blog metadata...\n")
 
   const blogDir = join(process.cwd(), "app", "components", "blog")
@@ -765,7 +755,7 @@ function updateMarkdownRenderProgress(renderedCount: number, totalCount: number)
   }
 }
 
-async function renderPostMarkdown(parsed: ParsedPost, markRendered: () => void): Promise<ParsedPost> {
+async function renderPostMarkdown(parsed: ParsedPost, markRendered: MarkRendered): Promise<ParsedPost> {
   const renderedMarkdown = await renderMarkdown(removeMarkdownRuntimeMarkers(parsed.markdownContent))
 
   markRendered()
@@ -776,7 +766,7 @@ async function renderPostMarkdown(parsed: ParsedPost, markRendered: () => void):
   }
 }
 
-async function renderPostsMarkdown(posts: ParsedPost[], markRendered: () => void): Promise<ParsedPost[]> {
+async function renderPostsMarkdown(posts: ParsedPost[], markRendered: MarkRendered): Promise<ParsedPost[]> {
   const renderedPosts: ParsedPost[] = []
 
   for (const post of posts) {

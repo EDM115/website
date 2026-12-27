@@ -45,14 +45,21 @@
     "verbatimModuleSyntax": true
   },
   "files": [
+    "./app/components/ui/colors.ts",
     "./app/types.ts",
     "./app/utils/mdBreaks.ts",
+    "./app/utils/mdCode.ts",
     "./app/utils/mdVideoControls.ts",
     "./app/utils/mdVideoTag.ts",
+    "./artwork/rouen/export.ts",
+    "./artwork/rouen/Motion/pack.ts",
     "./generate-blog-data.script.ts",
+    "./generate-og.script.ts",
     "./generate-projects-data.script.ts",
     "./post.generate-blog-data.script.ts",
-    "./read-time.cli.script.ts"
+    "./read-time.cli.script.ts",
+    "./scripts/github.ts",
+    "./update-oss.script.ts"
   ],
   "exclude": [
     "./.data",

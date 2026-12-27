@@ -1,0 +1,443 @@
+@use "sass:math";
+
+// Geometry is in the original 1920 × 820 artwork. Both lossless sheets use the same 2112 × 2496 layout
+@mixin area($x, $y, $width, $height) {
+  position: absolute;
+  left: math.percentage(math.div($x, 1920));
+  top: math.percentage(math.div($y, 820));
+  width: math.percentage(math.div($width, 1920));
+  height: math.percentage(math.div($height, 820));
+}
+
+@mixin tile($u, $v, $width, $height) {
+  --tile-size: #{math.percentage(math.div(2112, $width))} #{math.percentage(math.div(2496, $height))};
+  --tile-position: #{math.percentage(math.div($u, 2112 - $width))} #{math.percentage(math.div($v, 2496 - $height))};
+}
+
+@mixin plane($x, $y, $width, $height, $u, $v) {
+  @include area($x, $y, $width, $height);
+  @include tile($u, $v, $width, $height);
+}
+
+// Translate a clipped strip of poses in whole frames so the browser can animate it on the compositor
+@mixin strip($x, $y, $width, $height, $u, $v, $count) {
+  @include area($x, $y, $width, $height);
+
+  overflow: clip;
+
+  > i {
+    @include tile($u, $v, $width * $count, $height);
+
+    display: block;
+    position: relative;
+    width: $count * 100%;
+    height: 100%;
+  }
+}
+
+.artwork {
+  --night: 1;
+
+  :root.light &:not([data-sky]),
+  &[data-sky="day"] {
+    --night: 0;
+  }
+
+  &.blending {
+    --fade: opacity 1.65s ease-in-out;
+  }
+
+  // The sunset and window fades finish independently of the repeating animations
+  &.still .scenery :is(.banks, .wisps, .flock, .gull, .gull > i, .stars, .meteor, .ginger > i, .seine > i, .headphones),
+  &.still .stars::after {
+    animation-play-state: paused;
+  }
+}
+
+.scenery,
+.sky,
+.flock,
+.roofs,
+.foreground,
+.windows {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scenery {
+  image-rendering: pixelated;
+  container-type: inline-size;
+}
+
+// Keep the sheet URLs in stable CSS rules, re-evaluating a url() variable on pause can trigger another load
+@mixin dusk-sheet {
+  :is(.artwork[data-sky="dusk"], .artwork.blending, :root:not(.light) .artwork:not([data-sky])) & {
+    background-image: url("/img/rouen/dusk-motion.webp");
+  }
+}
+
+// Fade the incoming palette over matching pixels and crossfade the differently shaped clouds
+:is(.horizon, .sun, .haze, .wisps, .banks, .town, .slates, .ledge, .headphones, .ginger > i, .gull > i, .seine > i) {
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--tile-position) / var(--tile-size) no-repeat;
+    transition: var(--fade, none);
+  }
+
+  :is(.artwork[data-sky="day"], .artwork.blending, :root.light .artwork:not([data-sky])) &::before {
+    background-image: url("/img/rouen/day-motion.webp");
+  }
+
+  &::after {
+    @include dusk-sheet;
+
+    opacity: var(--night);
+  }
+}
+
+.sky {
+  transform: translate(calc(var(--look-x, 0) * 0.45%), calc(var(--look-y, 0) * 0.65%));
+}
+
+.horizon {
+  @include plane(-12, -8, 1944, 572, 0, 0);
+}
+
+.sun {
+  // Both palettes share one pixel silhouette so the smaller disc cannot peek out at the rim
+  @include plane(1318, 333, 128, 121, 0, 2370);
+
+  .blending & {
+    transition: transform 1.65s ease-in-out;
+  }
+
+  :root.light .artwork:not([data-sky]) &,
+  [data-sky="day"] & {
+    transform: translate(-3.125%, -13.22314%) scale(0.78125, 0.768595);
+  }
+}
+
+.haze {
+  @include plane(1280, 305, 204, 165, 1280, 2200);
+}
+
+.banks,
+.wisps,
+.haze {
+  &::before {
+    opacity: calc(1 - var(--night));
+  }
+}
+
+.banks {
+  @include plane(-80, 0, 2080, 376, 0, 580);
+
+  animation: drift 39s ease-in-out -9s infinite alternate;
+}
+
+.wisps {
+  @include plane(0, 0, 1728, 160, 0, 960);
+
+  animation: breeze 25s ease-in-out -11s infinite alternate;
+}
+
+@keyframes breeze {
+  from { transform: translateX(-3.1%); }
+  to { transform: translateX(3.1%); }
+}
+
+@keyframes drift {
+  from { transform: translateX(0.5%); }
+  to { transform: translateX(4.5%); }
+}
+
+.afterglow {
+  position: absolute;
+  inset: -2%;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 29% 42% at 71% 46%, #ffda7c85, transparent),
+    linear-gradient(#643aa84a, #ff91745c 36%, #ffbf632e 55%, transparent 65%);
+
+  .blending & {
+    animation: sunset 1.7s ease-in-out;
+  }
+}
+
+@keyframes sunset {
+  45% { opacity: 1; }
+}
+
+.stars,
+.meteor {
+  display: none;
+
+  [data-sky="dusk"] & {
+    display: block;
+  }
+}
+
+.stars {
+  @include area(950, 15, 3, 3);
+
+  background: #ffe3c3;
+  box-shadow: -25cqw 6cqw #fff0cf, -12cqw 8cqw #c3c4ff, 23cqw 2cqw #ffdbe5, 6cqw 4cqw #ffcaf5;
+  animation: twinkle 5.2s ease-in-out infinite;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #fff1dd;
+    box-shadow: -37cqw 8cqw #d2e7ff, -20cqw 4cqw #f2caff, 28cqw 4cqw #fff3da, 12cqw 6cqw #dcb6ff;
+    animation: twinkle 3s ease-in-out -1s infinite;
+  }
+}
+
+@keyframes twinkle {
+  0%, 48%, 100% { opacity: 0.1; }
+  29%, 77% { opacity: 0.87; }
+}
+
+.meteor {
+  @include area(1372, 35, 136, 2);
+
+  background: linear-gradient(90deg, #fff 2%, #ffd1a6 2% 12%, transparent);
+  transform-origin: left center;
+  animation: shooting-star 31s linear -23s infinite;
+}
+
+@keyframes shooting-star {
+  0%, 99%, 100% { opacity: 0; transform: translate(-240%, 5800%) rotate(-20deg) scaleX(0.1); }
+  96% { opacity: 0; transform: translate(0, 0) rotate(-20deg) scaleX(0.3); }
+  96.6% { opacity: 0.92; transform: translate(-48%, 1160%) rotate(-20deg); }
+}
+
+// The smaller, more distant bird lags behind the other two
+.flock {
+  animation: flight 41s linear -30s infinite;
+}
+
+.gull {
+  @include strip(1638, 312, 40, 32, 896, 2200, 8);
+
+  animation: glide 5.7s ease-in-out infinite alternate;
+
+  i {
+    animation: flap 1.94s steps(8) infinite;
+  }
+
+  &:nth-child(2) {
+    @include strip(1681, 328, 40, 32, 896, 2236, 8);
+
+    animation-duration: 4.2s;
+    animation-delay: -3.2s;
+
+    i {
+      animation-duration: 2.45s;
+      animation-delay: -0.32s;
+    }
+  }
+
+  &:nth-child(3) {
+    @include strip(1653, 359, 40, 32, 896, 2272, 8);
+
+    animation-duration: 6s;
+    animation-delay: -2.2s;
+
+    i {
+      animation-duration: 1.7s;
+      animation-delay: -0.56s;
+    }
+  }
+}
+
+@keyframes flight {
+  0% { transform: translate(-91%, -18%); }
+  24% { transform: translate(-64%, -9%); }
+  47% { transform: translate(-39%, -19%); }
+  72% { transform: translate(-13%, -4%); }
+  92% { transform: translate(8%, -12%); }
+  100% { transform: translate(16%, -11%); }
+}
+
+@keyframes glide {
+  from { transform: translate(-18%, -39%); }
+  to { transform: translate(25%, 28%); }
+}
+
+@keyframes flap {
+  0%, 62% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+.town {
+  @include plane(0, 220, 1920, 600, 0, 1124);
+}
+
+.seine {
+  // The transparent margins between frames keep adjacent ripples off the tree line at fractional zoom
+  @include strip(1320, 510, 196, 100, 0, 2090, 8);
+
+  i {
+    animation: ripple 1.2s steps(8) infinite;
+  }
+}
+
+@keyframes ripple {
+  to { transform: translateX(-100%); }
+}
+
+.roofs {
+  transform: translate(calc(var(--look-x, 0) * -0.4%), calc(var(--look-y, 0) * -0.5%));
+}
+
+.slates {
+  @include plane(-24, 492, 1576, 344, 0, 1732);
+}
+
+.foreground {
+  transform: translate(calc(var(--look-x, 0) * -0.95%), calc(var(--look-y, 0) * -1.15%));
+}
+
+.artwork:not(.still) {
+  .sky,
+  .roofs,
+  .foreground {
+    transition: transform 230ms ease-out;
+  }
+}
+
+.ledge {
+  @include plane(1424, 72, 524, 764, 1584, 1732);
+}
+
+// The town and rooftop contain unlit glass. Only the light in each pane fades, in either direction
+@mixin pane($x, $y, $width, $height, $u, $delay) {
+  @include plane($x, $y, $width, $height, $u, 2320);
+
+  --light-delay: #{$delay};
+}
+
+.windows i,
+.pane {
+  @include dusk-sheet;
+
+  background: var(--tile-position) / var(--tile-size) no-repeat;
+  opacity: var(--night);
+
+  .blending & {
+    transition: opacity 300ms ease-in calc((2s - var(--light-delay)) * 0.4);
+  }
+
+  .blending[data-sky="dusk"] & {
+    transition: opacity 230ms ease-out var(--light-delay);
+  }
+}
+
+.windows i {
+  &:nth-child(1) { @include pane(605, 558, 12, 15, 0, 0.8s); }
+  &:nth-child(2) { @include pane(659, 565, 14, 18, 18, 1.3s); }
+  &:nth-child(3) { @include pane(981, 526, 15, 19, 38, 1.05s); }
+  &:nth-child(4) { @include pane(1018, 549, 20, 19, 59, 0.95s); }
+  &:nth-child(5) { @include pane(1076, 553, 34, 27, 85, 1.26s); }
+  &:nth-child(6) { @include pane(1138, 548, 22, 25, 125, 0.84s); }
+  &:nth-child(7) { @include pane(1161, 679, 16, 28, 153, 1.56s); }
+  &:nth-child(8) { @include pane(1221, 670, 14, 24, 175, 1.35s); }
+  &:nth-child(9) { @include pane(815, 651, 18, 33, 195, 1.71s); }
+  &:nth-child(10) { @include pane(860, 650, 20, 33, 219, 1.44s); }
+  &:nth-child(11) { @include pane(904, 647, 18, 34, 245, 1.6s); }
+  &:nth-child(12) { @include pane(1210, 712, 23, 17, 269, 1.17s); }
+  &:nth-child(13) { @include pane(655, 720, 25, 42, 298, 1.86s); }
+  &:nth-child(14) { @include pane(728, 717, 24, 43, 329, 1.23s); }
+  &:nth-child(15) { @include pane(816, 726, 19, 35, 359, 1.1s); }
+  &:nth-child(16) { @include pane(905, 718, 15, 37, 384, 1.8s); }
+  &:nth-child(17) { @include pane(1030, 712, 14, 21, 405, 1.5s); }
+  &:nth-child(18) { @include pane(1161, 718, 16, 24, 425, 1.69s); }
+}
+
+.foreground .pane {
+  &:nth-child(2) { @include pane(1678, 695, 36, 121, 447, 1.96s); }
+  &:nth-child(3) { @include pane(1720, 695, 38, 121, 489, 1.96s); }
+}
+
+.ginger {
+  @include strip(1656, 500, 72, 88, 0, 2200, 12);
+
+  i {
+    animation: flick 11s step-end -1s infinite;
+
+    &.petted {
+      animation: look-back 1.8s step-end;
+    }
+  }
+}
+
+@function pose($n) {
+  @return translateX(math.percentage(math.div(-$n, 12)));
+}
+
+@keyframes flick {
+  0%, 42%, 100% { transform: pose(0); }
+  29%, 41% { transform: pose(1); }
+  30%, 40% { transform: pose(2); }
+  31%, 39% { transform: pose(3); }
+  32%, 38% { transform: pose(4); }
+  33%, 37% { transform: pose(5); }
+  35% { transform: pose(6); }
+}
+
+@keyframes look-back {
+  0%, 97% { transform: pose(0); }
+  4%, 92% { transform: pose(1); }
+  9%, 87% { transform: pose(7); }
+  14%, 82% { transform: pose(8); }
+  19%, 65%, 77% { transform: pose(9); }
+  42%, 60% { transform: pose(10); }
+  46% { transform: pose(11); }
+}
+
+.headphones {
+  @include plane(1556, 434, 26, 26, 1232, 2200);
+
+  opacity: 0;
+
+  .playing & {
+    animation: beat 750ms ease-out infinite;
+  }
+
+  .playing[data-sky="day"] & {
+    animation-duration: 375ms;
+  }
+}
+
+@keyframes beat {
+  0%, 100% { opacity: 0.25; }
+  12% { opacity: 1; }
+  48% { opacity: 0.52; }
+  58% { opacity: 0.8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artwork {
+    background: url("/img/rouen/dusk.webp") center / cover no-repeat;
+
+    :root.light &:not([data-sky]),
+    &[data-sky="day"] {
+      background-image: url("/img/rouen/day.webp");
+    }
+  }
+
+  .scenery,
+  .motion {
+    display: none;
+  }
+
+  .foreground {
+    transform: none;
+  }
+}

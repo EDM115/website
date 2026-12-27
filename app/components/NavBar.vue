@@ -1,455 +1,475 @@
 <template>
-  <UiAppBar
-    class="rounded-b-lg"
-    invisible
-    hit-through
+  <header
+    class="site-header"
+    :class="{ 'over-sky': (route.path === '/' || error?.status === 404) && y < 24 }"
   >
-    <template #prepend>
-      <template v-if="!isMobile">
-        <UiButton
-          v-if="showSecondaryButtons"
-          :icon="mdiHomeOutline"
-          hover-color="primary"
-          variant="frosted"
-          link="/"
-          aria="Home"
-        />
-        <UiButton
-          v-if="showSecondaryButtons"
-          :icon="mdiArrowLeft"
-          hover-color="primary"
-          variant="frosted"
-          aria="Back"
-          @click="goBack"
-        />
-        <UiDivider
-          v-if="showSecondaryButtons"
-          vertical
-        />
-        <UiButton
-          expandable
-          :expanded="route.path === '/' && !isMobile"
-          :color="route.path.startsWith('/projects') ? 'primary' : undefined"
-          hover-color="primary"
-          :icon="mdiCodeBlockTags"
-          :text="t('home.projects')"
-          variant="frosted"
-          link="/projects"
-          aria="Projects"
-        />
-        <UiButton
-          expandable
-          :expanded="route.path === '/' && !isMobile"
-          :color="route.path.startsWith('/blog') ? 'primary' : undefined"
-          hover-color="primary"
-          :icon="mdiTextBoxEditOutline"
-          :text="t('home.blog')"
-          variant="frosted"
-          link="/blog"
-          aria="Blog"
-        />
-        <UiButton
-          expandable
-          :expanded="route.path === '/' && !isMobile"
-          :color="route.path.startsWith('/codex') ? 'primary' : undefined"
-          hover-color="primary"
-          :icon="codex"
-          :text="t('home.codex')"
-          variant="frosted"
-          link="/codex"
-          aria="CodexMods"
-        />
-        <UiButton
-          expandable
-          :expanded="route.path === '/' && !isMobile"
-          :color="route.path.startsWith('/unzip') ? 'primary' : undefined"
-          hover-color="primary"
-          :icon="materialSymbolsFolderZipOutline"
-          :text="t('home.unzip')"
-          variant="frosted"
-          link="/unzip"
-          aria="unzip-bot"
-        />
-      </template>
-      <UiButton
-        v-else
-        class="navbar-mobile-toggle"
-        expandable
-        :expanded="isMobileMenuOpen"
-        :icon="menuToggleIcon"
-        hover-color="primary"
-        variant="frosted"
-        text="Menu"
-        :aria="isMobileMenuOpen ? 'Close menu' : 'Open menu'"
-        @click="toggleMobileMenu"
-      />
-    </template>
-
-    <template #append>
-      <template v-if="!isMobile">
-        <UiMenu frosted>
-          <template #activator="{ props }">
-            <UiButton
-              v-bind="props"
-              :icon="mdiLanguage"
-              color="text"
-              hover-color="primary"
-              variant="frosted"
-              aria="Language switcher"
-            />
-          </template>
-          <UiList compact>
-            <UiListItem
-              v-for="l in availableLocales"
-              :key="l"
-              :active="l === locale"
-              @click="switchLocale(l)"
-            >
-              {{ getFlagEmoji(l) }}
-            </UiListItem>
-          </UiList>
-        </UiMenu>
-        <UiButton
-          :icon="iconTheme"
-          color="text"
-          hover-color="primary"
-          variant="frosted"
-          aria="Theme switcher"
-          @click="switchTheme()"
-        />
-      </template>
-    </template>
-  </UiAppBar>
-
-  <Teleport to="body">
-    <Transition name="navbar-mobile-fade">
-      <section
-        v-show="isMobile && isMobileMenuOpen"
-        class="navbar-mobile-panel"
-        aria-label="Main menu"
+    <div class="wrap bar">
+      <UiGlass />
+      <div
+        ref="dock"
+        class="brand-slot"
       >
-        <div class="navbar-mobile-panel--links">
-          <UiButton
-            v-if="showSecondaryButtons"
-            class="navbar-mobile-panel--link"
-            :prepend-icon="mdiHomeOutline"
-            hover-color="primary"
-            variant="frosted"
-            link="/"
-            :text="t('home.home')"
-            aria="Home"
-            @click="toggleMobileMenu"
+        <NuxtLink
+          class="brand"
+          :class="{ scrolling: isScrolling, pending: hideBrand, floating: brandStyle }"
+          :style="brandStyle"
+          to="/"
+          :aria-label="'EDM115 · ' + t('home.home')"
+          @transitionrun.self="trackWordmark"
+          @transitionend.self="trackWordmark"
+          @transitioncancel.self="trackWordmark"
+        >
+          <UiWordmark
+            :typing
+            :blink="!typing && (Boolean(brandStyle) || moving)"
+            @animationend.self="typing = false"
           />
-          <UiButton
-            v-if="showSecondaryButtons"
-            class="navbar-mobile-panel--link"
-            :prepend-icon="mdiArrowLeft"
-            hover-color="primary"
-            variant="frosted"
-            :text="t('home.back')"
-            aria="Back"
-            @click="() => {toggleMobileMenu(); goBack()}"
+        </NuxtLink>
+      </div>
+      <nav
+        class="desktop-links"
+        :aria-label="t('navbar.main')"
+      >
+        <NuxtLink
+          v-for="item in links"
+          :key="item.to"
+          :to="item.to"
+          :class="{ current: item.active }"
+          :aria-current="item.active ? 'location' : undefined"
+        >
+          {{ item.label }}
+        </NuxtLink>
+      </nav>
+      <div class="utilities">
+        <UiButton
+          class="locale"
+          variant="flat"
+          :title="languageAction"
+          :aria="languageAction"
+          @click="switchLocale"
+        >
+          <UiIcon
+            :icon="globe"
+            aria-hidden="true"
           />
-          <UiDivider v-if="showSecondaryButtons" />
-          <UiButton
-            class="navbar-mobile-panel--link"
-            :color="route.path.startsWith('/projects') ? 'primary' : undefined"
-            hover-color="primary"
-            :prepend-icon="mdiCodeBlockTags"
-            :text="t('home.projects')"
-            variant="frosted"
-            link="/projects"
-            aria="Projects"
-            @click="toggleMobileMenu"
-          />
-          <UiButton
-            class="navbar-mobile-panel--link"
-            :color="route.path.startsWith('/blog') ? 'primary' : undefined"
-            hover-color="primary"
-            :prepend-icon="mdiTextBoxEditOutline"
-            :text="t('home.blog')"
-            variant="frosted"
-            link="/blog"
-            aria="Blog"
-            @click="toggleMobileMenu"
-          />
-          <UiButton
-            class="navbar-mobile-panel--link"
-            :color="route.path.startsWith('/codex') ? 'primary' : undefined"
-            hover-color="primary"
-            :prepend-icon="codex"
-            :text="t('home.codex')"
-            variant="frosted"
-            link="/codex"
-            aria="CodexMods"
-            @click="toggleMobileMenu"
-          />
-          <UiButton
-            class="navbar-mobile-panel--link"
-            :color="route.path.startsWith('/unzip') ? 'primary' : undefined"
-            hover-color="primary"
-            :prepend-icon="materialSymbolsFolderZipOutline"
-            :text="t('home.unzip')"
-            variant="frosted"
-            link="/unzip"
-            aria="unzip-bot"
-            @click="toggleMobileMenu"
-          />
-        </div>
+          <span
+            class="flag"
+            aria-hidden="true"
+          >{{ locale === "fr" ? "🇫🇷" : "🇺🇸" }}</span>
+        </UiButton>
+        <span class="divider" />
+        <UiThemeButton reveal />
+        <UiButton
+          class="menu-button"
+          variant="flat"
+          :aria="t('navbar.main')"
+          aria-haspopup="dialog"
+          aria-controls="navigation"
+          :icon="menu"
+          @click="panel?.showModal()"
+        />
+      </div>
+    </div>
+  </header>
 
-        <UiDivider />
-
-        <div class="navbar-mobile-panel--groups">
-          <UiButtonGroup
-            class="navbar-mobile-panel--group"
-            :options="languageOptions"
-            :model-value="locale"
-            aria="Language switcher"
-            @update:model-value="value => switchLocale(value as 'en' | 'fr')"
-          />
-          <UiButtonGroup
-            class="navbar-mobile-panel--group"
-            :options="themeOptions"
-            :model-value="currentTheme"
-            aria="Theme switcher"
-            @update:model-value="value => switchTheme(value as 'light' | 'dark')"
-          />
-        </div>
-      </section>
-    </Transition>
-  </Teleport>
+  <dialog
+    id="navigation"
+    ref="panel"
+    :aria-label="t('navbar.main')"
+    @click.self="panel?.close()"
+  >
+    <div class="wrap mobile-content">
+      <div class="bar">
+        <NuxtLink
+          class="brand"
+          to="/"
+          :aria-label="'EDM115 · ' + t('home.home')"
+          @click="panel?.close()"
+        >
+          <UiWordmark />
+        </NuxtLink>
+        <UiButton
+          autofocus
+          variant="flat"
+          :aria="t('navbar.close')"
+          :icon="close"
+          @click="panel?.close()"
+        />
+      </div>
+      <nav :aria-label="t('navbar.main')">
+        <NuxtLink
+          v-for="item in links"
+          :key="item.to"
+          :to="item.to"
+          :class="{ current: item.active }"
+          @click="panel?.close()"
+        >
+          {{ item.label }}
+        </NuxtLink>
+      </nav>
+      <section
+        class="navbar-mobile-panel"
+        @click="closeOnLink"
+      />
+    </div>
+  </dialog>
 </template>
 
 <script setup lang="ts">
-import materialSymbolsFolderZipOutline from "~icons/material-symbols/folderZipOutline"
-import mdiArrowLeft from "~icons/mdi/arrowLeft"
-import mdiClose from "~icons/mdi/close"
-import mdiCodeBlockTags from "~icons/mdi/codeBlockTags"
-import mdiHomeOutline from "~icons/mdi/homeOutline"
-import mdiLanguage from "~icons/mdi/language"
-import mdiMenu from "~icons/mdi/menu"
-import mdiTextBoxEditOutline from "~icons/mdi/textBoxEditOutline"
-import mdiWeatherNight from "~icons/mdi/weatherNight"
-import mdiWeatherSunny from "~icons/mdi/weatherSunny"
+import close from "~icons/lucide/x"
+import globe from "~icons/lucide/globe"
+import menu from "~icons/lucide/menu"
 
-import codex from "~~/public/img/icons/Codex.svg"
+import type { WordmarkPlacement } from "~/types"
 
 const {
   locale,
+  setLocale,
   t,
 } = useI18n()
 const {
-  isDark,
-  changeTheme,
-} = useCustomTheme()
-const { isMobile } = useDevice()
+  y, isScrolling,
+} = useWindowScroll()
 const route = useRoute()
-const router = useRouter()
+const error = useError()
+const panel = useTemplateRef("panel")
+const wide = useMediaQuery("(min-width: 961px)")
+const motion = usePreferredReducedMotion()
+const dock = useTemplateRef("dock")
+const homeWordmark = useHomeWordmark()
+const mounted = useMounted()
+const moving = ref(false)
+const typing = ref(false)
+let firstVisit = true
+const placement = shallowRef<WordmarkPlacement>()
 
-const availableLocales = [ "en", "fr" ] as const
-const iconTheme = computed(() => (isDark.value
-  ? mdiWeatherSunny
-  : mdiWeatherNight))
-const showSecondaryButtons = computed(() => route.path !== "/")
-const isMobileMenuOpen = ref(false)
-const menuToggleIcon = computed(() => (isMobileMenuOpen.value
-  ? mdiClose
-  : mdiMenu))
-const currentTheme = computed(() => (isDark.value
-  ? "dark"
-  : "light"))
-
-const languageOptions = computed(() => availableLocales.map((code) => ({
-  label: getFlagEmoji(code),
-  value: code,
-  aria: code === "fr"
-    ? "Français"
-    : "English",
-})))
-
-const themeOptions = computed(() => {
-  return [
-    {
-      value: "light",
-      icon: mdiWeatherSunny,
-      aria: "Light theme",
-    },
-    {
-      value: "dark",
-      icon: mdiWeatherNight,
-      aria: "Dark theme",
-    },
-  ]
-})
-
-watch(() => route.fullPath, () => {
-  isMobileMenuOpen.value = false
-})
-
-watch(isMobile, (mobile) => {
-  if (!mobile) {
-    isMobileMenuOpen.value = false
+// On route changes the wordmark can still be travelling after the hero has unmounted
+function trackWordmark(event: TransitionEvent) {
+  if (event.propertyName === "transform") {
+    moving.value = event.type === "transitionrun"
   }
-})
-
-if (import.meta.client) {
-  watch(isMobileMenuOpen, (open) => {
-    document.documentElement.classList.toggle("navbar-no-scroll", open)
-  }, { immediate: true })
-
-  onBeforeUnmount(() => {
-    document.documentElement.classList.remove("navbar-no-scroll")
-  })
 }
 
-function switchLocale(newLocale: "en" | "fr") {
-  locale.value = newLocale
-  localStorage.setItem("i18n", newLocale)
-}
+// Measure the two stationary boxes only when layout changes, then interpolate on scroll
+function measureWordmark() {
+  const heading = homeWordmark.value
 
-function switchTheme(target?: "light" | "dark") {
-  const desiredTheme = target ?? (isDark.value
-    ? "light"
-    : "dark")
-
-  if (target) {
-    if (target === "dark" && isDark.value) {
-      return
-    }
-
-    if (target === "light" && !isDark.value) {
-      return
-    }
-  }
-
-  if (typeof document === "undefined") {
-    changeTheme(desiredTheme)
+  if (!heading || !dock.value) {
+    placement.value = undefined
 
     return
   }
 
-  const root = document.documentElement
+  const start = dock.value.getBoundingClientRect()
+  const end = heading.getBoundingClientRect()
 
-  root.classList.add("theme-transition")
-
-  const applyTheme = () => {
-    changeTheme(desiredTheme)
-  }
-
-  if (!document.startViewTransition) {
-    applyTheme()
-    root.classList.remove("theme-transition")
-
+  if (!start.width || !end.width) {
     return
   }
 
-  const tx = document.startViewTransition(() => {
-    applyTheme()
-  })
+  placement.value = {
+    x: end.left - start.left,
+    y: Math.max(1, end.top + window.scrollY - start.top),
+    scale: end.width / start.width,
+  }
+  heading.toggleAttribute("data-linked", motion.value !== "reduce")
 
-  tx.finished.finally(() => {
-    root.classList.remove("theme-transition")
-  })
-}
-
-function getFlagEmoji(l: string): string {
-  switch (l) {
-    case "en":
-      return "🇺🇸"
-    case "fr":
-      return "🇫🇷"
-    default:
-      return "🌐"
+  if (firstVisit) {
+    firstVisit = false
+    typing.value = !window.scrollY && !route.hash && motion.value !== "reduce"
   }
 }
 
-function goBack() {
-  const path = route.path
+watch(motion, () => {
+  typing.value = false
+})
 
-  if (path === "/") {
-    router.replace("/")
+useResizeObserver(() => {
+  const heading = homeWordmark.value
 
+  return [ dock.value, heading, heading?.parentElement, heading?.closest<HTMLElement>(".skyline") ]
+}, measureWordmark)
+watch([ homeWordmark, motion, locale ], measureWordmark, { flush: "post" })
+onMounted(measureWordmark)
+
+const hideBrand = computed(() => route.path === "/" && (!mounted.value || (motion.value === "reduce" && placement.value && y.value < placement.value.y)))
+const brandStyle = computed(() => {
+  const hero = placement.value
+
+  if (!hero || motion.value === "reduce" || y.value >= hero.y) {
     return
   }
 
-  let end = -1
+  // Ease the scroll-driven movement just past both endpoints, with the same midpoint and exact resting positions
+  const progress = 1 - (Math.max(0, y.value) / hero.y)
+  const remaining = progress + (1.32 * progress * (1 - progress) * ((2 * progress) - 1))
+  const scale = 1 + ((hero.scale - 1) * remaining)
 
-  if (path.startsWith("/blog/") && !path.endsWith("/telegram")) {
-    end = -4
+  return {
+    transform: `translate(${hero.x * remaining}px, ${hero.y * remaining}px) scale(${scale})`,
+    filter: `drop-shadow(0 ${remaining}px 0 rgb(84 57 142 / 42%))`,
   }
+})
 
-  router.push(path
-    .split("/")
-    .slice(0, end)
-    .join("/")
-    || "/")
+const languageAction = computed(() => (locale.value === "fr"
+  ? "Français · Switch to English"
+  : "English · Passer en français"))
+const links = computed(() => [
+  {
+    label: t("home.projects"), to: "/projects", active: route.path.startsWith("/projects"),
+  },
+  {
+    label: t("home.blog"), to: "/blog", active: route.path.startsWith("/blog"),
+  },
+  {
+    label: "CodexMods", to: "/codex", active: route.path === "/codex",
+  },
+  {
+    label: "unzip-bot", to: "/unzip", active: route.path === "/unzip",
+  },
+])
+
+watch(wide, (value) => {
+  if (value) {
+    panel.value?.close()
+  }
+})
+
+watch(() => route.fullPath, () => panel.value?.close())
+
+function closeOnLink(event: MouseEvent) {
+  if (event.target instanceof Element && event.target.closest("a")) {
+    panel.value?.close()
+  }
 }
 
-function toggleMobileMenu() {
-  isMobileMenuOpen.value = !isMobileMenuOpen.value
+async function switchLocale() {
+  const language = locale.value === "fr"
+    ? "en"
+    : "fr"
+
+  await setLocale(language)
+  localStorage.setItem("i18n", language)
 }
 </script>
 
 <style scoped lang="scss">
-.rounded-b-lg {
-  border-bottom-right-radius: 8px;
-  border-bottom-left-radius: 8px;
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+
+  .bar {
+    /* Borrow space from the gutters first, then move the contents in on narrow screens */
+    --bar-gap: 0.5rem;
+    --bar-radius: calc(var(--bar-height) / 2 - var(--bar-gap));
+    --bar-outset: min(var(--bar-radius), var(--gutter) - var(--bar-gap));
+    position: relative;
+    isolation: isolate;
+    padding-inline: calc(var(--bar-radius) - var(--bar-outset));
+  }
+
+  .glass-surface {
+    --glass-bg: rgb(from var(--bg) r g b / 50%);
+    --glass-blur: 6px;
+    inset: var(--bar-gap) calc(-1 * var(--bar-outset));
+    border-radius: var(--bar-radius);
+    filter: drop-shadow(0 3px 8px rgb(0 0 0 / 8%));
+  }
+
+  &.over-sky .glass-surface {
+    opacity: 0;
+  }
 }
 
-.navbar-mobile-panel {
+.bar,
+.utilities,
+.desktop-links {
+  display: flex;
+  align-items: center;
+}
+
+.bar {
+  height: var(--bar-height);
+  justify-content: space-between;
+}
+
+.brand-slot,
+.mobile-content .brand {
+  width: clamp(5.75rem, 8vw, 7rem);
+  aspect-ratio: 70 / 12;
+}
+
+.brand {
+  display: block;
+  color: var(--text);
+  transform-origin: top left;
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -0.75rem 0;
+  }
+
+  &.floating::before {
+    inset: 0;
+  }
+
+  &.pending {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(.scrolling) {
+      transition: transform 620ms cubic-bezier(0.46, -0.085, 0.24, 1.085), filter 360ms ease;
+    }
+  }
+}
+
+.desktop-links {
+  gap: clamp(1.25rem, 2.45vw, 2.45rem);
+
+  a {
+    position: relative;
+    padding-block: 0.7rem;
+    color: var(--text-dark);
+    font-size: 0.95rem;
+    letter-spacing: -0.015em;
+    font-weight: 530;
+
+    &::before {
+      content: "";
+      position: absolute;
+      bottom: 0.2rem;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--primary);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 180ms ease;
+    }
+
+    &.current,
+    &:hover {
+      color: var(--text);
+
+      &::before {
+        transform: scaleX(1);
+      }
+    }
+  }
+}
+
+.utilities {
+  --tap-size: 2.75rem;
+  --icon-size: 1.35rem;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  /* Align the visible icon with the end of the straight edge, retaining its full hit area */
+  margin-inline-end: calc((var(--icon-size) - var(--tap-size)) / 2);
+
+  .ui-btn {
+    padding: 0;
+    height: var(--tap-size);
+    min-width: var(--tap-size);
+
+    &:hover {
+      color: var(--primary-text);
+    }
+  }
+
+  .locale {
+    padding-inline: 0.4rem;
+    font-size: 1.125rem;
+
+    :deep(.ui-btn--inside-text) {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .flag {
+      display: grid;
+      place-items: center;
+      width: 1.25em;
+      height: 1em;
+      font: 400 1.25rem / 1 var(--font-body);
+      font-variant-emoji: emoji;
+    }
+  }
+
+  .menu-button {
+    width: var(--tap-size);
+    font-size: var(--icon-size);
+  }
+}
+
+.divider {
+  height: 1.15rem;
+  border-inline-start: 1px solid rgb(from var(--text) r g b / 28%);
+}
+
+.menu-button.ui-btn {
+  display: none;
+}
+
+#navigation {
   position: fixed;
   inset: 0;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  padding: 5rem 1.5rem 2rem;
-  background: rgb(from var(--surface) r g b / 92%);
-  backdrop-filter: blur(18px);
-  box-shadow: var(--glass-shadow);
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: var(--bg);
+  color: var(--text);
+  border: 0;
   overflow-y: auto;
 
-  &--menu {
-    align-self: flex-start;
+  nav {
+    padding-top: 1rem;
+
+    a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text);
+      border-bottom: 1px solid var(--line);
+      padding-block: 1rem;
+      font-size: clamp(1.5rem, 6vw, 2.5rem);
+      font-weight: 650;
+      letter-spacing: -0.04em;
+
+      &.current {
+        color: var(--primary-text);
+      }
+    }
   }
 
-  &--links {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  &--link {
-    width: 100%;
-    height: 3rem;
-    font-size: large;
-    border-radius: 1rem;
-  }
-
-  &--groups {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  &--group {
-    height: 3rem;
-    width: 100%;
+  .navbar-mobile-panel:not(:empty) {
+    margin-top: 2.5rem;
   }
 }
 
-.navbar-mobile-fade-enter-active,
-.navbar-mobile-fade-leave-active {
-  transition: opacity 0.25s ease, transform 0.25s ease;
+@media (max-width: 960px) {
+  .desktop-links {
+    display: none;
+  }
+
+  .menu-button.ui-btn {
+    display: inline-flex;
+  }
+
+  .utilities {
+    --icon-size: 1.5rem;
+    gap: 0.125rem;
+  }
 }
 
-.navbar-mobile-fade-enter-from,
-.navbar-mobile-fade-leave-to {
-  opacity: 0;
-  transform: translateY(-10px);
-}
-
-:global(.navbar-no-scroll) {
-  overflow: hidden;
+@media (max-width: 380px) {
+  .divider {
+    display: none;
+  }
 }
 </style>

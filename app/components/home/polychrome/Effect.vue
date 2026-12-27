@@ -1,35 +1,22 @@
 <template>
   <div
     ref="root"
-    :class="[
-      'holo-card',
-      'glass',
-      !enabled && 'is-disabled'
-    ]"
-    @pointerenter="onEnter"
-    @pointerleave="onLeave"
-    @pointermove.passive="onPointerMove"
+    class="holo-card"
+    :class="{ 'is-disabled': !enabled, 'alt-rendering': alt }"
+    @pointermove.passive="track"
+    @pointerdown.passive="track"
+    @pointerleave="release"
+    @pointercancel="release"
+    @pointerup="endTouch"
   >
-    <span
-      v-if="enabled"
-      class="holo-glow"
-      aria-hidden="true"
-    />
-    <div
-      ref="inner"
-      class="holo-inner"
-    >
+    <div class="holo-inner">
       <slot />
       <canvas
-        v-if="enabled && !isMobile"
-        :key="altRendering ? 'balatro' : 'holo'"
-        ref="canvasEl"
-        :class="['holo-caustics', altRendering && 'alt-rendering']"
-        aria-hidden="true"
-      />
-      <span
-        v-if="enabled"
-        :class="['holo-overlay', altRendering && 'alt-rendering']"
+        v-if="enabled && visible"
+        :key="String(alt) + String(software)"
+        ref="canvas"
+        class="holo-caustics"
+        :class="{ ready }"
         aria-hidden="true"
       />
     </div>
@@ -37,1053 +24,297 @@
 </template>
 
 <script setup lang="ts">
-import {
-  renderPolychromeAlt,
-  renderPolychromeCaustics,
-} from "./softwareRenderer"
-import {
-  loadPolychromeAltWasm,
-  loadPolychromeWasm,
-} from "./wasmLoader"
-
 import type {
-  NetInfo,
-  PolychromeWasmInstance,
-  QualityProfile,
+  PolychromeEffectProps,
+  PolychromeFrame,
 } from "~/types"
 
-const props = defineProps<{
-  modelValue?: boolean;
-  maxDpr?: number;
-  fps?: number;
-  alt?: boolean;
-}>()
+const props = withDefaults(defineProps<PolychromeEffectProps>(), {
+  modelValue: true,
+  maxDpr: 3,
+})
 
-const emit = defineEmits<(e: "update:modelValue", v: boolean) => void>()
 const { app } = useRuntimeConfig()
-
 const root = useTemplateRef("root")
-const inner = useTemplateRef("inner")
-const canvasEl = useTemplateRef("canvasEl")
+const canvas = useTemplateRef("canvas")
+const visible = useElementVisibility(root, { rootMargin: "48px" })
+const motion = usePreferredReducedMotion()
+const visibility = useDocumentVisibility()
+const { pixelRatio } = useDevicePixelRatio()
+const ready = ref(false)
+const software = ref(false)
+const enabled = computed(() => props.modelValue)
+const pointer = {
+  x: 0.5, y: 0.5,
+}
+let hovering = false
+let touchUntil = 0
 
-const enabled = ref(props.modelValue ?? true)
-const altRendering = computed(() => props.alt ?? false)
-const { isMobile } = useDevice()
-
-watch(enabled, (v) => emit("update:modelValue", v))
-
-// state
-let isHovering = false
-let idleRaf: number | null = null
-let tIdle = 0
-// 0..1 how close pointer is to card (1 = inside)
-let proximity = 0
-let ptrX = 0.5
-let ptrY = 0.5
-let cssIntensity = 0
-let prefersReducedMotion = false
-let saveData = false
-let effectiveCores = 4
-let lowMemory = false
-let startQueued = false
-let started = false
-
-// worker
-let usingOffscreen = false
-let viewportTicking = false
-let lastClientX: number | null = null
-let lastClientY: number | null = null
-let worker: Worker | null = null
-let lastRect: DOMRect | null = null
-let onWindowResize: (() => void) | null = null
-let onWindowScroll: (() => void) | null = null
-// track fallback rAF so we can cancel/restart cleanly when toggling
-let fallbackRaf: number | null = null
-let rendererGeneration = 0
-
-const MAX_DPR = props.maxDpr ?? 2
-const FPS = props.fps ?? 60
-
-function clamp(n: number, min = 0, max = 1) {
-  return Math.min(max, Math.max(min, n))
+function clamp(value: number) {
+  return Math.min(1, Math.max(0, value))
 }
 
-function lerp(a: number, b: number, t: number) {
-  return a + ((b - a) * t)
-}
-
-function ease(x: number) {
-  return (x * x) * (3 - (2 * x))
-}
-
-function setVars(x: number, y: number, amp = 1) {
-  const el = root.value
-
-  if (!el) {
+function track(event: PointerEvent) {
+  if (!enabled.value || !root.value) {
     return
   }
 
-  const DEG_MULT = 16
-  const PX_MULT = 10
+  const rect = root.value.getBoundingClientRect()
 
-  // x, y in [0, 1]
-  const px = x - 0.5
-  const py = y - 0.5
-
-  // deg
-  const rotX = (py * DEG_MULT) * amp
-  const rotY = (-(px * DEG_MULT)) * amp
-
-  // px
-  const tx = (px * PX_MULT) * amp
-  const ty = (py * PX_MULT) * amp
-
-  el.style.setProperty("--rx", `${rotX}deg`)
-  el.style.setProperty("--ry", `${rotY}deg`)
-  el.style.setProperty("--tx", `${tx}px`)
-  el.style.setProperty("--ty", `${ty}px`)
-  el.style.setProperty("--mx", `${x * 100}%`)
-  el.style.setProperty("--my", `${y * 100}%`)
+  pointer.x = clamp((event.clientX - rect.left) / rect.width)
+  pointer.y = clamp((event.clientY - rect.top) / rect.height)
+  hovering = true
 }
 
-function updateIntensityVars(el: HTMLElement) {
-  // blend idle target toward pointer as proximity increases
-  const easedProximity = ease(proximity)
+function release() {
+  hovering = false
+}
 
-  // update proximity-based intensity for CSS
-  el.style.setProperty("--proximity", `${proximity.toFixed(3)}`)
-  el.style.setProperty("--intensity", `${easedProximity.toFixed(3)}`)
-  cssIntensity = easedProximity
-
-  if (worker) {
-    worker.postMessage({
-      type: "setIntensity",
-      intensity: cssIntensity,
-      pointerX: ptrX,
-      pointerY: ptrY,
-    }, [])
+function endTouch(event: PointerEvent) {
+  if (event.pointerType === "touch") {
+    touchUntil = performance.now() + 800
+    release()
   }
 }
 
-function recalcPointerAndRect(doResize: boolean) {
-  const el = root.value
-
-  if (!el) {
-    return
-  }
-
-  if (doResize) {
-    const quality = refreshQuality()
-
-    resizeCanvas(undefined, quality)
-  } else {
-    lastRect = el.getBoundingClientRect()
-  }
-
-  if (lastClientX != null && lastClientY != null && lastRect) {
-    const xVal = clamp((lastClientX - lastRect.left) / lastRect.width)
-    const yVal = clamp((lastClientY - lastRect.top) / lastRect.height)
-
-    ptrX = xVal
-    ptrY = yVal
-
-    if (isHovering) {
-      setVars(xVal, yVal, 1.12)
-    }
-
-    updateIntensityVars(el)
-  }
-}
-
-function computeQuality(): QualityProfile {
-  // conservative quality selection
-  const globalNavigator = typeof navigator === "undefined"
-    ? null
-    : navigator as Navigator & {
-      connection?: NetInfo;
-      hardwareConcurrency?: number;
-    }
-  const connection = globalNavigator?.connection
-  const hasSaveData = connection?.saveData === true
-  const downlink = connection?.downlink ?? 10
-
-  saveData = hasSaveData
-  prefersReducedMotion = typeof window !== "undefined"
-    ? window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false
-    : false
-  effectiveCores = globalNavigator?.hardwareConcurrency ?? 4
-  // very low memory heuristic (Chrome only has experimental API, so guess via cores)
-  lowMemory = effectiveCores <= 2
-
-  if (prefersReducedMotion || saveData) {
-    return {
-      enable: false,
-      quality: 0.75,
-      fps: 15,
-      dpr: 1,
-    }
-  }
-
-  if (lowMemory) {
-    return {
-      enable: true,
-      quality: 0.8,
-      fps: 20,
-      dpr: 1,
-    }
-  }
-
-  if (effectiveCores <= 4 || downlink < 1.5) {
-    return {
-      enable: true,
-      quality: 1.0,
-      fps: 30,
-      dpr: Math.min(MAX_DPR, 1.5),
-    }
-  }
+function resolution(element: HTMLElement) {
+  const dpr = Math.min(props.maxDpr, pixelRatio.value)
 
   return {
-    enable: true,
-    quality: 1.1,
-    fps: FPS,
-    dpr: MAX_DPR,
+    width: Math.min(1536, Math.round(element.clientWidth * dpr)),
+    height: Math.min(1536, Math.round(element.clientHeight * dpr)),
   }
 }
 
-let cachedQuality: QualityProfile = computeQuality()
+async function localRenderer(alternate: boolean) {
+  const [
+    { createLightField },
+    {
+      loadPolychromeWasm, loadPolychromeAltWasm,
+    },
+    {
+      renderPolychromeCaustics, renderPolychromeAlt,
+    },
+  ] = await Promise.all([
+    import("./workerShared"),
+    import("./wasmLoader"),
+    import("./softwareRenderer"),
+  ])
 
-function refreshQuality(): QualityProfile {
-  cachedQuality = computeQuality()
-
-  return cachedQuality
+  return createLightField({
+    loadWasm: alternate
+      ? loadPolychromeAltWasm
+      : loadPolychromeWasm,
+    fallbackRenderer: alternate
+      ? renderPolychromeAlt
+      : renderPolychromeCaustics,
+  }, app.baseURL)
 }
 
-function resizeCanvas(rect?: DOMRect, qualityOverride?: QualityProfile) {
-  if (isMobile.value) {
+watch(canvas, async (surface, _, cleanup) => {
+  const element = root.value
+  const image = element?.querySelector("img")
+
+  ready.value = false
+
+  if (!surface || !image || !element) {
     return
   }
 
-  const cvs = canvasEl.value
-  const el = root.value
+  const alternate = props.alt
+  let disposed = false
+  let pending = false
+  let worker: Worker | undefined
+  const mapSize = alternate
+    ? 128
+    : 144
+  let pixels = new Uint8ClampedArray(mapSize * mapSize * 4)
+  let render: ReturnType<typeof import("./film").createSurface> | undefined
+  let illuminate: Awaited<ReturnType<typeof localRenderer>> | undefined
+  let frame = 0
+  let elapsed = 0
+  let last = 0
+  let x = 0.5
+  let y = 0.5
+  let intensity = 0
 
-  if (!cvs || !el) {
-    return
-  }
+  function draw(now: number) {
+    if (!element || !render || disposed || visibility.value === "hidden") {
+      return
+    }
 
-  lastRect = rect ?? el.getBoundingClientRect()
-  const quality = qualityOverride ?? cachedQuality
-  const dpr = quality.dpr
-  // Render at a moderate internal resolution for performance
-  const targetW = Math.max(96, Math.floor(lastRect.width * dpr * 0.7))
-  const targetH = Math.max(96, Math.floor(lastRect.height * dpr * 0.7))
+    const reduced = motion.value === "reduce"
 
-  if (usingOffscreen) {
-    worker?.postMessage({
-      type: "resize",
-      width: targetW,
-      height: targetH,
-      // oxlint-disable-next-line unicorn/require-post-message-target-origin
-    })
-  } else {
-    if (cvs.width !== targetW || cvs.height !== targetH) {
-      cvs.width = targetW
-      cvs.height = targetH
+    if (!reduced) {
+      frame = requestAnimationFrame(draw)
+    }
+
+    if (pending) {
+      return
+    }
+
+    const delta = now - last
+
+    last = now
+    elapsed += Math.min(delta, 80) / 1000
+    const interactive = hovering || now < touchUntil
+    const weight = reduced
+      ? 1
+      : 1 - Math.exp(-delta / 85)
+
+    intensity += ((Number(interactive) - intensity) * weight)
+    x += (((interactive
+      ? pointer.x
+      : 0.5 + (Math.cos(elapsed * 0.75) * 0.28)) - x) * weight)
+    y += (((interactive
+      ? pointer.y
+      : 0.5 + (Math.sin(elapsed * 0.9) * 0.28)) - y) * weight)
+
+    element.style.setProperty("--rx", `${(y - 0.5) * 22}deg`)
+    element.style.setProperty("--ry", `${(0.5 - x) * 22}deg`)
+    element.style.setProperty("--angle", `${(x * 230) + (y * 110)}deg`)
+    const update = {
+      seconds: elapsed, pointerX: x, pointerY: y, intensity, pixels, size: mapSize,
+    }
+
+    if (worker) {
+      // Transfer the same buffer back and forth, with at most one outstanding frame
+      pending = true
+      worker.postMessage(update, [pixels.buffer])
+    } else if (illuminate) {
+      present(illuminate(update))
     }
   }
-}
 
-function stopRenderer(clearCanvas = true) {
-  const wasUsingOffscreen = usingOffscreen
-
-  rendererGeneration += 1
-
-  if (worker) {
-    try {
-      worker.postMessage({ type: "stop" } as const, [])
-    } catch {
-      // The worker may already have been disposed
-      // skipcq: JS-0098
-      void 0
+  function present(data: PolychromeFrame) {
+    if (disposed || !render) {
+      return
     }
 
-    worker.terminate()
-    worker = null
+    pending = false
+    pixels = data.pixels
+    render.draw(data)
+    ready.value = true
   }
 
-  usingOffscreen = false
-
-  if (fallbackRaf) {
-    cancelAnimationFrame(fallbackRaf)
-    fallbackRaf = null
+  function resume() {
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(draw)
   }
 
-  const cvs = canvasEl.value
+  function resize() {
+    if (!element || !surface) {
+      return
+    }
 
-  if (clearCanvas && cvs && !wasUsingOffscreen) {
-    try {
-      cvs.getContext("2d")
-        ?.clearRect(0, 0, cvs.width, cvs.height)
-    } catch {
-      // A transferred canvas cannot expose a main-thread context
-      // skipcq: JS-0098
-      void 0
+    const size = resolution(element)
+
+    if (size.width && size.height && (surface.width !== size.width || surface.height !== size.height)) {
+      surface.width = size.width
+      surface.height = size.height
+      resume()
     }
   }
-}
 
-function startCaustics() {
-  if (isMobile.value) {
+  async function fallback() {
+    worker?.terminate()
+    worker = undefined
+    pending = false
+
+    if (!pixels.byteLength) {
+      pixels = new Uint8ClampedArray(mapSize * mapSize * 4)
+    }
+
+    illuminate = await localRenderer(alternate)
+
+    if (!disposed) {
+      resume()
+    }
+  }
+
+  function useCanvas2D() {
+    if (!disposed) {
+      // A canvas with a lost GPU context needs a fresh element before it can use Canvas 2D
+      software.value = true
+    }
+  }
+
+  const observer = new ResizeObserver(resize)
+  const stop = watch([ visibility, motion, pixelRatio ], () => {
+    resize()
+    resume()
+  })
+
+  cleanup(() => {
+    disposed = true
+    cancelAnimationFrame(frame)
+    observer.disconnect()
+    stop()
+    surface.removeEventListener("webglcontextlost", useCanvas2D)
+    render?.dispose()
+    worker?.terminate()
+  })
+
+  // A fast route change can cancel a lazy image decode before the card is visible
+  const [ film, decoded ] = await Promise.all([
+    import("./film"),
+    image.decode()
+      .then(() => true, () => false),
+  ])
+
+  if (disposed || !decoded) {
     return
   }
 
-  const cvs = canvasEl.value
-  const el = root.value
+  resize()
 
-  if (!cvs || !el) {
-    return
-  }
-
-  const qualityProfile = refreshQuality()
-  const generation = rendererGeneration
-
-  // attempt OffscreenCanvas worker
   try {
-    const offscreen = (cvs as HTMLCanvasElement & { transferControlToOffscreen?: () => OffscreenCanvas }).transferControlToOffscreen?.()
-
-    if (offscreen) {
-      usingOffscreen = true
-      worker = altRendering.value
-        ? new Worker(new URL("./effect_alt.worker.ts", import.meta.url), { type: "module" })
-        : new Worker(new URL("./effect.worker.ts", import.meta.url), { type: "module" })
-      const rect = lastRect ?? el.getBoundingClientRect()
-      const dpr = qualityProfile.dpr
-      const width = Math.max(96, Math.floor(rect.width * dpr * 0.7))
-      const height = Math.max(96, Math.floor(rect.height * dpr * 0.7))
-
-      worker.postMessage({
-        type: "init",
-        canvas: offscreen,
-        baseURL: app.baseURL,
-        width,
-        height,
-        fps: qualityProfile.fps,
-        quality: qualityProfile.quality,
-      }, [offscreen])
-      worker.postMessage({
-        type: "setIntensity",
-        intensity: cssIntensity,
-        pointerX: ptrX,
-        pointerY: ptrY,
-      }, [])
-
-      if (!onWindowResize) {
-        onWindowResize = () => {
-          const refreshed = refreshQuality()
-
-          resizeCanvas(undefined, refreshed)
-        }
-        window.addEventListener("resize", onWindowResize)
-      }
-    } else {
-      usingOffscreen = false
-    }
+    render = film.createSurface(surface, image, alternate, mapSize, software.value)
+    surface.addEventListener("webglcontextlost", useCanvas2D)
   } catch {
-    usingOffscreen = false
-  }
-
-  if (!usingOffscreen) {
-    // fallback: main-thread draw but only when enabled, cap fps using rAF + time budget
-    const ctx = cvs.getContext("2d")
-
-    if (!ctx) {
-      return
-    }
-
-    let raf: number | null = null
-    let last = 0
-    let time = 0
-    const interval = 1000 / qualityProfile.fps
-
-    let fallbackImageData: ImageData | null = null
-    let fallbackBuffer: Uint8ClampedArray | null = null
-
-    let wasmFallbackPromise: Promise<PolychromeWasmInstance | null> | null = null
-    let wasmFallbackInstance: PolychromeWasmInstance | null = null
-    let wasmPointer = 0
-    let wasmCapacity = 0
-    let wasmBytes = 0
-    let wasmBufferView: Uint8ClampedArray | null = null
-    let wasmImageData: ImageData | null = null
-    let wasmAllowed = true
-    let wasmRenderedOnce = false
-
-    const requestWasm = () => {
-      if (wasmFallbackPromise || !wasmAllowed) {
-        return
-      }
-
-      const loader = altRendering.value
-        ? loadPolychromeAltWasm
-        : loadPolychromeWasm
-
-      wasmFallbackPromise = loader(app.baseURL)
-        .then((instance) => {
-          if (!instance) {
-            wasmAllowed = false
-            wasmRenderedOnce = false
-
-            return null
-          }
-
-          wasmFallbackInstance = instance
-          wasmPointer = instance.getBufferPointer()
-          wasmCapacity = instance.getBufferCapacity()
-
-          return instance
-        })
-        .catch(() => {
-          wasmAllowed = false
-          wasmRenderedOnce = false
-
-          return null
-        })
-    }
-
-    const tryPrepareWasm = () => {
-      if (!wasmAllowed || !wasmFallbackInstance) {
-        return false
-      }
-
-      const required = cvs.width * cvs.height * 4
-
-      if (required <= 0 || required > wasmCapacity) {
-        return false
-      }
-
-      const memoryBuffer = wasmFallbackInstance.memory.buffer as ArrayBuffer
-
-      if (!wasmBufferView || wasmBytes !== required) {
-        const bufferView = new Uint8ClampedArray(memoryBuffer, wasmPointer, required) as Uint8ClampedArray<ArrayBuffer>
-
-        wasmBufferView = bufferView
-        wasmImageData = new ImageData(bufferView, cvs.width, cvs.height)
-        wasmBytes = required
-      } else if (!wasmImageData || wasmImageData.width !== cvs.width || wasmImageData.height !== cvs.height) {
-        const bufferView = new Uint8ClampedArray(memoryBuffer, wasmPointer, required) as Uint8ClampedArray<ArrayBuffer>
-
-        wasmBufferView = bufferView
-        wasmImageData = new ImageData(bufferView, cvs.width, cvs.height)
-        wasmBytes = required
-      }
-
-      return Boolean(wasmImageData)
-    }
-
-    const ensureSoftwareBuffer = () => {
-      if (!fallbackImageData || fallbackImageData.width !== cvs.width || fallbackImageData.height !== cvs.height) {
-        fallbackImageData = ctx.createImageData(cvs.width, cvs.height)
-        fallbackBuffer = fallbackImageData.data
-      }
-    }
-
-    requestWasm()
-
-    const draw = (now: number) => {
-      if (!enabled.value || generation !== rendererGeneration) {
-        if (raf) {
-          cancelAnimationFrame(raf)
-        }
-
-        raf = null
-        fallbackRaf = null
-        ctx.clearRect(0, 0, cvs.width, cvs.height)
-
-        return
-      }
-
-      if (now - last < interval) {
-        raf = requestAnimationFrame(draw)
-
-        return
-      }
-
-      last = now
-      time += 0.03
-      const width = cvs.width
-      const height = cvs.height
-      let drewFrame = false
-
-      if (wasmAllowed && wasmFallbackInstance && tryPrepareWasm() && wasmImageData) {
-        const wasmTime = altRendering.value
-          ? (now / 1000)
-          : time
-        const bytes = wasmFallbackInstance.render(width, height, wasmTime, cssIntensity, qualityProfile.quality, ptrX, ptrY)
-
-        if (bytes > 0) {
-          ctx.putImageData(wasmImageData, 0, 0)
-          drewFrame = true
-          wasmRenderedOnce = true
-        } else if (bytes < 0) {
-          wasmAllowed = false
-          wasmFallbackInstance = null
-          wasmFallbackPromise = null
-          wasmBufferView = null
-          wasmImageData = null
-          wasmRenderedOnce = false
-        }
-      }
-
-      if (!drewFrame) {
-        const shouldRenderFallback = !wasmAllowed || !wasmRenderedOnce
-
-        if (!shouldRenderFallback) {
-          raf = requestAnimationFrame(draw)
-          fallbackRaf = raf
-
-          return
-        }
-
-        ensureSoftwareBuffer()
-
-        if (fallbackBuffer && fallbackImageData) {
-          if (altRendering.value) {
-            renderPolychromeAlt(fallbackBuffer, width, height, now / 1000, cssIntensity, qualityProfile.quality, ptrX, ptrY)
-          } else {
-            renderPolychromeCaustics(fallbackBuffer, width, height, time, cssIntensity, qualityProfile.quality, ptrX, ptrY)
-          }
-
-          ctx.putImageData(fallbackImageData, 0, 0)
-        }
-      }
-
-      raf = requestAnimationFrame(draw)
-      fallbackRaf = raf
-    }
-
-    resizeCanvas(undefined, qualityProfile)
-    raf = requestAnimationFrame(draw)
-    fallbackRaf = raf
-
-    if (!onWindowResize) {
-      onWindowResize = () => {
-        const refreshed = refreshQuality()
-
-        resizeCanvas(undefined, refreshed)
-      }
-      window.addEventListener("resize", onWindowResize)
-    }
-  }
-}
-
-function startIdle() {
-  if (idleRaf) {
-    cancelAnimationFrame(idleRaf)
-  }
-
-  const el = root.value
-
-  if (!el) {
-    return
-  }
-
-  const loop = () => {
-    const speedBase = 0.015
-    const speed = speedBase * (0.3 + (0.7 * (1 - proximity)))
-
-    tIdle += speed
-    const radius = 0.28
-    const idleX = 0.5 + (Math.cos(tIdle) * radius)
-    const idleY = 0.5 + (Math.sin(tIdle * 0.8) * radius)
-    const easedProximity = ease(proximity)
-    const xVal = lerp(idleX, ptrX, easedProximity)
-    const yVal = lerp(idleY, ptrY, easedProximity)
-    // slightly increase amplitude as we get closer
-    const amp = lerp(0.9, 1.05, easedProximity)
-
-    // While hovering, pointer controls tilt. Keep overlay rotation running regardless.
-    if (!isHovering) {
-      setVars(xVal, yVal, amp)
-    }
-
-    // animate gloss/caustics angles during idle
-    const gloss = (((tIdle + (Math.sin(tIdle * 0.8) * 0.5)) % (Math.PI * 2)) * (180 / Math.PI))
-
-    el.style.setProperty("--gloss-angle", `${gloss}deg`)
-
-    updateIntensityVars(el)
-    idleRaf = requestAnimationFrame(loop)
-  }
-
-  idleRaf = requestAnimationFrame(loop)
-}
-
-function stopIdle() {
-  if (idleRaf) {
-    cancelAnimationFrame(idleRaf)
-  }
-
-  idleRaf = null
-}
-
-// pointer handlers (document proximity is rAF-throttled)
-let docMoveQueued = false
-
-function onPointerMove(e: PointerEvent) {
-  if (!enabled.value) {
-    return
-  }
-
-  const el = root.value
-
-  if (!el) {
-    return
-  }
-
-  const rect = lastRect ?? el.getBoundingClientRect()
-
-  lastClientX = e.clientX
-  lastClientY = e.clientY
-  const xVal = clamp((e.clientX - rect.left) / rect.width)
-  const yVal = clamp((e.clientY - rect.top) / rect.height)
-
-  ptrX = xVal
-  ptrY = yVal
-
-  if (isHovering) {
-    setVars(xVal, yVal, 1.12)
-  }
-
-  if (!docMoveQueued) {
-    // global pointer proximity to smooth transition before hover
-    docMoveQueued = true
-    requestAnimationFrame(() => {
-      docMoveQueued = false
-      // distance from card rect (0 if inside)
-      const dx = e.clientX < rect.left
-        ? rect.left - e.clientX
-        : e.clientX > rect.right
-          ? e.clientX - rect.right
-          : 0
-      const dy = e.clientY < rect.top
-        ? rect.top - e.clientY
-        : e.clientY > rect.bottom
-          ? e.clientY - rect.bottom
-          : 0
-      const dist = Math.hypot(dx, dy)
-      const radius = 220
-
-      proximity = clamp(1 - (dist / radius))
-
-      if (el) {
-        updateIntensityVars(el)
-      }
-    })
-  }
-}
-
-// Global proximity when not hovering, to allow smooth fade while moving away
-function onDocumentPointerMove(e: PointerEvent) {
-  if (!enabled.value) {
-    return
-  }
-
-  const el = root.value
-
-  if (!el) {
-    return
-  }
-
-  const rect = lastRect ?? el.getBoundingClientRect()
-
-  lastClientX = e.clientX
-  lastClientY = e.clientY
-
-  if (!docMoveQueued) {
-    docMoveQueued = true
-    requestAnimationFrame(() => {
-      docMoveQueued = false
-      // Update pointer ratios for blending even when not hovering
-      ptrX = clamp((e.clientX - rect.left) / rect.width)
-      ptrY = clamp((e.clientY - rect.top) / rect.height)
-      const dx = e.clientX < rect.left
-        ? rect.left - e.clientX
-        : e.clientX > rect.right
-          ? e.clientX - rect.right
-          : 0
-      const dy = e.clientY < rect.top
-        ? rect.top - e.clientY
-        : e.clientY > rect.bottom
-          ? e.clientY - rect.bottom
-          : 0
-      const dist = Math.hypot(dx, dy)
-      const radius = 220
-
-      proximity = clamp(1 - (dist / radius))
-      updateIntensityVars(el)
-    })
-  }
-}
-
-// listen for global toggle
-function onPolychromeToggle(e: Event) {
-  const val = Boolean((e as CustomEvent<boolean>).detail)
-
-  handleEnableChange(val)
-}
-
-function onEnter() {
-  isHovering = true
-  root.value?.classList.add("is-hover")
-}
-
-function onLeave() {
-  isHovering = false
-  root.value?.classList.remove("is-hover")
-}
-
-let resizeObs: ResizeObserver | null = null
-let interObs: IntersectionObserver | null = null
-
-function queueStart() {
-  if (startQueued || started) {
-    return
-  }
-
-  startQueued = true
-  const start = () => {
-    startQueued = false
-
-    if (!enabled.value) {
-      return
-    }
-
-    const el = root.value
-
-    if (!el) {
-      return
-    }
-
-    started = true
-    // enable will-change only while running
-    inner.value?.style.setProperty("will-change", "transform")
-    setVars(0.5, 0.5)
-    startIdle()
-
-    // If an Offscreen worker already exists just resume it, else start
-    if (usingOffscreen && worker) {
-      worker.postMessage({ type: "start" }, [])
-      worker.postMessage({
-        type: "setIntensity",
-        intensity: cssIntensity,
-        pointerX: ptrX,
-        pointerY: ptrY,
-      }, [])
-    } else {
-      startCaustics()
-    }
-  }
-
-  // Defer: after Nuxt ready -> requestIdle -> next frame
-  onNuxtReady(() => {
-    const win = window as Window & { requestIdleCallback?: (cb: IdleRequestCallback) => number }
-
-    if (typeof win.requestIdleCallback === "function") {
-      win.requestIdleCallback(() => {
-        requestAnimationFrame(start)
-      })
-    } else {
-      requestAnimationFrame(start)
-    }
-  })
-}
-
-function handleEnableChange(v: boolean) {
-  if (enabled.value === v) {
-    return
-  }
-
-  enabled.value = v
-
-  if (v) {
-    // Re-start loops if they were previously stopped
-    started = false
-    // Ensure v-if DOM (canvas/glows/overlay) exists before starting
-    nextTick(() => {
-      const el = root.value
-
-      if (el) {
-        lastRect = el.getBoundingClientRect()
-      }
-
-      queueStart()
-    })
-  } else {
-    stopIdle()
-    // Remove will-change when paused
-    inner.value?.style.removeProperty("will-change")
-
-    // A transferred canvas cannot be reused, so terminate its renderer before v-if removes it
-    stopRenderer()
-
-    // Allow future starts
-    started = false
-    startQueued = false
-    // Reset angles so overlay anim restarts cleanly next enable
-    const el = root.value
-
-    if (el) {
-      tIdle = 0
-      el.style.setProperty("--gloss-angle", "45deg")
-    }
-  }
-}
-
-onMounted(() => {
-  window.addEventListener("polychrome-toggle", onPolychromeToggle as EventListener)
-
-  // compute initial enable/quality
-  const quality = refreshQuality()
-
-  if (!quality.enable) {
-    enabled.value = false
+    useCanvas2D()
 
     return
   }
 
-  // only start when in viewport to avoid offscreen work
-  interObs = new IntersectionObserver((entries) => {
-    const visible = entries.some((e) => e.isIntersecting)
+  observer.observe(element)
 
-    if (visible) {
-      interObs?.disconnect()
-      interObs = null
-      queueStart()
-    }
-  })
+  try {
+    worker = alternate
+      ? new Worker(new URL("./effect_alt.worker.ts", import.meta.url), { type: "module" })
+      : new Worker(new URL("./effect.worker.ts", import.meta.url), { type: "module" })
 
-  if (root.value) {
-    interObs.observe(root.value)
+    worker.addEventListener("message", (event: MessageEvent<PolychromeFrame>) => present(event.data))
+    worker.addEventListener("error", fallback)
+    worker.postMessage({ baseURL: app.baseURL }, [])
+    resume()
+  } catch {
+    await fallback()
   }
-
-  // cache rect with ResizeObserver
-  resizeObs = new ResizeObserver(() => {
-    const refreshed = refreshQuality()
-
-    resizeCanvas(undefined, refreshed)
-  })
-
-  if (root.value) {
-    resizeObs.observe(root.value)
-  }
-
-  // global pointer tracking for smooth approach/leave fade
-  window.addEventListener("pointermove", onDocumentPointerMove, { passive: true })
-
-  // when viewport changes (scroll), update rect/pointer ratios to avoid overlay offset
-  onWindowScroll = () => {
-    if (viewportTicking) {
-      return
-    }
-
-    viewportTicking = true
-    requestAnimationFrame(() => {
-      recalcPointerAndRect(false)
-      viewportTicking = false
-    })
-  }
-
-  window.addEventListener("scroll", onWindowScroll, { passive: true })
-})
-
-// Also react to direct v-model prop changes
-watch(() => props.modelValue, (val) => {
-  if (typeof val === "boolean") {
-    handleEnableChange(val)
-  }
-})
-
-// OffscreenCanvas can only be transferred once. Keying the canvas mounts a fresh element, then this watcher starts the renderer matching the newly selected mode.
-watch(altRendering, async () => {
-  if (!enabled.value || isMobile.value || !started) {
-    return
-  }
-
-  stopRenderer(false)
-  await nextTick()
-
-  if (enabled.value && !isMobile.value) {
-    startCaustics()
-  }
-})
-
-// Stop caustics on mobile and restart on desktop
-watch(isMobile, (mobile) => {
-  if (mobile) {
-    stopRenderer()
-
-    // mark not started so we can re-init when leaving mobile
-    started = false
-  } else {
-    // leaving mobile: restart caustics if enabled
-    if (enabled.value) {
-      started = false
-      nextTick(() => {
-        queueStart()
-      })
-    }
-  }
-})
-
-onBeforeUnmount(() => {
-  stopIdle()
-  resizeObs?.disconnect()
-  resizeObs = null
-  interObs?.disconnect()
-  interObs = null
-  stopRenderer(false)
-
-  if (onWindowResize) {
-    window.removeEventListener("resize", onWindowResize)
-    onWindowResize = null
-  }
-
-  if (onWindowScroll) {
-    window.removeEventListener("scroll", onWindowScroll)
-    onWindowScroll = null
-  }
-
-  window.removeEventListener("pointermove", onDocumentPointerMove as EventListener)
-  window.removeEventListener("polychrome-toggle", onPolychromeToggle as EventListener)
-})
+}, { flush: "post" })
 </script>
 
 <style scoped lang="scss">
-/* Holographic, floating card effect */
 .holo-card {
-  /* tilt variables */
+  --angle: 45deg;
   --rx: 0deg;
   --ry: 0deg;
-  --tx: 0px;
-  --ty: 0px;
-  --mx: 50%;
-  --my: 50%;
-  --gloss-angle: 45deg;
-  /* 0..1 distance-based */
-  --proximity: 0;
-  /* eased proximity */
-  --intensity: 0;
-
   position: relative;
-  border-radius: 24px;
   width: fit-content;
-  transform-style: preserve-3d;
-  perspective: 1000px;
-  box-shadow: 0 30px 60px rgb(0 0 0 / 40%), 0 10px 20px rgb(0 0 0 / 30%);
-  outline: 1px solid rgb(255 255 255 / 7%);
-  /* ensure blend layers stay within */
-  isolation: isolate;
-
-  background: color-mix(in srgb, var(--surface) 50%, transparent) !important;
+  max-width: 100%;
+  border-radius: 1.25rem;
+  perspective: 50rem;
+  user-select: none;
+  touch-action: pan-y;
 }
 
 .holo-inner {
   position: relative;
-  transform:
-    translate3d(var(--tx), var(--ty), 0)
-    rotateX(var(--rx))
-    rotateY(var(--ry));
-  transition: transform 150ms ease;
-  border-radius: inherit;
+  isolation: isolate;
   overflow: hidden;
-  z-index: 1;
-}
-
-.holo-card.is-hover .holo-inner {
-  transition: transform 40ms ease-out;
-}
-
-/* Disabled state : no transforms/animations/caustics */
-.holo-card.is-disabled .holo-inner {
-  transform: none !important;
-  transition: none !important;
-}
-
-.holo-card.is-disabled .holo-overlay {
-  transition: none !important;
-}
-
-.holo-card.is-disabled .holo-glow {
-  animation: none !important;
-  /* keep subtle base glow */
-  opacity: 0.15;
-}
-
-.holo-card.is-disabled .holo-caustics {
-  opacity: 0 !important;
-}
-
-.holo-glow {
-  position: absolute;
-  inset: -14px;
-  z-index: 0;
   border-radius: inherit;
-  background:
-    radial-gradient(
-      52% 64% at var(--mx) var(--my),
-      rgb(170 235 255 / 0.32),
-      transparent 72%
-    ),
-    radial-gradient(
-      58% 55% at calc(100% - var(--mx)) calc(100% - var(--my)),
-      rgb(255 112 214 / 0.22),
-      transparent 76%
-    ),
-    radial-gradient(
-      70% 55% at 50% 50%,
-      rgb(255 222 120 / 0.16),
-      transparent 78%
-    );
-  filter:
-    blur(20px)
-    saturate(145%);
-  mix-blend-mode: screen;
-  opacity: calc(0.14 + 0.28 * var(--intensity));
-  pointer-events: none;
-  animation: glow-pulse 6s ease-in-out infinite alternate;
-}
-
-.holo-overlay {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  mix-blend-mode: screen;
-  opacity: calc(0.08 + 0.28 * var(--intensity));
-  background:
-    radial-gradient(
-      42% 38% at var(--mx) var(--my),
-      rgb(255 255 255 / 0.38),
-      rgb(215 242 255 / 0.10) 42%,
-      transparent 72%
-    ),
-    linear-gradient(
-      var(--gloss-angle),
-      transparent 28%,
-      rgb(255 255 255 / 0.03) 41%,
-      rgb(255 255 255 / 0.22) 49%,
-      rgb(255 255 255 / 0.04) 57%,
-      transparent 70%
-    );
-  filter:
-    brightness(110%)
-    contrast(108%);
-  transition: opacity 150ms ease, filter 150ms ease;
-
-  &.alt-rendering {
-    opacity: calc(0.06 + 0.22 * var(--intensity));
-    filter:
-      brightness(112%)
-      contrast(112%);
-  }
+  box-shadow: 0 1rem 2rem rgb(0 0 0 / 16%);
+  outline: 1px solid var(--line);
 }
 
 .holo-caustics {
@@ -1091,38 +322,42 @@ onBeforeUnmount(() => {
   inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: inherit;
   pointer-events: none;
-  opacity: calc(0.58 + 0.32 * var(--intensity));
-  mix-blend-mode: screen;
-  filter: saturate(135%) contrast(108%);
-  display: block;
+  opacity: 0;
+  transition: opacity 160ms ease;
 
-  &.alt-rendering {
-    opacity: calc(0.38 + 0.22 * var(--intensity));
-    mix-blend-mode: screen;
-    filter: saturate(108%) brightness(96%) contrast(102%);
+  &.ready {
+    opacity: 1;
   }
 }
 
-/* Hover scale for subtle lift */
-.holo-card:hover .holo-inner {
-  transform:
-    translate3d(var(--tx), var(--ty), 0)
-    rotateX(var(--rx))
-    rotateY(var(--ry))
-    scale(1.015);
-}
+.holo-card:not(.is-disabled) {
+  .holo-inner {
+    outline: none;
 
-@keyframes glow-pulse {
-  0% { opacity: 0.25; }
-  100% { opacity: 0.6; }
-}
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 3px;
+      background: conic-gradient(from var(--angle), #ffb1d5, #fff5d4, #9eecff, #ac79e7, #f8f2ff, #ffeabe, #ffb1d5);
+      mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  .holo-glow,
-  .holo-caustics {
-    animation: none !important;
+  &.alt-rendering .holo-inner::after {
+    padding: 1.5px;
+    background: conic-gradient(from var(--angle), #72fff0, #cd75ff, #588dff, #72fff0);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .holo-inner {
+      transform: rotateX(var(--rx)) rotateY(var(--ry));
+      will-change: transform;
+    }
   }
 }
 </style>

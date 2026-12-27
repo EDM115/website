@@ -1,6 +1,17 @@
 import type { PluginSimple } from "markdown-exit"
 
 const brOnEmptyLines: PluginSimple = (md) => {
+  // Allow a zero-based list to interrupt prose just like "1." does, leaving the actual list parsing to Markdown
+  md.block.ruler.before("list", "zero-list-start", (state, line, _, silent) => {
+    if (!silent || state.parentType !== "paragraph" || (state.sCount[line] ?? 0) - state.blkIndent >= 4) {
+      return false
+    }
+
+    const start = (state.bMarks[line] ?? 0) + (state.tShift[line] ?? 0)
+
+    return (/^0[.)][ \t]+\S/).test(state.src.slice(start, state.eMarks[line]))
+  }, { alt: ["paragraph"] })
+
   md.core.ruler.after("inline", "br-on-empty-lines", (state) => {
     const tokens = state.tokens
 

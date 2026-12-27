@@ -1,57 +1,59 @@
 <template>
-  <UiCol id="statsCounters">
-    <UiRow
+  <dl
+    id="statsCounters"
+    class="counters"
+  >
+    <div
       v-for="stat in stats"
       :key="stat.id"
-      style="align-items: center; display: flex; justify-content: center;"
+      class="counter"
     >
-      <UiCard variant="flat">
-        <template #title>
-          <span class="ui-stat-title">
-            <UiIcon
-              v-if="stat.icon"
-              :icon="stat.icon"
-            />
-            {{ stat.name }}
-          </span>
-        </template>
-
-        <span class="odometer-accessible-value">{{ formatValue(stat.value) }}</span>
+      <dt class="ui-stat-title">
+        <UiIcon
+          v-if="stat.icon"
+          :icon="stat.icon"
+        />
+        {{ stat.name }}
+      </dt>
+      <dd>
+        <span class="sr-only">{{ formatValue(stat.value) }}</span>
         <div
           :id="'od-' + stat.id"
-          class="mockup-odometer"
+          ref="dials"
+          class="dial"
           aria-hidden="true"
         >
-          {{ placeholders.get(stat.id) ?? "0" }}
+          <div class="odometer-inside">
+            <span
+              v-for="(digit, index) in initialValues.get(stat.id)"
+              :key="index"
+              :class="digit.trim() ? 'odometer-digit' : 'odometer-formatting-mark'"
+            >{{ digit }}</span>
+          </div>
         </div>
-      </UiCard>
-    </UiRow>
-  </UiCol>
+      </dd>
+    </div>
+  </dl>
 </template>
 
 <script setup lang="ts">
 import { LightOdometer } from "light-odometer"
 
-import {
-  type FunctionalComponent,
-  type SVGAttributes,
-} from "vue"
+import type {
+  OdometerStat,
+  UiOdometerProps,
+} from "~/types"
 
-const props = defineProps<{ stats: {
-  id: number;
-  name: string;
-  value: number | Ref<number>;
-  icon?: FunctionalComponent<SVGAttributes>;
-}[]; }>()
+const props = defineProps<UiOdometerProps>()
 
-const { isMobile } = useDevice()
-
-// This component explicitly creates and owns its instances
+// Each dial starts on its first appearance in the viewport
 LightOdometer.setGlobalOptions({ auto: false })
 
+const dials = useTemplateRef("dials")
+const odometers = new Map<number, LightOdometer>()
 const valueFormatter = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 })
 
-function formatValue(value: number | Ref<number>): string {
+function formatValue(value: OdometerStat["value"]): string {
   const num = unref(value) ?? 0
 
   return valueFormatter.format(Number.isFinite(num)
@@ -59,380 +61,168 @@ function formatValue(value: number | Ref<number>): string {
     : 0)
 }
 
-function formatZeros(value: number | Ref<number>): string {
-  const num = unref(value) ?? 0
-  const len = num.toString().length
-  const zeros = "0".repeat(len)
+// Keep the static HTML readable without letting Vue overwrite the wheels on later updates
+const initialValues = new Map(props.stats.map((stat) => [ stat.id, formatValue(stat.value) ]))
 
-  return zeros.replace(/\B(?=(\d{3})+(?!\d))/g, " ")
-}
+function updateCounters() {
+  for (const stat of props.stats) {
+    const odometer = odometers.get(stat.id)
+    const value = unref(stat.value)
 
-// Keep Vue from overwriting the library-owned digits when a value gains a digit
-const placeholders = new Map(props.stats.map((stat) => [ stat.id, formatZeros(stat.value) ]))
-
-let observer: IntersectionObserver | null = null
-let odometersReady = false
-let odos: Record<number, LightOdometer> = {}
-let unsubscribers: Array<() => void> = []
-const pending = new Map<number, number>()
-const revealed = new Set<number>()
-
-function toggleMobileClass(el: HTMLElement | null | undefined, mobile: boolean) {
-  el?.classList.toggle("odometer-mobile", mobile)
-}
-
-function applyDigitGrouping(odo: LightOdometer) {
-  toggleMobileClass(odo.el, isMobile.value)
-
-  // The render hook receives complete, ungrouped digits in one pass
-  const digits = odo.digits.toReversed()
-  let index = 0
-
-  while (index < digits.length) {
-    const size = index === 0
-      ? (digits.length % 3 || 3)
-      : 3
-    const group = digits.slice(index, index + size)
-    const first = group[0]
-
-    if (!first) {
-      break
-    }
-
-    const wrapper = document.createElement("span")
-
-    wrapper.className = "odometer-digit-group"
-    odo.inside.insertBefore(wrapper, first)
-
-    group.forEach((digit, position) => {
-      digit.classList.toggle("both-groups", group.length === 1)
-      digit.classList.toggle("group-left", group.length > 1 && position === 0)
-      digit.classList.toggle("group-right", group.length > 1 && position === group.length - 1)
-      wrapper.appendChild(digit)
-    })
-    index += size
-  }
-}
-
-function attachEvents(odo: LightOdometer, id: number) {
-  const onDone = (_e: Event) => {
-    // After finishing, if a pending value exists, apply it immediately
-    const next = pending.get(id)
-
-    if (typeof next === "number") {
-      pending.delete(id)
-      // shorten duration for subsequent updates if desired
-      const opts = odo.getOptions()
-
-      if ((opts.duration ?? 2000) !== 2000) {
-        odo.setOptions({ duration: 2000 })
-      }
-
-      odo.update(next)
+    if (odometer && !odometer.isAnimating && value !== odometer.value) {
+      odometer.setOptions({ duration: 2000 })
+      odometer.update(value)
     }
   }
-
-  odo.on("odometerdone", onDone)
-  unsubscribers.push(() => odo.off("odometerdone", onDone))
 }
 
-onMounted(() => {
-  observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) {
-          return
-        }
+useIntersectionObserver(dials, (entries, observer) => {
+  for (const {
+    target, intersectionRatio,
+  } of entries) {
+    if (intersectionRatio < 0.8 || !(target instanceof HTMLElement)) {
+      continue
+    }
 
-        const el = entry.target as HTMLElement
-        const idFromEl = Number(el.id.split("-")[1])
-        const stat = props.stats.find((s) => s.id === idFromEl)
+    observer.unobserve(target)
+    const stat = props.stats.find((item) => target.id === `od-${item.id}`)
 
-        revealed.add(idFromEl)
+    if (!stat || odometers.has(stat.id)) {
+      continue
+    }
 
-        const queued = pending.get(idFromEl)
-        const newVal = typeof queued === "number"
-          ? queued
-          : (unref(stat?.value) ?? 0)
-
-        if (typeof queued === "number") {
-          pending.delete(idFromEl)
-        }
-
-        if (isRef(stat?.value)) {
-          odos[idFromEl]?.update(newVal)
-        } else {
-          odos[idFromEl]?.animateOnceAndDisconnect(newVal)
-        }
-
-        observer?.unobserve(el)
-      })
-    },
-    {
-      root: null,
-      rootMargin: "0px",
-      threshold: 0.8,
-    },
-  )
-
-  const scope = document.getElementById("statsCounters") ?? document
-
-  scope.querySelectorAll(".mockup-odometer")
-    .forEach((el) => {
-      const containerEl = el as HTMLElement
-      const id = Number(containerEl.id.split("-")[1])
-      const odo = new LightOdometer({
-        el: containerEl,
-        id,
-        value: 0,
-        animation: "slide",
-        duration: 8000,
-        format: "( ddd)",
-        framerate: 60,
-        maxValues: 256,
-        respectReducedMotion: true,
-        onRender: applyDigitGrouping,
-      })
-
-      attachEvents(odo, id)
-
-      containerEl.classList.remove("mockup-odometer")
-      odos[id] = odo
-      observer?.observe(containerEl)
+    const odometer = new LightOdometer({
+      el: target,
+      id: stat.id,
+      value: 0,
+      animation: "slide",
+      duration: 8000,
+      format: "( ddd)",
+      maxValues: 96,
+      respectReducedMotion: true,
+      framerate: 60,
     })
 
-  odometersReady = true
-})
+    odometers.set(stat.id, odometer)
+
+    if (isRef(stat.value)) {
+      // A late API response should wait for the initial roll to finish
+      odometer.on("odometerdone", updateCounters)
+      odometer.update(stat.value.value)
+    } else {
+      odometer.animateOnceAndDisconnect(stat.value)
+    }
+  }
+}, { threshold: 0.8 })
+
+watch(() => props.stats.map((stat) => unref(stat.value)), updateCounters)
 
 onBeforeUnmount(() => {
-  observer?.disconnect()
-  Object.values(odos)
-    .forEach((o) => o.disconnect())
-  odos = {}
-  unsubscribers.forEach((u) => u())
-  unsubscribers = []
+  for (const odometer of odometers.values()) {
+    odometer.disconnect()
+  }
 })
-
-watch(isMobile, (mobile) => {
-  Object.values(odos)
-    .forEach((odo) => toggleMobileClass(odo.el, mobile))
-})
-
-watch(
-  () => props.stats.map((s) => unref(s.value)),
-  (newVals, oldVals) => {
-    if (!odometersReady) {
-      return
-    }
-
-    newVals.forEach((v, i) => {
-      const id = props.stats[i]?.id
-
-      if (id == null || v === oldVals[i]) {
-        return
-      }
-
-      if (isRef(props.stats[i]?.value)) {
-        const odo = odos[id]
-
-        if (!odo) {
-          return
-        }
-
-        // If not yet revealed, just queue and return
-        if (!revealed.has(id)) {
-          pending.set(id, v ?? 0)
-
-          return
-        }
-
-        // If currently animating, just store the latest requested value
-        if (odo.isAnimating) {
-          pending.set(id, v ?? 0)
-        } else {
-          const opts = odo.getOptions()
-
-          if ((opts.duration ?? 2000) !== 2000) {
-            odo.setOptions({ duration: 2000 })
-          }
-
-          odo.update(v ?? 0)
-        }
-      }
-    })
-  },
-)
 </script>
 
-<style lang="scss">
-$borderRadius: .2em;
-$padding: .15em;
+<style scoped lang="scss">
+.counters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 2rem 1rem;
+  padding-block: 2rem;
+  border-block: 1px solid var(--line);
+}
 
-.odometer-accessible-value {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+.counter {
+  flex: 1 1 16rem;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  text-align: center;
+  gap: 0.85rem;
+
+  dd {
+    font: 600 min(13.5cqi, clamp(2.15rem, 3.8vw, 2.75rem)) / 1.28 var(--font-mono);
+    font-feature-settings: var(--font-mono-features);
+    color: var(--primary-text);
+  }
+}
+
+.dial {
+  position: relative;
+  padding: 0.09em;
+  border: 1px solid var(--line);
+  border-radius: 0.17em;
+  background: var(--bg-dark);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 18%), 0 1px 0 rgb(from var(--text) r g b / 6%);
   white-space: nowrap;
-  border: 0;
-}
 
-.mockup-odometer {
-  display: inline-block;
-  position: relative;
-  vertical-align: middle;
-
-  border-radius: $borderRadius;
-  margin: 0px 1px;
-
-  font-family: "Fira Code", monospace;
-  font-feature-settings: "liga" 1, "calt" 1, "case" 0, "ccmp" 0, "cpsp" 0,
-    "cv01" 0, "cv05" 0, "cv08" 0, "cv10" 0, "cv25" 1, "cv26" 1, "cv28" 1,
-    "cv32" 1, "dlig" 0, "frac" 0, "ss01" 0, "ss02" 0, "ss03" 1, "ss05" 1,
-    "ss06" 1, "ss07" 1, "ss08" 1, "ss09" 1, "zero" 0;
-  font-size: 3em;
-  font-weight: 600;
-  line-height: 1.2;
-
-  background-color: var(--bg-light);
-  box-shadow: inset 0px 5px 5px rgba(0, 0, 0, 0.5), inset 0px -5px 5px rgba(0, 0, 0, 0.5);
-  color: var(--primary);
-}
-
-.odometer-auto-theme {
-  display: inline-block;
-  position: relative;
-  vertical-align: middle;
-
-  border-radius: 0.5em;
-
-  font-family: "Fira Code", monospace;
-  font-feature-settings: "liga" 1, "calt" 1, "case" 0, "ccmp" 0, "cpsp" 0,
-    "cv01" 0, "cv05" 0, "cv08" 0, "cv10" 0, "cv25" 1, "cv26" 1, "cv28" 1,
-    "cv32" 1, "dlig" 0, "frac" 0, "ss01" 0, "ss02" 0, "ss03" 1, "ss05" 1,
-    "ss06" 1, "ss07" 1, "ss08" 1, "ss09" 1, "zero" 0;
-  font-size: 3em;
-  font-weight: 600;
-  line-height: 1.2;
-
-  color: var(--primary);
-
-  .odometer-digit-group {
-    display: inline-flex;
-    white-space: nowrap;
-  }
-
-  .odometer-digit {
-    display: inline-block;
-    position: relative;
-    vertical-align: middle;
-
-    margin: 0px 1px;
-    padding: $padding $padding;
-
-    background-color: var(--bg-light);
-    box-shadow: inset 0px 5px 5px rgba(0, 0, 0, 0.5), inset 0px -5px 5px rgba(0, 0, 0, 0.5);
-
-    &.group-left {
-      border-radius: $borderRadius 0 0 $borderRadius;
-    }
-
-    &.group-right {
-      border-radius: 0 $borderRadius $borderRadius 0;
-    }
-
-    &.both-groups {
-      border-radius: $borderRadius;
-    }
-
-    .odometer-digit-inner {
-      display: block;
-      position: absolute;
-
-      overflow: hidden;
-      padding-top: $padding;
-      text-align: left;
-
-      top: 0;
-      left: $padding;
-      right: 0;
-      bottom: 0;
-    }
-
-    .odometer-digit-spacer {
-      display: inline-block;
-      vertical-align: middle;
-      visibility: hidden;
-    }
-
-    .odometer-ribbon {
-      display: block;
-    }
-
-    .odometer-ribbon-inner {
-      display: block;
-      backface-visibility: hidden;
-    }
-
-    .odometer-value {
-      display: block;
-      user-select: none;
-
-      &.odometer-last-value {
-        position: absolute;
-        user-select: text;
-      }
-    }
-  }
-
-  &.odometer-animating-up .odometer-ribbon-inner,
-  &.odometer-animating-down.odometer-animating .odometer-ribbon-inner {
-    transition-timing-function: ease-in-out;
-  }
-
-  &.odometer-animating-up {
-    .odometer-ribbon-inner {
-      transition: transform var(--odometer-duration, 2000ms);
-    }
-
-    &.odometer-animating .odometer-ribbon-inner {
-      transform: translateY(-100%);
-    }
-  }
-
-  &.odometer-animating-down {
-    .odometer-ribbon-inner {
-      transform: translateY(-100%);
-    }
-
-    &.odometer-animating .odometer-ribbon-inner {
-      transition: transform var(--odometer-duration, 2000ms);
-      transform: translateY(0);
-    }
-  }
-
-  &.odometer-mobile {
+  :deep(.odometer-inside) {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.35em;
-    justify-content: center;
-    padding: 0.2em 0.4em;
-    white-space: normal;
+    gap: 1px;
+  }
 
-    .odometer-digit-group {
-      flex: 0 0 auto;
-    }
-
-    .odometer-digit {
-      margin: 0px 1px;
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .odometer-digit::before {
+      display: block;
+      content: "0";
     }
   }
 
-  .odometer-formatting-mark::selection {
-    background-color: transparent !important;
+  :deep(.odometer-formatting-mark) {
+    width: 0.11em;
+  }
+
+  :deep(.odometer-digit) {
+    position: relative;
+    width: 0.86em;
+    height: 1.28em;
+    overflow: hidden;
+    border-radius: 0.075em;
+    background: var(--bg-light);
+    box-shadow: inset 1px 0 rgb(255 255 255 / 5%), inset -1px 0 rgb(0 0 0 / 12%);
+
+    /* Reflections and the shadows of the housing stay still as the numbers move */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgb(0 0 0 / 21%), transparent 23%, rgb(255 255 255 / 5%) 40%, transparent 70%, rgb(0 0 0 / 18%));
+      pointer-events: none;
+    }
+  }
+
+  :deep(.odometer-digit-spacer) {
+    display: none;
+  }
+
+  :deep(.odometer-digit-inner),
+  :deep(.odometer-ribbon),
+  :deep(.odometer-ribbon-inner),
+  :deep(.odometer-value) {
+    display: block;
+  }
+
+  :deep(.odometer-ribbon-inner) {
+    position: relative;
+  }
+
+  /* The ribbon travels exactly the distance to the top of its last digit */
+  :deep(.odometer-last-value) {
+    position: absolute;
+    width: 100%;
+  }
+
+  &.odometer-animating-up :deep(.odometer-ribbon-inner),
+  &.odometer-animating-down.odometer-animating :deep(.odometer-ribbon-inner) {
+    transition: transform var(--odometer-duration) cubic-bezier(0.32, 0.04, 0.35, 1);
+  }
+
+  &.odometer-animating-up.odometer-animating :deep(.odometer-ribbon-inner),
+  &.odometer-animating-down:not(.odometer-animating) :deep(.odometer-ribbon-inner) {
+    transform: translateY(-100%);
   }
 }
 
@@ -440,6 +230,11 @@ $padding: .15em;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  line-height: 1;
+  line-height: 1.4;
+  color: var(--text-muted);
+
+  .ui-icon {
+    flex-shrink: 0;
+  }
 }
 </style>

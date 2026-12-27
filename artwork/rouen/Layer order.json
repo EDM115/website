@@ -1,0 +1,3378 @@
+{
+  "name": "Rouen",
+  "width": 1920,
+  "height": 820,
+  "order": "Stack the scene layers or groups from bottom to top in ascending order at (0, 0). The cat and gulls use the matching pose 01 files in Layers/Animation. Other poses are alternatives. Each frame box is [x, y, width, height] and each offset is measured in pixels from the left of its strip.",
+  "views": {
+    "Day": {
+      "layers": [
+        {
+          "file": "Layers/Day/01 - Sky/01 - Atmosphere.png",
+          "layer": "Atmosphere",
+          "group": "Sky",
+          "order": 1,
+          "bounds": [
+            0,
+            0,
+            1919,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Day/01 - Sky/02 - Sunlight.png",
+          "layer": "Sunlight",
+          "group": "Sky",
+          "order": 2,
+          "bounds": [
+            1229,
+            274,
+            1529,
+            457
+          ]
+        },
+        {
+          "file": "Layers/Day/01 - Sky/03 - Sun.png",
+          "layer": "Sun",
+          "group": "Sky",
+          "order": 3,
+          "bounds": [
+            1328,
+            333,
+            1427,
+            423
+          ]
+        },
+        {
+          "file": "Layers/Day/02 - Clouds/05 - High wisps.png",
+          "layer": "High wisps",
+          "group": "Clouds",
+          "order": 5,
+          "bounds": [
+            657,
+            0,
+            1707,
+            150
+          ]
+        },
+        {
+          "file": "Layers/Day/02 - Clouds/06 - Cloud banks.png",
+          "layer": "Cloud banks",
+          "group": "Clouds",
+          "order": 6,
+          "bounds": [
+            542,
+            0,
+            1919,
+            344
+          ]
+        },
+        {
+          "file": "Layers/Day/02 - Clouds/07 - Horizon streaks.png",
+          "layer": "Horizon streaks",
+          "group": "Clouds",
+          "order": 7,
+          "bounds": [
+            503,
+            230,
+            1862,
+            455
+          ]
+        },
+        {
+          "file": "Layers/Day/03 - Hills and distant city/08 - Distant ridges.png",
+          "layer": "Distant ridges",
+          "group": "Hills and distant city",
+          "order": 8,
+          "bounds": [
+            0,
+            407,
+            1919,
+            609
+          ]
+        },
+        {
+          "file": "Layers/Day/03 - Hills and distant city/09 - Wooded slopes.png",
+          "layer": "Wooded slopes",
+          "group": "Hills and distant city",
+          "order": 9,
+          "bounds": [
+            0,
+            412,
+            1919,
+            617
+          ]
+        },
+        {
+          "file": "Layers/Day/03 - Hills and distant city/10 - Distant rooftops.png",
+          "layer": "Distant rooftops",
+          "group": "Hills and distant city",
+          "order": 10,
+          "bounds": [
+            0,
+            445,
+            1919,
+            749
+          ]
+        },
+        {
+          "file": "Layers/Day/03 - Hills and distant city/11 - Spire silhouettes.png",
+          "layer": "Spire silhouettes",
+          "group": "Hills and distant city",
+          "order": 11,
+          "bounds": [
+            623,
+            426,
+            1746,
+            492
+          ]
+        },
+        {
+          "file": "Layers/Day/04 - Notre-Dame de Rouen/12 - Nave and buttresses.png",
+          "layer": "Nave and buttresses",
+          "group": "Notre-Dame de Rouen",
+          "order": 12,
+          "bounds": [
+            976,
+            416,
+            1277,
+            546
+          ]
+        },
+        {
+          "file": "Layers/Day/04 - Notre-Dame de Rouen/13 - Bell tower.png",
+          "layer": "Bell tower",
+          "group": "Notre-Dame de Rouen",
+          "order": 13,
+          "bounds": [
+            982,
+            318,
+            1083,
+            498
+          ]
+        },
+        {
+          "file": "Layers/Day/04 - Notre-Dame de Rouen/14 - Lead roofs.png",
+          "layer": "Lead roofs",
+          "group": "Notre-Dame de Rouen",
+          "order": 14,
+          "bounds": [
+            971,
+            380,
+            1245,
+            506
+          ]
+        },
+        {
+          "file": "Layers/Day/04 - Notre-Dame de Rouen/15 - West front.png",
+          "layer": "West front",
+          "group": "Notre-Dame de Rouen",
+          "order": 15,
+          "bounds": [
+            1122,
+            401,
+            1275,
+            521
+          ]
+        },
+        {
+          "file": "Layers/Day/04 - Notre-Dame de Rouen/16 - Rose window.png",
+          "layer": "Rose window",
+          "group": "Notre-Dame de Rouen",
+          "order": 16,
+          "bounds": [
+            1142,
+            456,
+            1163,
+            486
+          ]
+        },
+        {
+          "file": "Layers/Day/04 - Notre-Dame de Rouen/17 - Cast-iron spire.png",
+          "layer": "Cast-iron spire",
+          "group": "Notre-Dame de Rouen",
+          "order": 17,
+          "bounds": [
+            1169,
+            222,
+            1221,
+            424
+          ]
+        },
+        {
+          "file": "Layers/Day/05 - Seine/18 - Water.png",
+          "layer": "Water",
+          "group": "Seine",
+          "order": 18,
+          "bounds": [
+            1080,
+            490,
+            1623,
+            625
+          ]
+        },
+        {
+          "file": "Layers/Day/05 - Seine/19 - Reflected light.png",
+          "layer": "Reflected light",
+          "group": "Seine",
+          "order": 19,
+          "bounds": [
+            1112,
+            513,
+            1549,
+            605
+          ]
+        },
+        {
+          "file": "Layers/Day/05 - Seine/20 - Stone arches.png",
+          "layer": "Stone arches",
+          "group": "Seine",
+          "order": 20,
+          "bounds": [
+            1340,
+            487,
+            1599,
+            530
+          ]
+        },
+        {
+          "file": "Layers/Day/05 - Seine/21 - Embankment.png",
+          "layer": "Embankment",
+          "group": "Seine",
+          "order": 21,
+          "bounds": [
+            1014,
+            514,
+            1372,
+            604
+          ]
+        },
+        {
+          "file": "Layers/Day/05 - Seine/22 - Riverside trees.png",
+          "layer": "Riverside trees",
+          "group": "Seine",
+          "order": 22,
+          "bounds": [
+            1149,
+            487,
+            1357,
+            567
+          ]
+        },
+        {
+          "file": "Layers/Day/06 - Old town/23 - Riverside houses.png",
+          "layer": "Riverside houses",
+          "group": "Old town",
+          "order": 23,
+          "bounds": [
+            0,
+            503,
+            1919,
+            764
+          ]
+        },
+        {
+          "file": "Layers/Day/06 - Old town/24 - Slate and limestone.png",
+          "layer": "Slate and limestone",
+          "group": "Old town",
+          "order": 24,
+          "bounds": [
+            0,
+            545,
+            1919,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Day/06 - Old town/25 - Townhouses.png",
+          "layer": "Townhouses",
+          "group": "Old town",
+          "order": 25,
+          "bounds": [
+            731,
+            606,
+            1222,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Day/06 - Old town/26 - Gabled dormers.png",
+          "layer": "Gabled dormers",
+          "group": "Old town",
+          "order": 26,
+          "bounds": [
+            784,
+            621,
+            959,
+            703
+          ]
+        },
+        {
+          "file": "Layers/Day/06 - Old town/27 - Half-timbered façades.png",
+          "layer": "Half-timbered façades",
+          "group": "Old town",
+          "order": 27,
+          "bounds": [
+            928,
+            598,
+            1483,
+            800
+          ]
+        },
+        {
+          "file": "Layers/Day/06 - Old town/28 - Window boxes.png",
+          "layer": "Window boxes",
+          "group": "Old town",
+          "order": 28,
+          "bounds": [
+            813,
+            711,
+            1243,
+            782
+          ]
+        },
+        {
+          "file": "Layers/Day/06 - Old town/29 - Light in the windows.png",
+          "layer": "Light in the windows",
+          "group": "Old town",
+          "order": 29,
+          "bounds": [
+            586,
+            511,
+            1794,
+            790
+          ]
+        },
+        {
+          "file": "Layers/Day/07 - Roofscape/30 - West rooftops.png",
+          "layer": "West rooftops",
+          "group": "Roofscape",
+          "order": 30,
+          "bounds": [
+            0,
+            549,
+            336,
+            695
+          ]
+        },
+        {
+          "file": "Layers/Day/07 - Roofscape/31 - Distant chimney stacks.png",
+          "layer": "Distant chimney stacks",
+          "group": "Roofscape",
+          "order": 31,
+          "bounds": [
+            54,
+            499,
+            768,
+            689
+          ]
+        },
+        {
+          "file": "Layers/Day/07 - Roofscape/32 - The blue mansard.png",
+          "layer": "The blue mansard",
+          "group": "Roofscape",
+          "order": 32,
+          "bounds": [
+            513,
+            624,
+            811,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Day/07 - Roofscape/33 - Overlapping slates.png",
+          "layer": "Overlapping slates",
+          "group": "Roofscape",
+          "order": 33,
+          "bounds": [
+            263,
+            570,
+            602,
+            800
+          ]
+        },
+        {
+          "file": "Layers/Day/07 - Roofscape/34 - Attic windows.png",
+          "layer": "Attic windows",
+          "group": "Roofscape",
+          "order": 34,
+          "bounds": [
+            474,
+            681,
+            768,
+            770
+          ]
+        },
+        {
+          "file": "Layers/Day/07 - Roofscape/35 - Geraniums.png",
+          "layer": "Geraniums",
+          "group": "Roofscape",
+          "order": 35,
+          "bounds": [
+            651,
+            745,
+            765,
+            768
+          ]
+        },
+        {
+          "file": "Layers/Day/07 - Roofscape/36 - Red tiles.png",
+          "layer": "Red tiles",
+          "group": "Roofscape",
+          "order": 36,
+          "bounds": [
+            441,
+            758,
+            639,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Day/07 - Roofscape/37 - Lower roofs.png",
+          "layer": "Lower roofs",
+          "group": "Roofscape",
+          "order": 37,
+          "bounds": [
+            779,
+            685,
+            1539,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Day/07 - Roofscape/38 - West ridge.png",
+          "layer": "West ridge",
+          "group": "Roofscape",
+          "order": 38,
+          "bounds": [
+            0,
+            675,
+            380,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Day/07 - Roofscape/39 - Blue eaves.png",
+          "layer": "Blue eaves",
+          "group": "Roofscape",
+          "order": 39,
+          "bounds": [
+            159,
+            771,
+            391,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Day/08 - Chimneys/40 - Brickwork.png",
+          "layer": "Brickwork",
+          "group": "Chimneys",
+          "order": 40,
+          "bounds": [
+            250,
+            600,
+            1352,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Day/08 - Chimneys/41 - Clay pots.png",
+          "layer": "Clay pots",
+          "group": "Chimneys",
+          "order": 41,
+          "bounds": [
+            266,
+            567,
+            1342,
+            762
+          ]
+        },
+        {
+          "file": "Layers/Day/09 - The rooftop/42 - Back ridge.png",
+          "layer": "Back ridge",
+          "group": "The rooftop",
+          "order": 42,
+          "bounds": [
+            1533,
+            549,
+            1919,
+            595
+          ]
+        },
+        {
+          "file": "Layers/Day/09 - The rooftop/43 - Slates.png",
+          "layer": "Slates",
+          "group": "The rooftop",
+          "order": 43,
+          "bounds": [
+            1432,
+            596,
+            1919,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Day/09 - The rooftop/44 - Stone coping.png",
+          "layer": "Stone coping",
+          "group": "The rooftop",
+          "order": 44,
+          "bounds": [
+            1533,
+            578,
+            1919,
+            606
+          ]
+        },
+        {
+          "file": "Layers/Day/09 - The rooftop/45 - Dormer.png",
+          "layer": "Dormer",
+          "group": "The rooftop",
+          "order": 45,
+          "bounds": [
+            1622,
+            618,
+            1853,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Day/09 - The rooftop/46 - Mullions and glass.png",
+          "layer": "Mullions and glass",
+          "group": "The rooftop",
+          "order": 46,
+          "bounds": [
+            1662,
+            681,
+            1765,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Day/09 - The rooftop/47 - Flowers on the sill.png",
+          "layer": "Flowers on the sill",
+          "group": "The rooftop",
+          "order": 47,
+          "bounds": [
+            1679,
+            762,
+            1754,
+            815
+          ]
+        },
+        {
+          "file": "Layers/Day/10 - Chimney and aerial/48 - Aerial.png",
+          "layer": "Aerial",
+          "group": "Chimney and aerial",
+          "order": 48,
+          "bounds": [
+            1703,
+            81,
+            1919,
+            453
+          ]
+        },
+        {
+          "file": "Layers/Day/10 - Chimney and aerial/49 - East stack.png",
+          "layer": "East stack",
+          "group": "Chimney and aerial",
+          "order": 49,
+          "bounds": [
+            1793,
+            266,
+            1919,
+            582
+          ]
+        },
+        {
+          "file": "Layers/Day/10 - Chimney and aerial/50 - Terracotta pots.png",
+          "layer": "Terracotta pots",
+          "group": "Chimney and aerial",
+          "order": 50,
+          "bounds": [
+            1817,
+            216,
+            1919,
+            491
+          ]
+        },
+        {
+          "file": "Layers/Day/10 - Chimney and aerial/51 - Cables.png",
+          "layer": "Cables",
+          "group": "Chimney and aerial",
+          "order": 51,
+          "bounds": [
+            1771,
+            110,
+            1919,
+            576
+          ]
+        },
+        {
+          "file": "Layers/Day/10 - Chimney and aerial/52 - Ivy and moss.png",
+          "layer": "Ivy and moss",
+          "group": "Chimney and aerial",
+          "order": 52,
+          "bounds": [
+            1536,
+            554,
+            1919,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Day/11 - EDM115/53 - Trousers.png",
+          "layer": "Trousers",
+          "group": "EDM115",
+          "order": 53,
+          "bounds": [
+            1501,
+            535,
+            1574,
+            626
+          ]
+        },
+        {
+          "file": "Layers/Day/11 - EDM115/54 - Trainers.png",
+          "layer": "Trainers",
+          "group": "EDM115",
+          "order": 54,
+          "bounds": [
+            1479,
+            621,
+            1524,
+            651
+          ]
+        },
+        {
+          "file": "Layers/Day/11 - EDM115/55 - Neck.png",
+          "layer": "Neck",
+          "group": "EDM115",
+          "order": 55,
+          "bounds": [
+            1564,
+            450,
+            1602,
+            470
+          ]
+        },
+        {
+          "file": "Layers/Day/11 - EDM115/56 - Hoodie.png",
+          "layer": "Hoodie",
+          "group": "EDM115",
+          "order": 56,
+          "bounds": [
+            1542,
+            458,
+            1647,
+            581
+          ]
+        },
+        {
+          "file": "Layers/Day/11 - EDM115/57 - Hair.png",
+          "layer": "Hair",
+          "group": "EDM115",
+          "order": 57,
+          "bounds": [
+            1554,
+            410,
+            1614,
+            459
+          ]
+        },
+        {
+          "file": "Layers/Day/11 - EDM115/58 - Headphones.png",
+          "layer": "Headphones",
+          "group": "EDM115",
+          "order": 58,
+          "bounds": [
+            1561,
+            413,
+            1613,
+            458
+          ]
+        },
+        {
+          "file": "Layers/Animation/Day/First gull frames/First gull 01 · Glide.png",
+          "layer": "Day · First gull 01 · Glide",
+          "group": "Pose 01",
+          "order": 59,
+          "bounds": [
+            1644,
+            317,
+            1670,
+            335
+          ]
+        },
+        {
+          "file": "Layers/Animation/Day/Second gull frames/Second gull 01 · Glide.png",
+          "layer": "Day · Second gull 01 · Glide",
+          "group": "Pose 01",
+          "order": 60,
+          "bounds": [
+            1687,
+            336,
+            1713,
+            346
+          ]
+        },
+        {
+          "file": "Layers/Animation/Day/Third gull frames/Third gull 01 · Glide.png",
+          "layer": "Day · Third gull 01 · Glide",
+          "group": "Pose 01",
+          "order": 61,
+          "bounds": [
+            1664,
+            370,
+            1682,
+            376
+          ]
+        },
+        {
+          "file": "Layers/Animation/Day/Cat frames/Cat 01 · Rest.png",
+          "layer": "Day · Cat 01 · Rest",
+          "group": "Pose 01",
+          "order": 62,
+          "bounds": [
+            1662,
+            506,
+            1704,
+            581
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "file": "Groups/Day/01 - Sky.png",
+          "group": "Sky",
+          "order": 1
+        },
+        {
+          "file": "Groups/Day/02 - Clouds.png",
+          "group": "Clouds",
+          "order": 2
+        },
+        {
+          "file": "Groups/Day/03 - Hills and distant city.png",
+          "group": "Hills and distant city",
+          "order": 3
+        },
+        {
+          "file": "Groups/Day/04 - Notre-Dame de Rouen.png",
+          "group": "Notre-Dame de Rouen",
+          "order": 4
+        },
+        {
+          "file": "Groups/Day/05 - Seine.png",
+          "group": "Seine",
+          "order": 5
+        },
+        {
+          "file": "Groups/Day/06 - Old town.png",
+          "group": "Old town",
+          "order": 6
+        },
+        {
+          "file": "Groups/Day/07 - Roofscape.png",
+          "group": "Roofscape",
+          "order": 7
+        },
+        {
+          "file": "Groups/Day/08 - Chimneys.png",
+          "group": "Chimneys",
+          "order": 8
+        },
+        {
+          "file": "Groups/Day/09 - The rooftop.png",
+          "group": "The rooftop",
+          "order": 9
+        },
+        {
+          "file": "Groups/Day/10 - Chimney and aerial.png",
+          "group": "Chimney and aerial",
+          "order": 10
+        },
+        {
+          "file": "Groups/Day/11 - EDM115.png",
+          "group": "EDM115",
+          "order": 11
+        },
+        {
+          "file": "Groups/Day/12 - Pose 01.png",
+          "group": "Pose 01",
+          "order": 12
+        }
+      ],
+      "frames": [
+        {
+          "layer": "Day · Right edge",
+          "file": "Layers/Animation/Day/Parallax edge/Right edge.png",
+          "crop": "Motion/Frames/Day/Right edge.png",
+          "box": [
+            1870,
+            28,
+            28,
+            764
+          ],
+          "tile": "Listener and chimney",
+          "offset": 496
+        },
+        {
+          "layer": "Day · Sun for motion",
+          "file": "Layers/Animation/Day/Lighting/Sun for motion.png",
+          "crop": "Motion/Frames/Day/Sun.png",
+          "box": [
+            1318,
+            333,
+            128,
+            121
+          ],
+          "tile": "Sun",
+          "offset": 0
+        },
+        {
+          "layer": "Day · Reflections 01",
+          "file": "Layers/Animation/Day/Reflections frames/Reflections 01.png",
+          "crop": "Motion/Frames/Day/Reflections/01.png",
+          "box": [
+            1320,
+            510,
+            196,
+            100
+          ],
+          "tile": "Reflections",
+          "offset": 0
+        },
+        {
+          "layer": "Day · Reflections 02",
+          "file": "Layers/Animation/Day/Reflections frames/Reflections 02.png",
+          "crop": "Motion/Frames/Day/Reflections/02.png",
+          "box": [
+            1320,
+            510,
+            196,
+            100
+          ],
+          "tile": "Reflections",
+          "offset": 196
+        },
+        {
+          "layer": "Day · Reflections 03",
+          "file": "Layers/Animation/Day/Reflections frames/Reflections 03.png",
+          "crop": "Motion/Frames/Day/Reflections/03.png",
+          "box": [
+            1320,
+            510,
+            196,
+            100
+          ],
+          "tile": "Reflections",
+          "offset": 392
+        },
+        {
+          "layer": "Day · Reflections 04",
+          "file": "Layers/Animation/Day/Reflections frames/Reflections 04.png",
+          "crop": "Motion/Frames/Day/Reflections/04.png",
+          "box": [
+            1320,
+            510,
+            196,
+            100
+          ],
+          "tile": "Reflections",
+          "offset": 588
+        },
+        {
+          "layer": "Day · Reflections 05",
+          "file": "Layers/Animation/Day/Reflections frames/Reflections 05.png",
+          "crop": "Motion/Frames/Day/Reflections/05.png",
+          "box": [
+            1320,
+            510,
+            196,
+            100
+          ],
+          "tile": "Reflections",
+          "offset": 784
+        },
+        {
+          "layer": "Day · Reflections 06",
+          "file": "Layers/Animation/Day/Reflections frames/Reflections 06.png",
+          "crop": "Motion/Frames/Day/Reflections/06.png",
+          "box": [
+            1320,
+            510,
+            196,
+            100
+          ],
+          "tile": "Reflections",
+          "offset": 980
+        },
+        {
+          "layer": "Day · Reflections 07",
+          "file": "Layers/Animation/Day/Reflections frames/Reflections 07.png",
+          "crop": "Motion/Frames/Day/Reflections/07.png",
+          "box": [
+            1320,
+            510,
+            196,
+            100
+          ],
+          "tile": "Reflections",
+          "offset": 1176
+        },
+        {
+          "layer": "Day · Reflections 08",
+          "file": "Layers/Animation/Day/Reflections frames/Reflections 08.png",
+          "crop": "Motion/Frames/Day/Reflections/08.png",
+          "box": [
+            1320,
+            510,
+            196,
+            100
+          ],
+          "tile": "Reflections",
+          "offset": 1372
+        },
+        {
+          "layer": "Day · Cat 01 · Rest",
+          "file": "Layers/Animation/Day/Cat frames/Cat 01 · Rest.png",
+          "crop": "Motion/Frames/Day/Cat/01.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 0
+        },
+        {
+          "layer": "Day · Cat 02 · Ear flick",
+          "file": "Layers/Animation/Day/Cat frames/Cat 02 · Ear flick.png",
+          "crop": "Motion/Frames/Day/Cat/02.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 72
+        },
+        {
+          "layer": "Day · Cat 03 · Uncurl",
+          "file": "Layers/Animation/Day/Cat frames/Cat 03 · Uncurl.png",
+          "crop": "Motion/Frames/Day/Cat/03.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 144
+        },
+        {
+          "layer": "Day · Cat 04 · Tail down",
+          "file": "Layers/Animation/Day/Cat frames/Cat 04 · Tail down.png",
+          "crop": "Motion/Frames/Day/Cat/04.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 216
+        },
+        {
+          "layer": "Day · Cat 05 · Tail sweep",
+          "file": "Layers/Animation/Day/Cat frames/Cat 05 · Tail sweep.png",
+          "crop": "Motion/Frames/Day/Cat/05.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 288
+        },
+        {
+          "layer": "Day · Cat 06 · Tip up",
+          "file": "Layers/Animation/Day/Cat frames/Cat 06 · Tip up.png",
+          "crop": "Motion/Frames/Day/Cat/06.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 360
+        },
+        {
+          "layer": "Day · Cat 07 · Tail high",
+          "file": "Layers/Animation/Day/Cat frames/Cat 07 · Tail high.png",
+          "crop": "Motion/Frames/Day/Cat/07.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 432
+        },
+        {
+          "layer": "Day · Cat 08 · Turn",
+          "file": "Layers/Animation/Day/Cat frames/Cat 08 · Turn.png",
+          "crop": "Motion/Frames/Day/Cat/08.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 504
+        },
+        {
+          "layer": "Day · Cat 09 · Glance",
+          "file": "Layers/Animation/Day/Cat frames/Cat 09 · Glance.png",
+          "crop": "Motion/Frames/Day/Cat/09.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 576
+        },
+        {
+          "layer": "Day · Cat 10 · Look back",
+          "file": "Layers/Animation/Day/Cat frames/Cat 10 · Look back.png",
+          "crop": "Motion/Frames/Day/Cat/10.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 648
+        },
+        {
+          "layer": "Day · Cat 11 · Half blink",
+          "file": "Layers/Animation/Day/Cat frames/Cat 11 · Half blink.png",
+          "crop": "Motion/Frames/Day/Cat/11.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 720
+        },
+        {
+          "layer": "Day · Cat 12 · Blink",
+          "file": "Layers/Animation/Day/Cat frames/Cat 12 · Blink.png",
+          "crop": "Motion/Frames/Day/Cat/12.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 792
+        },
+        {
+          "layer": "Day · First gull 01 · Glide",
+          "file": "Layers/Animation/Day/First gull frames/First gull 01 · Glide.png",
+          "crop": "Motion/Frames/Day/First gull/01.png",
+          "box": [
+            1638,
+            312,
+            40,
+            32
+          ],
+          "tile": "First gull",
+          "offset": 0
+        },
+        {
+          "layer": "Day · First gull 02 · Lift",
+          "file": "Layers/Animation/Day/First gull frames/First gull 02 · Lift.png",
+          "crop": "Motion/Frames/Day/First gull/02.png",
+          "box": [
+            1638,
+            312,
+            40,
+            32
+          ],
+          "tile": "First gull",
+          "offset": 40
+        },
+        {
+          "layer": "Day · First gull 03 · Level",
+          "file": "Layers/Animation/Day/First gull frames/First gull 03 · Level.png",
+          "crop": "Motion/Frames/Day/First gull/03.png",
+          "box": [
+            1638,
+            312,
+            40,
+            32
+          ],
+          "tile": "First gull",
+          "offset": 80
+        },
+        {
+          "layer": "Day · First gull 04 · Downstroke",
+          "file": "Layers/Animation/Day/First gull frames/First gull 04 · Downstroke.png",
+          "crop": "Motion/Frames/Day/First gull/04.png",
+          "box": [
+            1638,
+            312,
+            40,
+            32
+          ],
+          "tile": "First gull",
+          "offset": 120
+        },
+        {
+          "layer": "Day · First gull 05 · Wings down",
+          "file": "Layers/Animation/Day/First gull frames/First gull 05 · Wings down.png",
+          "crop": "Motion/Frames/Day/First gull/05.png",
+          "box": [
+            1638,
+            312,
+            40,
+            32
+          ],
+          "tile": "First gull",
+          "offset": 160
+        },
+        {
+          "layer": "Day · First gull 06 · Sweep",
+          "file": "Layers/Animation/Day/First gull frames/First gull 06 · Sweep.png",
+          "crop": "Motion/Frames/Day/First gull/06.png",
+          "box": [
+            1638,
+            312,
+            40,
+            32
+          ],
+          "tile": "First gull",
+          "offset": 200
+        },
+        {
+          "layer": "Day · First gull 07 · Recovery",
+          "file": "Layers/Animation/Day/First gull frames/First gull 07 · Recovery.png",
+          "crop": "Motion/Frames/Day/First gull/07.png",
+          "box": [
+            1638,
+            312,
+            40,
+            32
+          ],
+          "tile": "First gull",
+          "offset": 240
+        },
+        {
+          "layer": "Day · First gull 08 · Upstroke",
+          "file": "Layers/Animation/Day/First gull frames/First gull 08 · Upstroke.png",
+          "crop": "Motion/Frames/Day/First gull/08.png",
+          "box": [
+            1638,
+            312,
+            40,
+            32
+          ],
+          "tile": "First gull",
+          "offset": 280
+        },
+        {
+          "layer": "Day · Second gull 01 · Glide",
+          "file": "Layers/Animation/Day/Second gull frames/Second gull 01 · Glide.png",
+          "crop": "Motion/Frames/Day/Second gull/01.png",
+          "box": [
+            1681,
+            328,
+            40,
+            32
+          ],
+          "tile": "Second gull",
+          "offset": 0
+        },
+        {
+          "layer": "Day · Second gull 02 · Lift",
+          "file": "Layers/Animation/Day/Second gull frames/Second gull 02 · Lift.png",
+          "crop": "Motion/Frames/Day/Second gull/02.png",
+          "box": [
+            1681,
+            328,
+            40,
+            32
+          ],
+          "tile": "Second gull",
+          "offset": 40
+        },
+        {
+          "layer": "Day · Second gull 03 · Level",
+          "file": "Layers/Animation/Day/Second gull frames/Second gull 03 · Level.png",
+          "crop": "Motion/Frames/Day/Second gull/03.png",
+          "box": [
+            1681,
+            328,
+            40,
+            32
+          ],
+          "tile": "Second gull",
+          "offset": 80
+        },
+        {
+          "layer": "Day · Second gull 04 · Downstroke",
+          "file": "Layers/Animation/Day/Second gull frames/Second gull 04 · Downstroke.png",
+          "crop": "Motion/Frames/Day/Second gull/04.png",
+          "box": [
+            1681,
+            328,
+            40,
+            32
+          ],
+          "tile": "Second gull",
+          "offset": 120
+        },
+        {
+          "layer": "Day · Second gull 05 · Wings down",
+          "file": "Layers/Animation/Day/Second gull frames/Second gull 05 · Wings down.png",
+          "crop": "Motion/Frames/Day/Second gull/05.png",
+          "box": [
+            1681,
+            328,
+            40,
+            32
+          ],
+          "tile": "Second gull",
+          "offset": 160
+        },
+        {
+          "layer": "Day · Second gull 06 · Sweep",
+          "file": "Layers/Animation/Day/Second gull frames/Second gull 06 · Sweep.png",
+          "crop": "Motion/Frames/Day/Second gull/06.png",
+          "box": [
+            1681,
+            328,
+            40,
+            32
+          ],
+          "tile": "Second gull",
+          "offset": 200
+        },
+        {
+          "layer": "Day · Second gull 07 · Recovery",
+          "file": "Layers/Animation/Day/Second gull frames/Second gull 07 · Recovery.png",
+          "crop": "Motion/Frames/Day/Second gull/07.png",
+          "box": [
+            1681,
+            328,
+            40,
+            32
+          ],
+          "tile": "Second gull",
+          "offset": 240
+        },
+        {
+          "layer": "Day · Second gull 08 · Upstroke",
+          "file": "Layers/Animation/Day/Second gull frames/Second gull 08 · Upstroke.png",
+          "crop": "Motion/Frames/Day/Second gull/08.png",
+          "box": [
+            1681,
+            328,
+            40,
+            32
+          ],
+          "tile": "Second gull",
+          "offset": 280
+        },
+        {
+          "layer": "Day · Third gull 01 · Glide",
+          "file": "Layers/Animation/Day/Third gull frames/Third gull 01 · Glide.png",
+          "crop": "Motion/Frames/Day/Third gull/01.png",
+          "box": [
+            1653,
+            359,
+            40,
+            32
+          ],
+          "tile": "Third gull",
+          "offset": 0
+        },
+        {
+          "layer": "Day · Third gull 02 · Lift",
+          "file": "Layers/Animation/Day/Third gull frames/Third gull 02 · Lift.png",
+          "crop": "Motion/Frames/Day/Third gull/02.png",
+          "box": [
+            1653,
+            359,
+            40,
+            32
+          ],
+          "tile": "Third gull",
+          "offset": 40
+        },
+        {
+          "layer": "Day · Third gull 03 · Level",
+          "file": "Layers/Animation/Day/Third gull frames/Third gull 03 · Level.png",
+          "crop": "Motion/Frames/Day/Third gull/03.png",
+          "box": [
+            1653,
+            359,
+            40,
+            32
+          ],
+          "tile": "Third gull",
+          "offset": 80
+        },
+        {
+          "layer": "Day · Third gull 04 · Downstroke",
+          "file": "Layers/Animation/Day/Third gull frames/Third gull 04 · Downstroke.png",
+          "crop": "Motion/Frames/Day/Third gull/04.png",
+          "box": [
+            1653,
+            359,
+            40,
+            32
+          ],
+          "tile": "Third gull",
+          "offset": 120
+        },
+        {
+          "layer": "Day · Third gull 05 · Wings down",
+          "file": "Layers/Animation/Day/Third gull frames/Third gull 05 · Wings down.png",
+          "crop": "Motion/Frames/Day/Third gull/05.png",
+          "box": [
+            1653,
+            359,
+            40,
+            32
+          ],
+          "tile": "Third gull",
+          "offset": 160
+        },
+        {
+          "layer": "Day · Third gull 06 · Sweep",
+          "file": "Layers/Animation/Day/Third gull frames/Third gull 06 · Sweep.png",
+          "crop": "Motion/Frames/Day/Third gull/06.png",
+          "box": [
+            1653,
+            359,
+            40,
+            32
+          ],
+          "tile": "Third gull",
+          "offset": 200
+        },
+        {
+          "layer": "Day · Third gull 07 · Recovery",
+          "file": "Layers/Animation/Day/Third gull frames/Third gull 07 · Recovery.png",
+          "crop": "Motion/Frames/Day/Third gull/07.png",
+          "box": [
+            1653,
+            359,
+            40,
+            32
+          ],
+          "tile": "Third gull",
+          "offset": 240
+        },
+        {
+          "layer": "Day · Third gull 08 · Upstroke",
+          "file": "Layers/Animation/Day/Third gull frames/Third gull 08 · Upstroke.png",
+          "crop": "Motion/Frames/Day/Third gull/08.png",
+          "box": [
+            1653,
+            359,
+            40,
+            32
+          ],
+          "tile": "Third gull",
+          "offset": 280
+        },
+        {
+          "layer": "Day · Headphone pulse",
+          "file": "Layers/Animation/Day/Lighting/Headphone pulse.png",
+          "crop": "Motion/Frames/Day/Headphones.png",
+          "box": [
+            1556,
+            434,
+            26,
+            26
+          ],
+          "tile": "Headphones",
+          "offset": 0
+        }
+      ]
+    },
+    "Dusk": {
+      "layers": [
+        {
+          "file": "Layers/Dusk/01 - Sky/01 - Atmosphere.png",
+          "layer": "Dusk · Atmosphere",
+          "group": "Sky",
+          "order": 1,
+          "bounds": [
+            0,
+            0,
+            1919,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Dusk/01 - Sky/02 - Sunlight.png",
+          "layer": "Dusk · Sunlight",
+          "group": "Sky",
+          "order": 2,
+          "bounds": [
+            1229,
+            274,
+            1529,
+            457
+          ]
+        },
+        {
+          "file": "Layers/Dusk/01 - Sky/03 - Sun.png",
+          "layer": "Dusk · Sun",
+          "group": "Sky",
+          "order": 3,
+          "bounds": [
+            1318,
+            333,
+            1445,
+            453
+          ]
+        },
+        {
+          "file": "Layers/Dusk/01 - Sky/04 - Stars.png",
+          "layer": "Dusk · Stars",
+          "group": "Sky",
+          "order": 4,
+          "bounds": [
+            79,
+            15,
+            951,
+            135
+          ]
+        },
+        {
+          "file": "Layers/Dusk/02 - Clouds/05 - High wisps.png",
+          "layer": "Dusk · High wisps",
+          "group": "Clouds",
+          "order": 5,
+          "bounds": [
+            75,
+            0,
+            1707,
+            156
+          ]
+        },
+        {
+          "file": "Layers/Dusk/02 - Clouds/06 - Cloud banks.png",
+          "layer": "Dusk · Cloud banks",
+          "group": "Clouds",
+          "order": 6,
+          "bounds": [
+            4,
+            0,
+            1919,
+            340
+          ]
+        },
+        {
+          "file": "Layers/Dusk/02 - Clouds/07 - Horizon streaks.png",
+          "layer": "Dusk · Horizon streaks",
+          "group": "Clouds",
+          "order": 7,
+          "bounds": [
+            131,
+            254,
+            1880,
+            457
+          ]
+        },
+        {
+          "file": "Layers/Dusk/03 - Hills and distant city/08 - Distant ridges.png",
+          "layer": "Dusk · Distant ridges",
+          "group": "Hills and distant city",
+          "order": 8,
+          "bounds": [
+            0,
+            407,
+            1919,
+            609
+          ]
+        },
+        {
+          "file": "Layers/Dusk/03 - Hills and distant city/09 - Wooded slopes.png",
+          "layer": "Dusk · Wooded slopes",
+          "group": "Hills and distant city",
+          "order": 9,
+          "bounds": [
+            0,
+            412,
+            1919,
+            617
+          ]
+        },
+        {
+          "file": "Layers/Dusk/03 - Hills and distant city/10 - Distant rooftops.png",
+          "layer": "Dusk · Distant rooftops",
+          "group": "Hills and distant city",
+          "order": 10,
+          "bounds": [
+            0,
+            445,
+            1919,
+            749
+          ]
+        },
+        {
+          "file": "Layers/Dusk/03 - Hills and distant city/11 - Spire silhouettes.png",
+          "layer": "Dusk · Spire silhouettes",
+          "group": "Hills and distant city",
+          "order": 11,
+          "bounds": [
+            623,
+            426,
+            1746,
+            492
+          ]
+        },
+        {
+          "file": "Layers/Dusk/04 - Notre-Dame de Rouen/12 - Nave and buttresses.png",
+          "layer": "Dusk · Nave and buttresses",
+          "group": "Notre-Dame de Rouen",
+          "order": 12,
+          "bounds": [
+            976,
+            416,
+            1277,
+            546
+          ]
+        },
+        {
+          "file": "Layers/Dusk/04 - Notre-Dame de Rouen/13 - Bell tower.png",
+          "layer": "Dusk · Bell tower",
+          "group": "Notre-Dame de Rouen",
+          "order": 13,
+          "bounds": [
+            982,
+            318,
+            1083,
+            498
+          ]
+        },
+        {
+          "file": "Layers/Dusk/04 - Notre-Dame de Rouen/14 - Lead roofs.png",
+          "layer": "Dusk · Lead roofs",
+          "group": "Notre-Dame de Rouen",
+          "order": 14,
+          "bounds": [
+            971,
+            380,
+            1245,
+            506
+          ]
+        },
+        {
+          "file": "Layers/Dusk/04 - Notre-Dame de Rouen/15 - West front.png",
+          "layer": "Dusk · West front",
+          "group": "Notre-Dame de Rouen",
+          "order": 15,
+          "bounds": [
+            1122,
+            401,
+            1275,
+            521
+          ]
+        },
+        {
+          "file": "Layers/Dusk/04 - Notre-Dame de Rouen/16 - Rose window.png",
+          "layer": "Dusk · Rose window",
+          "group": "Notre-Dame de Rouen",
+          "order": 16,
+          "bounds": [
+            1142,
+            456,
+            1163,
+            486
+          ]
+        },
+        {
+          "file": "Layers/Dusk/04 - Notre-Dame de Rouen/17 - Cast-iron spire.png",
+          "layer": "Dusk · Cast-iron spire",
+          "group": "Notre-Dame de Rouen",
+          "order": 17,
+          "bounds": [
+            1169,
+            222,
+            1221,
+            424
+          ]
+        },
+        {
+          "file": "Layers/Dusk/05 - Seine/18 - Water.png",
+          "layer": "Dusk · Water",
+          "group": "Seine",
+          "order": 18,
+          "bounds": [
+            1080,
+            490,
+            1623,
+            625
+          ]
+        },
+        {
+          "file": "Layers/Dusk/05 - Seine/19 - Reflected light.png",
+          "layer": "Dusk · Reflected light",
+          "group": "Seine",
+          "order": 19,
+          "bounds": [
+            1112,
+            513,
+            1549,
+            605
+          ]
+        },
+        {
+          "file": "Layers/Dusk/05 - Seine/20 - Stone arches.png",
+          "layer": "Dusk · Stone arches",
+          "group": "Seine",
+          "order": 20,
+          "bounds": [
+            1340,
+            487,
+            1599,
+            530
+          ]
+        },
+        {
+          "file": "Layers/Dusk/05 - Seine/21 - Embankment.png",
+          "layer": "Dusk · Embankment",
+          "group": "Seine",
+          "order": 21,
+          "bounds": [
+            1014,
+            514,
+            1372,
+            604
+          ]
+        },
+        {
+          "file": "Layers/Dusk/05 - Seine/22 - Riverside trees.png",
+          "layer": "Dusk · Riverside trees",
+          "group": "Seine",
+          "order": 22,
+          "bounds": [
+            1149,
+            487,
+            1357,
+            567
+          ]
+        },
+        {
+          "file": "Layers/Dusk/06 - Old town/23 - Riverside houses.png",
+          "layer": "Dusk · Riverside houses",
+          "group": "Old town",
+          "order": 23,
+          "bounds": [
+            0,
+            503,
+            1919,
+            764
+          ]
+        },
+        {
+          "file": "Layers/Dusk/06 - Old town/24 - Slate and limestone.png",
+          "layer": "Dusk · Slate and limestone",
+          "group": "Old town",
+          "order": 24,
+          "bounds": [
+            0,
+            545,
+            1919,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Dusk/06 - Old town/25 - Townhouses.png",
+          "layer": "Dusk · Townhouses",
+          "group": "Old town",
+          "order": 25,
+          "bounds": [
+            731,
+            606,
+            1222,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Dusk/06 - Old town/26 - Gabled dormers.png",
+          "layer": "Dusk · Gabled dormers",
+          "group": "Old town",
+          "order": 26,
+          "bounds": [
+            784,
+            621,
+            959,
+            703
+          ]
+        },
+        {
+          "file": "Layers/Dusk/06 - Old town/27 - Half-timbered façades.png",
+          "layer": "Dusk · Half-timbered façades",
+          "group": "Old town",
+          "order": 27,
+          "bounds": [
+            928,
+            598,
+            1483,
+            800
+          ]
+        },
+        {
+          "file": "Layers/Dusk/06 - Old town/28 - Window boxes.png",
+          "layer": "Dusk · Window boxes",
+          "group": "Old town",
+          "order": 28,
+          "bounds": [
+            813,
+            711,
+            1243,
+            782
+          ]
+        },
+        {
+          "file": "Layers/Dusk/06 - Old town/29 - Light in the windows.png",
+          "layer": "Dusk · Light in the windows",
+          "group": "Old town",
+          "order": 29,
+          "bounds": [
+            586,
+            511,
+            1794,
+            790
+          ]
+        },
+        {
+          "file": "Layers/Dusk/07 - Roofscape/30 - West rooftops.png",
+          "layer": "Dusk · West rooftops",
+          "group": "Roofscape",
+          "order": 30,
+          "bounds": [
+            0,
+            549,
+            336,
+            695
+          ]
+        },
+        {
+          "file": "Layers/Dusk/07 - Roofscape/31 - Distant chimney stacks.png",
+          "layer": "Dusk · Distant chimney stacks",
+          "group": "Roofscape",
+          "order": 31,
+          "bounds": [
+            54,
+            499,
+            768,
+            689
+          ]
+        },
+        {
+          "file": "Layers/Dusk/07 - Roofscape/32 - The blue mansard.png",
+          "layer": "Dusk · The blue mansard",
+          "group": "Roofscape",
+          "order": 32,
+          "bounds": [
+            513,
+            624,
+            811,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Dusk/07 - Roofscape/33 - Overlapping slates.png",
+          "layer": "Dusk · Overlapping slates",
+          "group": "Roofscape",
+          "order": 33,
+          "bounds": [
+            263,
+            570,
+            602,
+            800
+          ]
+        },
+        {
+          "file": "Layers/Dusk/07 - Roofscape/34 - Attic windows.png",
+          "layer": "Dusk · Attic windows",
+          "group": "Roofscape",
+          "order": 34,
+          "bounds": [
+            474,
+            681,
+            768,
+            770
+          ]
+        },
+        {
+          "file": "Layers/Dusk/07 - Roofscape/35 - Geraniums.png",
+          "layer": "Dusk · Geraniums",
+          "group": "Roofscape",
+          "order": 35,
+          "bounds": [
+            651,
+            745,
+            765,
+            768
+          ]
+        },
+        {
+          "file": "Layers/Dusk/07 - Roofscape/36 - Red tiles.png",
+          "layer": "Dusk · Red tiles",
+          "group": "Roofscape",
+          "order": 36,
+          "bounds": [
+            441,
+            758,
+            639,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Dusk/07 - Roofscape/37 - Lower roofs.png",
+          "layer": "Dusk · Lower roofs",
+          "group": "Roofscape",
+          "order": 37,
+          "bounds": [
+            779,
+            685,
+            1539,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Dusk/07 - Roofscape/38 - West ridge.png",
+          "layer": "Dusk · West ridge",
+          "group": "Roofscape",
+          "order": 38,
+          "bounds": [
+            0,
+            675,
+            380,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Dusk/07 - Roofscape/39 - Blue eaves.png",
+          "layer": "Dusk · Blue eaves",
+          "group": "Roofscape",
+          "order": 39,
+          "bounds": [
+            159,
+            771,
+            391,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Dusk/08 - Chimneys/40 - Brickwork.png",
+          "layer": "Dusk · Brickwork",
+          "group": "Chimneys",
+          "order": 40,
+          "bounds": [
+            250,
+            600,
+            1352,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Dusk/08 - Chimneys/41 - Clay pots.png",
+          "layer": "Dusk · Clay pots",
+          "group": "Chimneys",
+          "order": 41,
+          "bounds": [
+            266,
+            567,
+            1342,
+            762
+          ]
+        },
+        {
+          "file": "Layers/Dusk/09 - The rooftop/42 - Back ridge.png",
+          "layer": "Dusk · Back ridge",
+          "group": "The rooftop",
+          "order": 42,
+          "bounds": [
+            1533,
+            549,
+            1919,
+            595
+          ]
+        },
+        {
+          "file": "Layers/Dusk/09 - The rooftop/43 - Slates.png",
+          "layer": "Dusk · Slates",
+          "group": "The rooftop",
+          "order": 43,
+          "bounds": [
+            1432,
+            596,
+            1919,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Dusk/09 - The rooftop/44 - Stone coping.png",
+          "layer": "Dusk · Stone coping",
+          "group": "The rooftop",
+          "order": 44,
+          "bounds": [
+            1533,
+            578,
+            1919,
+            606
+          ]
+        },
+        {
+          "file": "Layers/Dusk/09 - The rooftop/45 - Dormer.png",
+          "layer": "Dusk · Dormer",
+          "group": "The rooftop",
+          "order": 45,
+          "bounds": [
+            1622,
+            618,
+            1853,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Dusk/09 - The rooftop/46 - Mullions and glass.png",
+          "layer": "Dusk · Mullions and glass",
+          "group": "The rooftop",
+          "order": 46,
+          "bounds": [
+            1662,
+            681,
+            1765,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Dusk/09 - The rooftop/47 - Flowers on the sill.png",
+          "layer": "Dusk · Flowers on the sill",
+          "group": "The rooftop",
+          "order": 47,
+          "bounds": [
+            1679,
+            762,
+            1754,
+            815
+          ]
+        },
+        {
+          "file": "Layers/Dusk/10 - Chimney and aerial/48 - Aerial.png",
+          "layer": "Dusk · Aerial",
+          "group": "Chimney and aerial",
+          "order": 48,
+          "bounds": [
+            1703,
+            81,
+            1919,
+            453
+          ]
+        },
+        {
+          "file": "Layers/Dusk/10 - Chimney and aerial/49 - East stack.png",
+          "layer": "Dusk · East stack",
+          "group": "Chimney and aerial",
+          "order": 49,
+          "bounds": [
+            1793,
+            266,
+            1919,
+            582
+          ]
+        },
+        {
+          "file": "Layers/Dusk/10 - Chimney and aerial/50 - Terracotta pots.png",
+          "layer": "Dusk · Terracotta pots",
+          "group": "Chimney and aerial",
+          "order": 50,
+          "bounds": [
+            1817,
+            216,
+            1919,
+            491
+          ]
+        },
+        {
+          "file": "Layers/Dusk/10 - Chimney and aerial/51 - Cables.png",
+          "layer": "Dusk · Cables",
+          "group": "Chimney and aerial",
+          "order": 51,
+          "bounds": [
+            1771,
+            110,
+            1919,
+            576
+          ]
+        },
+        {
+          "file": "Layers/Dusk/10 - Chimney and aerial/52 - Ivy and moss.png",
+          "layer": "Dusk · Ivy and moss",
+          "group": "Chimney and aerial",
+          "order": 52,
+          "bounds": [
+            1536,
+            554,
+            1919,
+            819
+          ]
+        },
+        {
+          "file": "Layers/Dusk/11 - EDM115/53 - Trousers.png",
+          "layer": "Dusk · Trousers",
+          "group": "EDM115",
+          "order": 53,
+          "bounds": [
+            1501,
+            535,
+            1574,
+            626
+          ]
+        },
+        {
+          "file": "Layers/Dusk/11 - EDM115/54 - Trainers.png",
+          "layer": "Dusk · Trainers",
+          "group": "EDM115",
+          "order": 54,
+          "bounds": [
+            1479,
+            621,
+            1524,
+            651
+          ]
+        },
+        {
+          "file": "Layers/Dusk/11 - EDM115/55 - Neck.png",
+          "layer": "Dusk · Neck",
+          "group": "EDM115",
+          "order": 55,
+          "bounds": [
+            1564,
+            450,
+            1602,
+            470
+          ]
+        },
+        {
+          "file": "Layers/Dusk/11 - EDM115/56 - Hoodie.png",
+          "layer": "Dusk · Hoodie",
+          "group": "EDM115",
+          "order": 56,
+          "bounds": [
+            1542,
+            458,
+            1647,
+            581
+          ]
+        },
+        {
+          "file": "Layers/Dusk/11 - EDM115/57 - Hair.png",
+          "layer": "Dusk · Hair",
+          "group": "EDM115",
+          "order": 57,
+          "bounds": [
+            1554,
+            410,
+            1614,
+            459
+          ]
+        },
+        {
+          "file": "Layers/Dusk/11 - EDM115/58 - Headphones.png",
+          "layer": "Dusk · Headphones",
+          "group": "EDM115",
+          "order": 58,
+          "bounds": [
+            1561,
+            413,
+            1613,
+            458
+          ]
+        },
+        {
+          "file": "Layers/Animation/Dusk/First gull frames/First gull 01 · Glide.png",
+          "layer": "Dusk · First gull 01 · Glide",
+          "group": "Pose 01",
+          "order": 59,
+          "bounds": [
+            1644,
+            317,
+            1670,
+            335
+          ]
+        },
+        {
+          "file": "Layers/Animation/Dusk/Second gull frames/Second gull 01 · Glide.png",
+          "layer": "Dusk · Second gull 01 · Glide",
+          "group": "Pose 01",
+          "order": 60,
+          "bounds": [
+            1687,
+            336,
+            1713,
+            346
+          ]
+        },
+        {
+          "file": "Layers/Animation/Dusk/Third gull frames/Third gull 01 · Glide.png",
+          "layer": "Dusk · Third gull 01 · Glide",
+          "group": "Pose 01",
+          "order": 61,
+          "bounds": [
+            1664,
+            370,
+            1682,
+            376
+          ]
+        },
+        {
+          "file": "Layers/Animation/Dusk/Cat frames/Cat 01 · Rest.png",
+          "layer": "Dusk · Cat 01 · Rest",
+          "group": "Pose 01",
+          "order": 62,
+          "bounds": [
+            1662,
+            506,
+            1704,
+            581
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/63 - Window 01 · Riverside.png",
+          "layer": "Window 01 · Riverside",
+          "group": "Window lights",
+          "order": 63,
+          "bounds": [
+            606,
+            560,
+            614,
+            570
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/64 - Window 02 · Riverside.png",
+          "layer": "Window 02 · Riverside",
+          "group": "Window lights",
+          "order": 64,
+          "bounds": [
+            662,
+            567,
+            669,
+            580
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/65 - Window 03 · Riverside.png",
+          "layer": "Window 03 · Riverside",
+          "group": "Window lights",
+          "order": 65,
+          "bounds": [
+            982,
+            527,
+            993,
+            542
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/66 - Window 04 · Riverside.png",
+          "layer": "Window 04 · Riverside",
+          "group": "Window lights",
+          "order": 66,
+          "bounds": [
+            1020,
+            551,
+            1036,
+            564
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/67 - Window 05 · Riverside.png",
+          "layer": "Window 05 · Riverside",
+          "group": "Window lights",
+          "order": 67,
+          "bounds": [
+            1076,
+            556,
+            1109,
+            579
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/68 - Window 06 · Riverside.png",
+          "layer": "Window 06 · Riverside",
+          "group": "Window lights",
+          "order": 68,
+          "bounds": [
+            1138,
+            549,
+            1159,
+            572
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/69 - Window 07 · Old town.png",
+          "layer": "Window 07 · Old town",
+          "group": "Window lights",
+          "order": 69,
+          "bounds": [
+            1163,
+            681,
+            1176,
+            699
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/70 - Window 08 · Old town.png",
+          "layer": "Window 08 · Old town",
+          "group": "Window lights",
+          "order": 70,
+          "bounds": [
+            1222,
+            670,
+            1234,
+            693
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/71 - Window 09 · Old town.png",
+          "layer": "Window 09 · Old town",
+          "group": "Window lights",
+          "order": 71,
+          "bounds": [
+            816,
+            654,
+            832,
+            682
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/72 - Window 10 · Old town.png",
+          "layer": "Window 10 · Old town",
+          "group": "Window lights",
+          "order": 72,
+          "bounds": [
+            864,
+            652,
+            879,
+            679
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/73 - Window 11 · Old town.png",
+          "layer": "Window 11 · Old town",
+          "group": "Window lights",
+          "order": 73,
+          "bounds": [
+            906,
+            647,
+            919,
+            680
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/74 - Window 12 · Old town.png",
+          "layer": "Window 12 · Old town",
+          "group": "Window lights",
+          "order": 74,
+          "bounds": [
+            1210,
+            712,
+            1232,
+            728
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/75 - Window 13 · Old town.png",
+          "layer": "Window 13 · Old town",
+          "group": "Window lights",
+          "order": 75,
+          "bounds": [
+            656,
+            723,
+            679,
+            759
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/76 - Window 14 · Old town.png",
+          "layer": "Window 14 · Old town",
+          "group": "Window lights",
+          "order": 76,
+          "bounds": [
+            729,
+            720,
+            751,
+            755
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/77 - Window 15 · Old town.png",
+          "layer": "Window 15 · Old town",
+          "group": "Window lights",
+          "order": 77,
+          "bounds": [
+            816,
+            729,
+            832,
+            760
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/78 - Window 16 · Old town.png",
+          "layer": "Window 16 · Old town",
+          "group": "Window lights",
+          "order": 78,
+          "bounds": [
+            905,
+            722,
+            919,
+            754
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/79 - Window 17 · Old town.png",
+          "layer": "Window 17 · Old town",
+          "group": "Window lights",
+          "order": 79,
+          "bounds": [
+            1032,
+            713,
+            1041,
+            732
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/80 - Window 18 · Old town.png",
+          "layer": "Window 18 · Old town",
+          "group": "Window lights",
+          "order": 80,
+          "bounds": [
+            1161,
+            718,
+            1176,
+            741
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/81 - Window 19 · Dormer.png",
+          "layer": "Window 19 · Dormer",
+          "group": "Window lights",
+          "order": 81,
+          "bounds": [
+            1678,
+            696,
+            1712,
+            815
+          ]
+        },
+        {
+          "file": "Layers/Dusk/13 - Window lights/82 - Window 20 · Dormer.png",
+          "layer": "Window 20 · Dormer",
+          "group": "Window lights",
+          "order": 82,
+          "bounds": [
+            1721,
+            698,
+            1756,
+            815
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "file": "Groups/Dusk/01 - Sky.png",
+          "group": "Sky",
+          "order": 1
+        },
+        {
+          "file": "Groups/Dusk/02 - Clouds.png",
+          "group": "Clouds",
+          "order": 2
+        },
+        {
+          "file": "Groups/Dusk/03 - Hills and distant city.png",
+          "group": "Hills and distant city",
+          "order": 3
+        },
+        {
+          "file": "Groups/Dusk/04 - Notre-Dame de Rouen.png",
+          "group": "Notre-Dame de Rouen",
+          "order": 4
+        },
+        {
+          "file": "Groups/Dusk/05 - Seine.png",
+          "group": "Seine",
+          "order": 5
+        },
+        {
+          "file": "Groups/Dusk/06 - Old town.png",
+          "group": "Old town",
+          "order": 6
+        },
+        {
+          "file": "Groups/Dusk/07 - Roofscape.png",
+          "group": "Roofscape",
+          "order": 7
+        },
+        {
+          "file": "Groups/Dusk/08 - Chimneys.png",
+          "group": "Chimneys",
+          "order": 8
+        },
+        {
+          "file": "Groups/Dusk/09 - The rooftop.png",
+          "group": "The rooftop",
+          "order": 9
+        },
+        {
+          "file": "Groups/Dusk/10 - Chimney and aerial.png",
+          "group": "Chimney and aerial",
+          "order": 10
+        },
+        {
+          "file": "Groups/Dusk/11 - EDM115.png",
+          "group": "EDM115",
+          "order": 11
+        },
+        {
+          "file": "Groups/Dusk/12 - Pose 01.png",
+          "group": "Pose 01",
+          "order": 12
+        },
+        {
+          "file": "Groups/Dusk/13 - Window lights.png",
+          "group": "Window lights",
+          "order": 13
+        }
+      ],
+      "frames": [
+        {
+          "layer": "Dusk · Right edge",
+          "file": "Layers/Animation/Dusk/Parallax edge/Right edge.png",
+          "crop": "Motion/Frames/Dusk/Right edge.png",
+          "box": [
+            1870,
+            28,
+            28,
+            764
+          ],
+          "tile": "Listener and chimney",
+          "offset": 496
+        },
+        {
+          "layer": "Dusk · Sun",
+          "file": "Layers/Dusk/01 - Sky/03 - Sun.png",
+          "crop": "Motion/Frames/Dusk/Sun.png",
+          "box": [
+            1318,
+            333,
+            128,
+            121
+          ],
+          "tile": "Sun",
+          "offset": 0
+        },
+        {
+          "layer": "Dusk · Reflections 01",
+          "file": "Layers/Animation/Dusk/Reflections frames/Reflections 01.png",
+          "crop": "Motion/Frames/Dusk/Reflections/01.png",
+          "box": [
+            1320,
+            510,
+            196,
+            100
+          ],
+          "tile": "Reflections",
+          "offset": 0
+        },
+        {
+          "layer": "Dusk · Reflections 02",
+          "file": "Layers/Animation/Dusk/Reflections frames/Reflections 02.png",
+          "crop": "Motion/Frames/Dusk/Reflections/02.png",
+          "box": [
+            1320,
+            510,
+            196,
+            100
+          ],
+          "tile": "Reflections",
+          "offset": 196
+        },
+        {
+          "layer": "Dusk · Reflections 03",
+          "file": "Layers/Animation/Dusk/Reflections frames/Reflections 03.png",
+          "crop": "Motion/Frames/Dusk/Reflections/03.png",
+          "box": [
+            1320,
+            510,
+            196,
+            100
+          ],
+          "tile": "Reflections",
+          "offset": 392
+        },
+        {
+          "layer": "Dusk · Reflections 04",
+          "file": "Layers/Animation/Dusk/Reflections frames/Reflections 04.png",
+          "crop": "Motion/Frames/Dusk/Reflections/04.png",
+          "box": [
+            1320,
+            510,
+            196,
+            100
+          ],
+          "tile": "Reflections",
+          "offset": 588
+        },
+        {
+          "layer": "Dusk · Reflections 05",
+          "file": "Layers/Animation/Dusk/Reflections frames/Reflections 05.png",
+          "crop": "Motion/Frames/Dusk/Reflections/05.png",
+          "box": [
+            1320,
+            510,
+            196,
+            100
+          ],
+          "tile": "Reflections",
+          "offset": 784
+        },
+        {
+          "layer": "Dusk · Reflections 06",
+          "file": "Layers/Animation/Dusk/Reflections frames/Reflections 06.png",
+          "crop": "Motion/Frames/Dusk/Reflections/06.png",
+          "box": [
+            1320,
+            510,
+            196,
+            100
+          ],
+          "tile": "Reflections",
+          "offset": 980
+        },
+        {
+          "layer": "Dusk · Reflections 07",
+          "file": "Layers/Animation/Dusk/Reflections frames/Reflections 07.png",
+          "crop": "Motion/Frames/Dusk/Reflections/07.png",
+          "box": [
+            1320,
+            510,
+            196,
+            100
+          ],
+          "tile": "Reflections",
+          "offset": 1176
+        },
+        {
+          "layer": "Dusk · Reflections 08",
+          "file": "Layers/Animation/Dusk/Reflections frames/Reflections 08.png",
+          "crop": "Motion/Frames/Dusk/Reflections/08.png",
+          "box": [
+            1320,
+            510,
+            196,
+            100
+          ],
+          "tile": "Reflections",
+          "offset": 1372
+        },
+        {
+          "layer": "Dusk · Cat 01 · Rest",
+          "file": "Layers/Animation/Dusk/Cat frames/Cat 01 · Rest.png",
+          "crop": "Motion/Frames/Dusk/Cat/01.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 0
+        },
+        {
+          "layer": "Dusk · Cat 02 · Ear flick",
+          "file": "Layers/Animation/Dusk/Cat frames/Cat 02 · Ear flick.png",
+          "crop": "Motion/Frames/Dusk/Cat/02.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 72
+        },
+        {
+          "layer": "Dusk · Cat 03 · Uncurl",
+          "file": "Layers/Animation/Dusk/Cat frames/Cat 03 · Uncurl.png",
+          "crop": "Motion/Frames/Dusk/Cat/03.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 144
+        },
+        {
+          "layer": "Dusk · Cat 04 · Tail down",
+          "file": "Layers/Animation/Dusk/Cat frames/Cat 04 · Tail down.png",
+          "crop": "Motion/Frames/Dusk/Cat/04.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 216
+        },
+        {
+          "layer": "Dusk · Cat 05 · Tail sweep",
+          "file": "Layers/Animation/Dusk/Cat frames/Cat 05 · Tail sweep.png",
+          "crop": "Motion/Frames/Dusk/Cat/05.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 288
+        },
+        {
+          "layer": "Dusk · Cat 06 · Tip up",
+          "file": "Layers/Animation/Dusk/Cat frames/Cat 06 · Tip up.png",
+          "crop": "Motion/Frames/Dusk/Cat/06.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 360
+        },
+        {
+          "layer": "Dusk · Cat 07 · Tail high",
+          "file": "Layers/Animation/Dusk/Cat frames/Cat 07 · Tail high.png",
+          "crop": "Motion/Frames/Dusk/Cat/07.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 432
+        },
+        {
+          "layer": "Dusk · Cat 08 · Turn",
+          "file": "Layers/Animation/Dusk/Cat frames/Cat 08 · Turn.png",
+          "crop": "Motion/Frames/Dusk/Cat/08.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 504
+        },
+        {
+          "layer": "Dusk · Cat 09 · Glance",
+          "file": "Layers/Animation/Dusk/Cat frames/Cat 09 · Glance.png",
+          "crop": "Motion/Frames/Dusk/Cat/09.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 576
+        },
+        {
+          "layer": "Dusk · Cat 10 · Look back",
+          "file": "Layers/Animation/Dusk/Cat frames/Cat 10 · Look back.png",
+          "crop": "Motion/Frames/Dusk/Cat/10.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 648
+        },
+        {
+          "layer": "Dusk · Cat 11 · Half blink",
+          "file": "Layers/Animation/Dusk/Cat frames/Cat 11 · Half blink.png",
+          "crop": "Motion/Frames/Dusk/Cat/11.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 720
+        },
+        {
+          "layer": "Dusk · Cat 12 · Blink",
+          "file": "Layers/Animation/Dusk/Cat frames/Cat 12 · Blink.png",
+          "crop": "Motion/Frames/Dusk/Cat/12.png",
+          "box": [
+            1656,
+            500,
+            72,
+            88
+          ],
+          "tile": "Cat",
+          "offset": 792
+        },
+        {
+          "layer": "Dusk · First gull 01 · Glide",
+          "file": "Layers/Animation/Dusk/First gull frames/First gull 01 · Glide.png",
+          "crop": "Motion/Frames/Dusk/First gull/01.png",
+          "box": [
+            1638,
+            312,
+            40,
+            32
+          ],
+          "tile": "First gull",
+          "offset": 0
+        },
+        {
+          "layer": "Dusk · First gull 02 · Lift",
+          "file": "Layers/Animation/Dusk/First gull frames/First gull 02 · Lift.png",
+          "crop": "Motion/Frames/Dusk/First gull/02.png",
+          "box": [
+            1638,
+            312,
+            40,
+            32
+          ],
+          "tile": "First gull",
+          "offset": 40
+        },
+        {
+          "layer": "Dusk · First gull 03 · Level",
+          "file": "Layers/Animation/Dusk/First gull frames/First gull 03 · Level.png",
+          "crop": "Motion/Frames/Dusk/First gull/03.png",
+          "box": [
+            1638,
+            312,
+            40,
+            32
+          ],
+          "tile": "First gull",
+          "offset": 80
+        },
+        {
+          "layer": "Dusk · First gull 04 · Downstroke",
+          "file": "Layers/Animation/Dusk/First gull frames/First gull 04 · Downstroke.png",
+          "crop": "Motion/Frames/Dusk/First gull/04.png",
+          "box": [
+            1638,
+            312,
+            40,
+            32
+          ],
+          "tile": "First gull",
+          "offset": 120
+        },
+        {
+          "layer": "Dusk · First gull 05 · Wings down",
+          "file": "Layers/Animation/Dusk/First gull frames/First gull 05 · Wings down.png",
+          "crop": "Motion/Frames/Dusk/First gull/05.png",
+          "box": [
+            1638,
+            312,
+            40,
+            32
+          ],
+          "tile": "First gull",
+          "offset": 160
+        },
+        {
+          "layer": "Dusk · First gull 06 · Sweep",
+          "file": "Layers/Animation/Dusk/First gull frames/First gull 06 · Sweep.png",
+          "crop": "Motion/Frames/Dusk/First gull/06.png",
+          "box": [
+            1638,
+            312,
+            40,
+            32
+          ],
+          "tile": "First gull",
+          "offset": 200
+        },
+        {
+          "layer": "Dusk · First gull 07 · Recovery",
+          "file": "Layers/Animation/Dusk/First gull frames/First gull 07 · Recovery.png",
+          "crop": "Motion/Frames/Dusk/First gull/07.png",
+          "box": [
+            1638,
+            312,
+            40,
+            32
+          ],
+          "tile": "First gull",
+          "offset": 240
+        },
+        {
+          "layer": "Dusk · First gull 08 · Upstroke",
+          "file": "Layers/Animation/Dusk/First gull frames/First gull 08 · Upstroke.png",
+          "crop": "Motion/Frames/Dusk/First gull/08.png",
+          "box": [
+            1638,
+            312,
+            40,
+            32
+          ],
+          "tile": "First gull",
+          "offset": 280
+        },
+        {
+          "layer": "Dusk · Second gull 01 · Glide",
+          "file": "Layers/Animation/Dusk/Second gull frames/Second gull 01 · Glide.png",
+          "crop": "Motion/Frames/Dusk/Second gull/01.png",
+          "box": [
+            1681,
+            328,
+            40,
+            32
+          ],
+          "tile": "Second gull",
+          "offset": 0
+        },
+        {
+          "layer": "Dusk · Second gull 02 · Lift",
+          "file": "Layers/Animation/Dusk/Second gull frames/Second gull 02 · Lift.png",
+          "crop": "Motion/Frames/Dusk/Second gull/02.png",
+          "box": [
+            1681,
+            328,
+            40,
+            32
+          ],
+          "tile": "Second gull",
+          "offset": 40
+        },
+        {
+          "layer": "Dusk · Second gull 03 · Level",
+          "file": "Layers/Animation/Dusk/Second gull frames/Second gull 03 · Level.png",
+          "crop": "Motion/Frames/Dusk/Second gull/03.png",
+          "box": [
+            1681,
+            328,
+            40,
+            32
+          ],
+          "tile": "Second gull",
+          "offset": 80
+        },
+        {
+          "layer": "Dusk · Second gull 04 · Downstroke",
+          "file": "Layers/Animation/Dusk/Second gull frames/Second gull 04 · Downstroke.png",
+          "crop": "Motion/Frames/Dusk/Second gull/04.png",
+          "box": [
+            1681,
+            328,
+            40,
+            32
+          ],
+          "tile": "Second gull",
+          "offset": 120
+        },
+        {
+          "layer": "Dusk · Second gull 05 · Wings down",
+          "file": "Layers/Animation/Dusk/Second gull frames/Second gull 05 · Wings down.png",
+          "crop": "Motion/Frames/Dusk/Second gull/05.png",
+          "box": [
+            1681,
+            328,
+            40,
+            32
+          ],
+          "tile": "Second gull",
+          "offset": 160
+        },
+        {
+          "layer": "Dusk · Second gull 06 · Sweep",
+          "file": "Layers/Animation/Dusk/Second gull frames/Second gull 06 · Sweep.png",
+          "crop": "Motion/Frames/Dusk/Second gull/06.png",
+          "box": [
+            1681,
+            328,
+            40,
+            32
+          ],
+          "tile": "Second gull",
+          "offset": 200
+        },
+        {
+          "layer": "Dusk · Second gull 07 · Recovery",
+          "file": "Layers/Animation/Dusk/Second gull frames/Second gull 07 · Recovery.png",
+          "crop": "Motion/Frames/Dusk/Second gull/07.png",
+          "box": [
+            1681,
+            328,
+            40,
+            32
+          ],
+          "tile": "Second gull",
+          "offset": 240
+        },
+        {
+          "layer": "Dusk · Second gull 08 · Upstroke",
+          "file": "Layers/Animation/Dusk/Second gull frames/Second gull 08 · Upstroke.png",
+          "crop": "Motion/Frames/Dusk/Second gull/08.png",
+          "box": [
+            1681,
+            328,
+            40,
+            32
+          ],
+          "tile": "Second gull",
+          "offset": 280
+        },
+        {
+          "layer": "Dusk · Third gull 01 · Glide",
+          "file": "Layers/Animation/Dusk/Third gull frames/Third gull 01 · Glide.png",
+          "crop": "Motion/Frames/Dusk/Third gull/01.png",
+          "box": [
+            1653,
+            359,
+            40,
+            32
+          ],
+          "tile": "Third gull",
+          "offset": 0
+        },
+        {
+          "layer": "Dusk · Third gull 02 · Lift",
+          "file": "Layers/Animation/Dusk/Third gull frames/Third gull 02 · Lift.png",
+          "crop": "Motion/Frames/Dusk/Third gull/02.png",
+          "box": [
+            1653,
+            359,
+            40,
+            32
+          ],
+          "tile": "Third gull",
+          "offset": 40
+        },
+        {
+          "layer": "Dusk · Third gull 03 · Level",
+          "file": "Layers/Animation/Dusk/Third gull frames/Third gull 03 · Level.png",
+          "crop": "Motion/Frames/Dusk/Third gull/03.png",
+          "box": [
+            1653,
+            359,
+            40,
+            32
+          ],
+          "tile": "Third gull",
+          "offset": 80
+        },
+        {
+          "layer": "Dusk · Third gull 04 · Downstroke",
+          "file": "Layers/Animation/Dusk/Third gull frames/Third gull 04 · Downstroke.png",
+          "crop": "Motion/Frames/Dusk/Third gull/04.png",
+          "box": [
+            1653,
+            359,
+            40,
+            32
+          ],
+          "tile": "Third gull",
+          "offset": 120
+        },
+        {
+          "layer": "Dusk · Third gull 05 · Wings down",
+          "file": "Layers/Animation/Dusk/Third gull frames/Third gull 05 · Wings down.png",
+          "crop": "Motion/Frames/Dusk/Third gull/05.png",
+          "box": [
+            1653,
+            359,
+            40,
+            32
+          ],
+          "tile": "Third gull",
+          "offset": 160
+        },
+        {
+          "layer": "Dusk · Third gull 06 · Sweep",
+          "file": "Layers/Animation/Dusk/Third gull frames/Third gull 06 · Sweep.png",
+          "crop": "Motion/Frames/Dusk/Third gull/06.png",
+          "box": [
+            1653,
+            359,
+            40,
+            32
+          ],
+          "tile": "Third gull",
+          "offset": 200
+        },
+        {
+          "layer": "Dusk · Third gull 07 · Recovery",
+          "file": "Layers/Animation/Dusk/Third gull frames/Third gull 07 · Recovery.png",
+          "crop": "Motion/Frames/Dusk/Third gull/07.png",
+          "box": [
+            1653,
+            359,
+            40,
+            32
+          ],
+          "tile": "Third gull",
+          "offset": 240
+        },
+        {
+          "layer": "Dusk · Third gull 08 · Upstroke",
+          "file": "Layers/Animation/Dusk/Third gull frames/Third gull 08 · Upstroke.png",
+          "crop": "Motion/Frames/Dusk/Third gull/08.png",
+          "box": [
+            1653,
+            359,
+            40,
+            32
+          ],
+          "tile": "Third gull",
+          "offset": 280
+        },
+        {
+          "layer": "Dusk · Headphone pulse",
+          "file": "Layers/Animation/Dusk/Lighting/Headphone pulse.png",
+          "crop": "Motion/Frames/Dusk/Headphones.png",
+          "box": [
+            1556,
+            434,
+            26,
+            26
+          ],
+          "tile": "Headphones",
+          "offset": 0
+        },
+        {
+          "layer": "Window 01 · Riverside",
+          "file": "Layers/Dusk/13 - Window lights/63 - Window 01 · Riverside.png",
+          "crop": "Motion/Frames/Dusk/Window lights/01.png",
+          "box": [
+            605,
+            558,
+            12,
+            15
+          ],
+          "tile": "Window masks",
+          "offset": 0
+        },
+        {
+          "layer": "Window 02 · Riverside",
+          "file": "Layers/Dusk/13 - Window lights/64 - Window 02 · Riverside.png",
+          "crop": "Motion/Frames/Dusk/Window lights/02.png",
+          "box": [
+            659,
+            565,
+            14,
+            18
+          ],
+          "tile": "Window masks",
+          "offset": 18
+        },
+        {
+          "layer": "Window 03 · Riverside",
+          "file": "Layers/Dusk/13 - Window lights/65 - Window 03 · Riverside.png",
+          "crop": "Motion/Frames/Dusk/Window lights/03.png",
+          "box": [
+            981,
+            526,
+            15,
+            19
+          ],
+          "tile": "Window masks",
+          "offset": 38
+        },
+        {
+          "layer": "Window 04 · Riverside",
+          "file": "Layers/Dusk/13 - Window lights/66 - Window 04 · Riverside.png",
+          "crop": "Motion/Frames/Dusk/Window lights/04.png",
+          "box": [
+            1018,
+            549,
+            20,
+            19
+          ],
+          "tile": "Window masks",
+          "offset": 59
+        },
+        {
+          "layer": "Window 05 · Riverside",
+          "file": "Layers/Dusk/13 - Window lights/67 - Window 05 · Riverside.png",
+          "crop": "Motion/Frames/Dusk/Window lights/05.png",
+          "box": [
+            1076,
+            553,
+            34,
+            27
+          ],
+          "tile": "Window masks",
+          "offset": 85
+        },
+        {
+          "layer": "Window 06 · Riverside",
+          "file": "Layers/Dusk/13 - Window lights/68 - Window 06 · Riverside.png",
+          "crop": "Motion/Frames/Dusk/Window lights/06.png",
+          "box": [
+            1138,
+            548,
+            22,
+            25
+          ],
+          "tile": "Window masks",
+          "offset": 125
+        },
+        {
+          "layer": "Window 07 · Old town",
+          "file": "Layers/Dusk/13 - Window lights/69 - Window 07 · Old town.png",
+          "crop": "Motion/Frames/Dusk/Window lights/07.png",
+          "box": [
+            1161,
+            679,
+            16,
+            28
+          ],
+          "tile": "Window masks",
+          "offset": 153
+        },
+        {
+          "layer": "Window 08 · Old town",
+          "file": "Layers/Dusk/13 - Window lights/70 - Window 08 · Old town.png",
+          "crop": "Motion/Frames/Dusk/Window lights/08.png",
+          "box": [
+            1221,
+            670,
+            14,
+            24
+          ],
+          "tile": "Window masks",
+          "offset": 175
+        },
+        {
+          "layer": "Window 09 · Old town",
+          "file": "Layers/Dusk/13 - Window lights/71 - Window 09 · Old town.png",
+          "crop": "Motion/Frames/Dusk/Window lights/09.png",
+          "box": [
+            815,
+            651,
+            18,
+            33
+          ],
+          "tile": "Window masks",
+          "offset": 195
+        },
+        {
+          "layer": "Window 10 · Old town",
+          "file": "Layers/Dusk/13 - Window lights/72 - Window 10 · Old town.png",
+          "crop": "Motion/Frames/Dusk/Window lights/10.png",
+          "box": [
+            860,
+            650,
+            20,
+            33
+          ],
+          "tile": "Window masks",
+          "offset": 219
+        },
+        {
+          "layer": "Window 11 · Old town",
+          "file": "Layers/Dusk/13 - Window lights/73 - Window 11 · Old town.png",
+          "crop": "Motion/Frames/Dusk/Window lights/11.png",
+          "box": [
+            904,
+            647,
+            18,
+            34
+          ],
+          "tile": "Window masks",
+          "offset": 245
+        },
+        {
+          "layer": "Window 12 · Old town",
+          "file": "Layers/Dusk/13 - Window lights/74 - Window 12 · Old town.png",
+          "crop": "Motion/Frames/Dusk/Window lights/12.png",
+          "box": [
+            1210,
+            712,
+            23,
+            17
+          ],
+          "tile": "Window masks",
+          "offset": 269
+        },
+        {
+          "layer": "Window 13 · Old town",
+          "file": "Layers/Dusk/13 - Window lights/75 - Window 13 · Old town.png",
+          "crop": "Motion/Frames/Dusk/Window lights/13.png",
+          "box": [
+            655,
+            720,
+            25,
+            42
+          ],
+          "tile": "Window masks",
+          "offset": 298
+        },
+        {
+          "layer": "Window 14 · Old town",
+          "file": "Layers/Dusk/13 - Window lights/76 - Window 14 · Old town.png",
+          "crop": "Motion/Frames/Dusk/Window lights/14.png",
+          "box": [
+            728,
+            717,
+            24,
+            43
+          ],
+          "tile": "Window masks",
+          "offset": 329
+        },
+        {
+          "layer": "Window 15 · Old town",
+          "file": "Layers/Dusk/13 - Window lights/77 - Window 15 · Old town.png",
+          "crop": "Motion/Frames/Dusk/Window lights/15.png",
+          "box": [
+            816,
+            726,
+            19,
+            35
+          ],
+          "tile": "Window masks",
+          "offset": 359
+        },
+        {
+          "layer": "Window 16 · Old town",
+          "file": "Layers/Dusk/13 - Window lights/78 - Window 16 · Old town.png",
+          "crop": "Motion/Frames/Dusk/Window lights/16.png",
+          "box": [
+            905,
+            718,
+            15,
+            37
+          ],
+          "tile": "Window masks",
+          "offset": 384
+        },
+        {
+          "layer": "Window 17 · Old town",
+          "file": "Layers/Dusk/13 - Window lights/79 - Window 17 · Old town.png",
+          "crop": "Motion/Frames/Dusk/Window lights/17.png",
+          "box": [
+            1030,
+            712,
+            14,
+            21
+          ],
+          "tile": "Window masks",
+          "offset": 405
+        },
+        {
+          "layer": "Window 18 · Old town",
+          "file": "Layers/Dusk/13 - Window lights/80 - Window 18 · Old town.png",
+          "crop": "Motion/Frames/Dusk/Window lights/18.png",
+          "box": [
+            1161,
+            718,
+            16,
+            24
+          ],
+          "tile": "Window masks",
+          "offset": 425
+        },
+        {
+          "layer": "Window 19 · Dormer",
+          "file": "Layers/Dusk/13 - Window lights/81 - Window 19 · Dormer.png",
+          "crop": "Motion/Frames/Dusk/Window lights/19.png",
+          "box": [
+            1678,
+            695,
+            36,
+            121
+          ],
+          "tile": "Window masks",
+          "offset": 447
+        },
+        {
+          "layer": "Window 20 · Dormer",
+          "file": "Layers/Dusk/13 - Window lights/82 - Window 20 · Dormer.png",
+          "crop": "Motion/Frames/Dusk/Window lights/20.png",
+          "box": [
+            1720,
+            695,
+            38,
+            121
+          ],
+          "tile": "Window masks",
+          "offset": 489
+        }
+      ]
+    }
+  },
+  "comps": [
+    "Day",
+    "Dusk",
+    "Day · Sprites",
+    "Dusk · Sprites",
+    "Dusk · Windows off",
+    "Day · 01 · Rest",
+    "Day · 02 · Ear flick",
+    "Day · 03 · Uncurl",
+    "Day · 04 · Tail down",
+    "Day · 05 · Tail sweep",
+    "Day · 06 · Tip up",
+    "Day · 07 · Tail high",
+    "Day · 08 · Turn",
+    "Day · 09 · Glance",
+    "Day · 10 · Look back",
+    "Day · 11 · Half blink",
+    "Day · 12 · Blink",
+    "Dusk · 01 · Rest",
+    "Dusk · 02 · Ear flick",
+    "Dusk · 03 · Uncurl",
+    "Dusk · 04 · Tail down",
+    "Dusk · 05 · Tail sweep",
+    "Dusk · 06 · Tip up",
+    "Dusk · 07 · Tail high",
+    "Dusk · 08 · Turn",
+    "Dusk · 09 · Glance",
+    "Dusk · 10 · Look back",
+    "Dusk · 11 · Half blink",
+    "Dusk · 12 · Blink"
+  ]
+}

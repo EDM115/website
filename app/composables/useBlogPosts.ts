@@ -1,16 +1,18 @@
-import type {
-  BlogPostMeta,
-  BlogFilters,
-  DocfindModule,
-  PaginationInfo,
-  PagefindModule,
-} from "~/types"
-
 import blogPosts from "~/assets/data/blog-posts.json"
 import telegramPosts from "~/assets/data/telegram-posts.json"
 
 import { Temporal } from "temporal-polyfill"
 import { withBase } from "ufo"
+
+import type {
+  BlogFilterInput,
+  BlogFilters,
+  BlogPostMeta,
+  DateParts,
+  DocfindModule,
+  PagefindModule,
+  PaginationInfo,
+} from "~/types"
 
 const docfindCache = {
   blog: {
@@ -121,6 +123,10 @@ async function ensurePagefindInit(isTelegram: boolean): Promise<PagefindModule |
   return mod
 }
 
+export function formatBlogReadingTime(readingTime: string) {
+  return readingTime.replace(/(\d)min\b/, "$1 min")
+}
+
 export function useBlogPosts(isTelegram = false) {
   const allPosts = ref<BlogPostMeta[]>([])
   const filteredPosts = ref<BlogPostMeta[]>([])
@@ -162,9 +168,7 @@ export function useBlogPosts(isTelegram = false) {
     }).daysInMonth
   }
 
-  function parseDateSegments(dateInput: string): {
-    year: number; month: number; day: number;
-  } | null {
+  function parseDateSegments(dateInput: string): DateParts | null {
     const match = dateInput.match(/^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/)
 
     if (!match) {
@@ -530,7 +534,7 @@ export function useBlogPosts(isTelegram = false) {
   }
 
   // skipcq: JS-R1005
-  function setFilters(newFilters: Partial<BlogFilters> & { tag?: string | string[] }) {
+  function setFilters(newFilters: BlogFilterInput) {
     let nextFilters: BlogFilters = { ...filters.value }
     let searchWasUpdated = false
 
@@ -623,7 +627,7 @@ export function useBlogPosts(isTelegram = false) {
     // If the search term changed, refresh docfind and pagefind results async, then apply filters
     if (searchWasUpdated) {
       // skipcq: JS-0098
-      void Promise.all([
+      void Promise.allSettled([
         refreshDocfindMatches(filters.value.search ?? ""),
         refreshPagefindMatches(filters.value.search ?? "", filters.value.tags),
       ])
@@ -661,7 +665,7 @@ export function useBlogPosts(isTelegram = false) {
       || filters.value.at)
   })
 
-  async function loadPosts() {
+  function loadPosts() {
     loading.value = true
     error.value = null
 
@@ -674,9 +678,7 @@ export function useBlogPosts(isTelegram = false) {
       // Warm up docfind and pagefind in the background
       if (import.meta.client) {
         // skipcq: JS-0098
-        void ensureDocfindInit(isTelegram)
-        // skipcq: JS-0098
-        void ensurePagefindInit(isTelegram)
+        void Promise.allSettled([ ensureDocfindInit(isTelegram), ensurePagefindInit(isTelegram) ])
       }
 
       applyFilters()

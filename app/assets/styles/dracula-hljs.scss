@@ -2,22 +2,31 @@
 pre code.hljs {
   display: block;
   overflow-x: auto;
-  padding: 1em;
+  padding-bottom: 0.25rem;
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-color: #586574 transparent;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb:not(:hover) {
+    background: #586574;
+  }
 }
 
-code.hljs {
-  padding: 3px 5px;
-}
-
-.hljs,
-kbd {
-  background: #0b0d0f;
+pre:has(> code.hljs),
+.hljs {
+  --code-bg: #0b0d0f;
+  background: var(--code-bg);
   color: #f8f8f2;
 }
 
 /* Selection */
-.hljs::selection,
-.hljs ::selection {
+pre .hljs::selection,
+pre .hljs ::selection {
   background-color: #414d58;
   color: currentColor;
 }

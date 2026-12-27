@@ -1,75 +1,83 @@
 <template>
-  <UiReadmeRenderer
-    :name="name"
-    :branch="branch"
-    :path="path"
-  />
+  <UiContainer>
+    <div class="project-page">
+      <div class="byline">
+        <UiButton
+          link="/projects"
+          :prepend-icon="chevronLeft"
+          :text="t('home.projects')"
+          :aria="t('projects.back')"
+          variant="frosted"
+          hover-color="primary"
+        />
+        <HomeProjectActions :actions="actions" />
+      </div>
+      <UiReadmeRenderer
+        :name="name"
+        :branch="branch"
+        :path="path"
+      />
+    </div>
+  </UiContainer>
 </template>
 
 <script setup lang="ts">
-import type {
-  ImageTuple,
-  ProjectData,
-} from "~/types"
+import chevronLeft from "~icons/lucide/chevron-left"
 
 import projectsData from "~/assets/data/projects.json"
 
-const props = defineProps<{
-  name: string;
-  image?: ImageTuple;
-  glowColor?: string | false;
-  branch?: string;
-  path?: string;
-}>()
+import type {
+  ProjectData,
+  ProjectPageProps,
+} from "~/types"
 
-const route = useRoute()
+const props = defineProps<ProjectPageProps>()
+
 const { t } = useI18n()
+const projects: ProjectData[] = projectsData
+const repo = projects.find((project) => project.repo === props.name && project.branch === (props.branch ?? "master"))
+const repoName = repo?.name || props.name
+const projectActions = useProjectActions()
+const actions = computed(() => projectActions(repo?.path ?? "", props.name))
 
-const projects = projectsData as ProjectData[]
-const title = ref(`EDM115 - ${t("projects.project")} ${props.name}`)
-const description = ref(projects.find((p) => p.repo === props.name)?.description || "")
-
-const head = useHead({
-  title: `EDM115 - ${t("projects.project")} ${props.name}`,
+usePageMetadata({
+  title: () => `EDM115 - ${t("projects.project")} ${repoName}`,
+  description: () => repo?.description || `No description available for ${repoName}`,
+  image: props.image,
+  glowColor: props.glowColor,
 })
+</script>
 
-useSeoMeta({
-  ogTitle: () => title.value,
-  ogDescription: () => description.value,
-})
+<style scoped lang="scss">
+.project-page {
+  width: min(100%, 62.8rem);
+  margin-inline: auto;
 
-defineOgImage("SystemOgImageTakumi", {
-  title: () => title.value,
-  description: () => description.value,
-  path: route.path,
-  image: () => props.image,
-  glowColor: () => props.glowColor,
-})
+  @media (961px <= width < 1280px) {
+    width: min(80vw - 0.8rem, 59.2rem);
+  }
 
-function getRepoDetails() {
-  const branch = props.branch ?? "master"
-  const fromData = projects.find((project) => {
-    return project.repo === props.name && project.branch === branch
-  })
-
-  return {
-    name: fromData?.name || props.name,
-    description: fromData?.description || "",
+  @media (min-width: 1920px) {
+    width: min(100%, 78.4rem);
   }
 }
 
-const repoDetails = getRepoDetails()
+.byline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.625rem 1rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--line);
 
-head.patch({
-  title: `EDM115 - ${t("projects.project")} ${repoDetails.name}`,
-  meta: [
-    {
-      name: "description",
-      content: repoDetails.description || `No description available for ${repoDetails.name}`,
-    },
-  ],
-})
+  .project-actions {
+    justify-content: flex-end;
 
-title.value = `EDM115 - ${t("projects.project")} ${repoDetails.name}`
-description.value = repoDetails.description || `No description available for ${repoDetails.name}`
-</script>
+    @media (max-width: 760px) {
+      justify-content: flex-start;
+    }
+  }
+}
+</style>

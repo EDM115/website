@@ -1,55 +1,51 @@
 <template>
   <UiButton
-    v-show="showGoToTop"
+    v-show="y > 650"
+    class="back-top"
     fab
-    color="primary"
-    hover-color="primary"
-    :icon="mdiArrowUp"
-    :variant="variant"
-    aria="Go to top"
+    variant="frosted"
+    :icon="arrowUp"
+    :aria="t('navbar.top')"
+    :title="t('navbar.top')"
     @click="scrollToTop"
   />
 </template>
 
 <script setup lang="ts">
-import mdiArrowUp from "~icons/mdi/arrowUp"
+import arrowUp from "~icons/lucide/arrow-up"
 
-const { isDark } = useCustomTheme()
+const { t } = useI18n()
+const { y } = useWindowScroll()
 const router = useRouter()
-
-const mounted = ref(false)
-const showGoToTop = ref(false)
-
-const variant = computed(() => {
-  if (!mounted.value) {
-    return "tonal"
-  }
-
-  return isDark.value
-    ? "tonal"
-    : "elevated"
-})
+const route = useRoute()
+const motion = usePreferredReducedMotion()
 
 function scrollToTop() {
+  document.getElementById("content")
+    ?.focus({ preventScroll: true })
+
+  if (route.hash) {
+    router.replace({
+      hash: "", query: route.query,
+    })
+  }
+
   window.scrollTo({
     top: 0,
-    behavior: "smooth",
+    behavior: motion.value === "reduce"
+      ? "instant"
+      : "smooth",
   })
-  router.replace({ hash: "" })
 }
-
-function handleScroll() {
-  showGoToTop.value = window.scrollY > 100
-}
-
-onMounted(() => {
-  window.addEventListener("scroll", handleScroll)
-  handleScroll()
-  mounted.value = true
-})
-
-onUnmounted(() => {
-  window.removeEventListener("scroll", handleScroll)
-  mounted.value = false
-})
 </script>
+
+<style scoped lang="scss">
+.back-top.ui-btn {
+  z-index: 12;
+  font-size: 1.3rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: var(--primary-text);
+  margin: 1rem;
+}
+</style>

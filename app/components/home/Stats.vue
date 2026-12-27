@@ -1,8 +1,12 @@
 <template>
-  <UiOdometer :stats />
+  <div ref="counters">
+    <UiOdometer :stats />
+  </div>
 </template>
 
 <script setup lang="ts">
+import type { GithubUserStats } from "~/types"
+
 const { t } = useI18n()
 
 const projectsNumber = ref(120)
@@ -131,7 +135,7 @@ const stats = computed(() => [
 
 async function fetchProjectsNumber() {
   try {
-    const { public_repos } = await $fetch<{ public_repos: number }>("https://api.github.com/users/EDM115", { headers: {
+    const { public_repos } = await $fetch<GithubUserStats>("https://api.github.com/users/EDM115", { headers: {
       "Accept": "application/vnd.github+json",
       "X-GitHub-Api-Version": "2026-03-10",
     } })
@@ -146,7 +150,8 @@ async function fetchProjectsNumber() {
   }
 }
 
-onMounted(async () => {
-  await fetchProjectsNumber()
-})
+const counters = useTemplateRef("counters")
+const visible = useElementVisibility(counters, { rootMargin: "350px" })
+
+whenever(visible, fetchProjectsNumber, { once: true })
 </script>

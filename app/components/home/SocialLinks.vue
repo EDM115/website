@@ -1,21 +1,25 @@
 <template>
-  <UiTooltip
-    v-for="socialLink in socialLinks"
-    :key="socialLink.text"
-    location="top"
-    :text="socialLink.text"
+  <ul
+    class="socials"
+    :aria-label="t('home.social')"
   >
-    <template #activator="{ props }">
-      <UiButton
-        v-bind="props"
-        :icon="socialLink.icon"
-        class="socialsIcon"
-        :link="socialLink.url"
-        variant="flat"
-        :aria="`Link to EDM115's ${socialLink.text}`"
-      />
-    </template>
-  </UiTooltip>
+    <li
+      v-for="socialLink in socialLinks"
+      :key="socialLink.text"
+    >
+      <NuxtLink
+        :to="socialLink.url"
+        external
+        target="_blank"
+      >
+        <UiIcon
+          :icon="socialLink.icon"
+          aria-hidden="true"
+        />
+        {{ socialLink.text }}
+      </NuxtLink>
+    </li>
+  </ul>
 </template>
 
 <script setup lang="ts">
@@ -37,6 +41,8 @@ import simpleWhatsapp from "~icons/simple-icons/whatsapp"
 import simpleX from "~icons/simple-icons/x"
 import simpleYoutube from "~icons/simple-icons/youtube"
 import uniconsLinkedin from "~icons/uil/linkedin"
+
+const { t } = useI18n()
 
 const socialLinks = [
   {
@@ -133,13 +139,49 @@ const socialLinks = [
 </script>
 
 <style scoped lang="scss">
-.socialsIcon {
-  margin: 4px;
-  transition: all 0.2s ease-in-out;
+.socials {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  gap: 0.5rem 1rem;
+  list-style: none;
 }
 
-.socialsIcon:hover {
-  color: var(--primary);
-  transform: scale(1.2);
+a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  color: var(--text-dark);
+  font-size: 0.95rem;
+
+  .ui-icon {
+    font-size: 1.25rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform-origin: left center;
+    transition: color 180ms ease, transform 180ms ease;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--primary-text);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(1.05);
+    }
+  }
+}
+
+@media (max-width: 560px) {
+  .socials {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.375rem;
+  }
+
+  a {
+    font-size: 0.855rem;
+    gap: 0.5rem;
+  }
 }
 </style>

@@ -1,40 +1,37 @@
 export function useCopyCode() {
-  const handler = (event: Event) => {
-    const target = event.target
+  const { t } = useI18n()
 
-    if (!(target instanceof HTMLElement)) {
+  async function copyCode(event: MouseEvent) {
+    if (!(event.target instanceof HTMLElement)) {
       return
     }
 
-    const btn = target.closest(".copy-code-button")
+    const button = event.target.closest(".copy-code-button")
+    const code = button?.closest(".code-block")
+      ?.querySelector("pre code")
 
-    if (!btn) {
+    if (!button || !code || button.classList.contains("copy-code-button-clicked")) {
       return
     }
 
-    const block = btn.closest(".code-block")
-    const codeEl = block?.querySelector("pre code")
-    const text = codeEl?.textContent ?? ""
+    try {
+      await navigator.clipboard.writeText(code.textContent ?? "")
+    } catch {
+      window.getSelection()
+        ?.selectAllChildren(code)
 
-    // skipcq: JS-0098
-    void navigator.clipboard.writeText(text)
-      .then(() => {
-        const orig = btn.textContent
+      return
+    }
 
-        btn.textContent = "Copied !"
-        btn.classList.add("copy-code-button-clicked")
-        setTimeout(() => {
-          btn.textContent = orig
-          btn.classList.remove("copy-code-button-clicked")
-        }, 3000)
-      })
+    const label = button.textContent
+
+    button.textContent = t("blog.copied")
+    button.classList.add("copy-code-button-clicked")
+    setTimeout(() => {
+      button.textContent = label
+      button.classList.remove("copy-code-button-clicked")
+    }, 1600)
   }
 
-  onMounted(() => {
-    document.addEventListener("click", handler)
-  })
-
-  onUnmounted(() => {
-    document.removeEventListener("click", handler)
-  })
+  useEventListener("click", copyCode)
 }

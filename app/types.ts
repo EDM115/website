@@ -1,13 +1,16 @@
-import type { Component } from "vue"
+import type { HLJSApi } from "highlight.js"
+import type { MarkdownExit } from "markdown-exit"
+import type { NuxtError } from "nuxt/app"
+import type {
+  Component,
+  FunctionalComponent,
+  Ref,
+  SVGAttributes,
+} from "vue"
+
+import type { colorVars } from "./components/ui/colors.ts"
 
 // #region polychrome
-interface QualityProfile {
-  enable: boolean;
-  quality: number;
-  fps: number;
-  dpr: number;
-}
-
 interface PolychromeWasmInstance {
   memory: WebAssembly.Memory;
   render(width: number, height: number, time: number, intensity: number, quality: number, pointerX: number, pointerY: number): number;
@@ -15,40 +18,16 @@ interface PolychromeWasmInstance {
   getBufferCapacity(): number;
 }
 
-interface PolychromeWorkerInitMessage {
-  type: "init";
-  canvas: OffscreenCanvas;
-  baseURL: string;
-  width: number;
-  height: number;
-  fps: number;
-  quality: number;
-}
-
-interface PolychromeWorkerResizeMessage {
-  type: "resize";
-  width: number;
-  height: number;
-}
-
-interface PolychromeWorkerSetIntensityMessage {
-  type: "setIntensity";
+interface PolychromeFrame {
+  pixels: Uint8ClampedArray<ArrayBuffer>;
+  size: number;
+  seconds: number;
   intensity: number;
   pointerX: number;
   pointerY: number;
 }
 
-interface PolychromeWorkerControlMessage {
-  type: "start" | "stop";
-}
-
-type PolychromeWorkerMessage =
-  | PolychromeWorkerInitMessage
-  | PolychromeWorkerResizeMessage
-  | PolychromeWorkerSetIntensityMessage
-  | PolychromeWorkerControlMessage
-
-interface PolychromeWorkerConfig<State> {
+interface PolychromeWorkerConfig {
   loadWasm: (baseURL: string) => Promise<PolychromeWasmInstance | null>;
   fallbackRenderer: (
     buffer: Uint8ClampedArray,
@@ -60,18 +39,28 @@ interface PolychromeWorkerConfig<State> {
     pointerX: number,
     pointerY: number,
   ) => void;
-  computeFrameTime: (now: number, state: State) => number;
-  createState: () => State;
 }
 
-interface FallbackBuffers {
-  image: ImageData;
-  buffer: Uint8ClampedArray;
+type PolychromeWorkerMessage = PolychromeFrame | { baseURL: string }
+
+interface PolychromeEffectProps {
+  /** Whether to light and tilt the supplied image */
+  modelValue?: boolean;
+
+  /** Cap on the device pixel ratio of the finished material */
+  maxDpr?: number;
+
+  /** Switch the metallic foil to a colour-shifting hologram */
+  alt?: boolean;
 }
 
-type NetInfo = {
-  saveData?: boolean;
-  downlink?: number;
+interface PolychromeFieldOffsets {
+  part1X: number;
+  part1Y: number;
+  part2X: number;
+  part2Y: number;
+  part3X: number;
+  part3Y: number;
 }
 // #endregion polychrome
 
@@ -79,6 +68,23 @@ type NetInfo = {
 type ScreenSize = "xs" | "sm" | "md" | "lg" | "xl" | "xxl"
 
 type ImageTuple = readonly [src: string, width: string, height: string]
+
+type ColorTheme = "dark" | "light"
+
+interface PageMetadata {
+  title: () => string;
+  description: () => string;
+  image?: ImageTuple;
+  glowColor?: string | false;
+  tags?: string[];
+}
+
+type SoundscapeNote = [offset: number, pitch: number]
+
+interface SoundscapeTrack {
+  source: AudioBufferSourceNode;
+  level: GainNode;
+}
 // #endregion composables
 
 // #region projects
@@ -89,8 +95,8 @@ type ProjectPageConfig = {
 }
 
 type GithubRepoResponse = {
-  full_name?: string;
-  description?: string | null;
+  full_name: string;
+  description: string | null;
 }
 
 type ProjectData = {
@@ -99,6 +105,36 @@ type ProjectData = {
   path: string;
   name: string;
   description: string;
+}
+
+type ProjectSearch<T> = (query: string) => T[]
+
+interface GithubUserStats {
+  public_repos: number;
+}
+
+type ProjectAction = {
+  text: string;
+  link: string;
+  icon: Component;
+}
+
+interface GithubRepoStats {
+  stargazers_count: number;
+  forks_count: number;
+}
+
+interface LanguageStats {
+  language: string;
+  linesOfCode: number;
+}
+
+interface SearchableProject {
+  title: string;
+  slug: string;
+  description: string;
+  link: string;
+  actions: ProjectAction[];
 }
 // #endregion projects
 
@@ -174,6 +210,38 @@ type ParsedPost = {
 }
 
 type DateMode = "before" | "after" | "at"
+
+type BlogQueryValue = string | Array<string | null> | null | undefined
+
+type BlogFilterInput = Partial<BlogFilters> & { tag?: string | string[] }
+
+interface BlogPostTiming {
+  publishedTime: string;
+  readingTime: string;
+}
+
+interface DateParts {
+  year: number;
+  month: number;
+  day: number;
+}
+
+interface AdjacentPost {
+  rel: "prev" | "next";
+  post: BlogPostMeta;
+}
+
+interface PublishedDate {
+  date: string;
+  link: string;
+}
+
+interface ParsedBlogData {
+  blogParsed: ParsedPost[];
+  telegramParsed: ParsedPost[];
+}
+
+type MarkRendered = () => void
 // #endregion blog posts
 
 // #region docfind
@@ -185,11 +253,609 @@ interface DocfindSchema {
   keywords?: string[];
 }
 
+type DocfindResult = Omit<DocfindSchema, "keywords">
+
 type DocfindModule = {
-  "default": (term: string, limit?: number) => DocfindSchema[] | Promise<DocfindSchema[]>;
+  "default": (term: string, limit?: number) => DocfindResult[] | Promise<DocfindResult[]>;
   "init": () => Promise<void>;
 }
 // #endregion docfind
+
+// #region ui
+type UiColor = keyof typeof colorVars
+
+type UiTooltipPlacement = "top" | "bottom" | "left" | "right"
+
+interface UiAlertProps {
+  /** Visual style of the alert */
+  type?: "info" | "success" | "warning" | "error";
+
+  /** Optional text content to render, if omitted the default slot is used */
+  text?: string;
+}
+
+interface UiAppBarProps {
+  /** Whether the background gets transparent */
+  invisible?: boolean;
+
+  /** Allow clicks to pass through the bar except on its controls */
+  hitThrough?: boolean;
+}
+
+interface UiBannerProps {
+  /** Color theme applied to the banner background */
+  color?: UiColor;
+
+  /** Optional icon displayed in the prepend slot by default */
+  icon?: Component;
+}
+
+interface UiButtonProps {
+  /**
+   * Size of the button
+   * @default "md"
+   */
+  size?: "sm" | "md" | "lg";
+
+  /** Label that takes precedence over the default slot and is hidden in icon-only mode */
+  text?: string;
+
+  /** Destination passed to NuxtLink for navigation and prefetching */
+  link?: string;
+
+  /** The color of the button */
+  color?: UiColor;
+
+  /** Hover color, defaults to `color` */
+  hoverColor?: UiColor;
+
+  /**
+   * - `elevated` uses a translucent fill and a small shadow
+   * - `outlined` adds a colored inner border to a transparent background
+   * - `tonal` tints the background with the provided color
+   * - `flat` has a transparent background and no shadow
+   * - `frosted` uses translucent glass with a refractive edge where supported
+   * @default "elevated"
+   */
+  variant?: "elevated" | "outlined" | "tonal" | "flat" | "frosted";
+
+  /** Pin a floating action button to the selected corner, with `true` defaulting to `bottom right` */
+  fab?: boolean | "bottom right" | "bottom left" | "top right" | "top left";
+
+  /** Center an icon in a circular button, hiding the label unless the button expands */
+  icon?: Component;
+
+  /** Inserts an icon before the text */
+  prependIcon?: Component;
+
+  /** Inserts an icon after the text */
+  appendIcon?: Component;
+
+  /** Disables any interaction with the button */
+  disabled?: boolean;
+
+  /** Aria label for accessibility */
+  aria?: string;
+
+  /** Reveal the label to the right of the required `icon` on hover or focus */
+  expandable?: boolean;
+
+  /** If the button is in an expanded state (for expandable buttons) */
+  expanded?: boolean;
+}
+
+type UiButtonGroupValue = string | number
+
+interface UiButtonGroupOption {
+  label?: string;
+  value: UiButtonGroupValue;
+  icon?: Component;
+  aria?: string;
+}
+
+interface UiButtonGroupProps {
+  options: readonly UiButtonGroupOption[];
+  modelValue: UiButtonGroupValue;
+  aria?: string;
+}
+
+type UiButtonGroupEmits = (e: "update:modelValue" | "change", value: UiButtonGroupValue) => void
+
+interface UiCardProps {
+  /**
+   * Visual style of the card surface
+   * - `elevated` : default with shadow
+   * - `outlined` : inner border, subtle bg
+   * - `flat` : no shadow, transparent bg
+   */
+  variant?: "elevated" | "outlined" | "flat";
+
+  /** Maximum width for the card container (px or any CSS size) */
+  maxWidth?: string | number;
+
+  /** Display or not the actions slot */
+  actions?: boolean;
+
+  /** Small variant, no content padding */
+  small?: boolean;
+}
+
+interface UiCheckboxProps {
+  /** The checked state of the checkbox (v-model) */
+  modelValue?: boolean;
+
+  /** Optional color theme for the control */
+  color?: UiColor;
+
+  /** Render as a toggle (switch) instead of a square checkbox */
+  toggle?: boolean;
+
+  /** When true, shows an indeterminate state (only for the default checkbox) */
+  indeterminate?: boolean;
+
+  /** Disable interaction */
+  disabled?: boolean;
+
+  /** Optional label text when no default slot is provided */
+  label?: string;
+
+  /** Checkbox ID */
+  id?: string;
+
+  /** Checkbox name */
+  name?: string;
+
+  /** Checkbox value */
+  value?: string;
+
+  /** Aria label when no visible label is present */
+  aria?: string;
+}
+
+type UiCheckboxEmits = {
+  (e: "update:modelValue" | "change", value: boolean): void;
+  (e: "focus" | "blur"): void;
+}
+
+interface UiColProps {
+  /** Number of columns (1-12) the col spans on xs screens */
+  cols?: number | string;
+
+  /** Number of columns (1-12) on md (>= 960px) screens */
+  md?: number | string;
+
+  /** Number of columns (1-12) on lg (>= 1280px) screens */
+  lg?: number | string;
+
+  /** Cross-axis alignment for content */
+  align?: "start" | "center" | "end";
+}
+
+interface UiDividerProps {
+  /** Makes the divider vertical */
+  vertical?: boolean;
+}
+
+interface UiIconProps {
+  /** The icon component to render */
+  icon?: Component;
+
+  /** The size of the icon, ex "1em", "24px", "1.5rem", ... Defaults to "1em" */
+  size?: string;
+}
+
+interface UiListProps {
+  /** Disables the minimum width */
+  compact?: boolean;
+}
+
+interface UiListItemProps {
+  /** Marks the list item as active (highlighted) */
+  active?: boolean;
+
+  /** Disables hover effect */
+  noHover?: boolean;
+}
+
+interface UiMenuProps {
+  /** Use this to avoid closing the menu when clicking on the activator */
+  clickToClose?: boolean;
+
+  /** Apply a frosted glass effect to the menu background */
+  frosted?: boolean;
+}
+
+interface OdometerStat {
+  id: number;
+  name: string;
+  value: number | Ref<number>;
+  icon?: FunctionalComponent<SVGAttributes>;
+}
+
+interface UiOdometerProps {
+  stats: OdometerStat[];
+}
+
+interface UiPageCoverProps {
+  /** Visible title above the page content, with optional actions in the default slot */
+  title: string;
+}
+
+interface UiProgressCircularProps {
+  /** Progress percentage (0-100) when determinate */
+  modelValue?: number;
+
+  /** Shows an indeterminate spinner */
+  indeterminate?: boolean;
+
+  /** Size in pixels of the spinner square */
+  size?: number;
+
+  /** Stroke width for the circle in pixels */
+  width?: number;
+
+  /** CSS color for the progress stroke */
+  color?: string;
+}
+
+interface UiReadmeRendererProps {
+  name: string;
+  branch?: string;
+  path?: string;
+}
+
+interface UiRowProps {
+  /** Align items on the cross axis */
+  align?: "start" | "center" | "end" | "stretch";
+
+  /** Justify content on the main axis */
+  justify?: "start" | "center" | "end" | "space-between" | "space-around" | "space-evenly";
+
+  /** Align multi-line content on the cross axis */
+  alignContent?: "start" | "center" | "end" | "stretch";
+}
+
+interface UiSearchBarProps {
+  modelValue: string;
+  placeholder?: string;
+  isSticky?: boolean;
+  hasClearButton?: boolean;
+  clearText?: string;
+  showHelp?: boolean;
+  helpText?: string;
+
+  /** Accessible name and hover text of the help toggle */
+  helpLabel?: string;
+}
+
+type UiSearchBarEmits = {
+  "update:modelValue": [value: string];
+  "clear": [];
+}
+
+interface UiShowcaseProps {
+  /** Controls whether the image slot is rendered */
+  image?: string;
+
+  /** Alternative text for the image */
+  alt?: string;
+
+  /** Optional destination for the title link */
+  link?: string;
+
+  /** Controls whether the actions slot is rendered */
+  actions?: boolean;
+
+  /** Aria label for the title link (when link is provided) */
+  aria?: string;
+}
+
+interface UiStepperVerticalProps {
+  /** Approximate number of visible items before the list scrolls, based on desktop row heights */
+  maxItems?: number;
+}
+
+interface UiStepperVerticalItemProps {
+  /** Primary heading for the step item */
+  title: string;
+
+  /** Secondary descriptive text under the title */
+  subtitle?: string;
+
+  /** Optional icon shown in the step marker */
+  icon?: Component;
+
+  /** Foreground color applied to the item content and borders */
+  color?: string;
+
+  /** Background color applied behind the item and marker */
+  bgColor?: string;
+}
+
+interface UiTabProps {
+  /** Label shown on the tab header button */
+  text: string;
+
+  /** Unique value identifying the tab */
+  value: string | number;
+
+  /** Currently active tab value */
+  currentValue?: string | number | null;
+}
+
+type UiTabEmits = (e: "select", value: string | number) => void
+
+interface UiTabPanelProps {
+  /** The value associated with this panel */
+  value: string | number;
+
+  /** Currently active tab value */
+  currentValue?: string | number | null;
+}
+
+interface UiTabsProps {
+  /** Current active tab value */
+  modelValue: string | number;
+
+  /** Optional color for the active tab */
+  color?: UiColor;
+
+  /** Alignment for the tab headers */
+  alignTabs?: "left" | "center" | "right";
+}
+
+type UiTabsEmits = (e: "update:modelValue", value: string | number) => void
+
+interface UiTextFieldProps {
+  modelValue?: string | number;
+  type?: string;
+  label?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  readonly?: boolean;
+}
+
+type UiTextFieldEmits = {
+  "update:modelValue": [value: string];
+  "focus": [event: FocusEvent];
+  "blur": [event: FocusEvent];
+}
+
+interface UiThemeButtonProps {
+  /** Reveal the new page theme from the top right, leaving the skyline to handle its own palette fade by default */
+  reveal?: boolean;
+}
+
+interface UiTooltipProps {
+  /** Tooltip text to display */
+  text: string;
+
+  /** Preferred location around the activator */
+  location?: UiTooltipPlacement;
+
+  /** Whether the tooltip should activate on click or on hover (default) */
+  activateOnClick?: boolean;
+
+  /** Gap between the tooltip and the activator in pixels */
+  gap?: number;
+
+  /** Viewport padding when clamping in pixels */
+  padding?: number;
+}
+
+interface UiTooltipRect {
+  x: number;
+  y: number;
+  tw: number;
+  th: number;
+}
+
+interface UiWordmarkProps {
+  /** Blink the final orange dot while the wordmark is in motion or displayed in the hero */
+  blink?: boolean;
+
+  /** Reveal each letter in turn, with the dot advancing to the next position */
+  typing?: boolean;
+}
+// #endregion ui
+
+// #region components
+type ContributionType = "pr" | "issue"
+
+interface ConsentMenuBounds {
+  trigger: DOMRect;
+  menu: DOMRect;
+}
+
+interface WordmarkPlacement {
+  x: number;
+  y: number;
+  scale: number;
+}
+
+interface ProjectActionsProps {
+  /** Links to the repository, packages, demo and documentation, in display order */
+  actions: ProjectAction[];
+
+  /** Identifies repeated actions in the projects directory for screen readers */
+  title?: string;
+}
+
+interface ProjectPageProps {
+  name: string;
+  image?: ImageTuple;
+  glowColor?: string | false;
+  branch?: string;
+  path?: string;
+}
+
+interface BlogArchiveProps {
+  /** Use Telegram posts and feeds instead of the blog */
+  isTelegram: boolean;
+}
+
+interface OgImageProps {
+  title?: string;
+  description?: string;
+  image?: ImageTuple;
+  path?: string;
+  domain?: string;
+  glowColor?: string | false;
+}
+
+interface ErrorPageProps {
+  error: NuxtError;
+}
+
+interface PrerenderItem {
+  link?: string;
+}
+// #endregion components
+
+// #region markdown
+type ResolvedVideoOptions = Required<Omit<MarkdownVideoTagOptions, "attrs" | "className" | "poster" | "validateSrc">> & Pick<MarkdownVideoTagOptions, "attrs" | "className" | "poster">
+
+type VideoAttributeValue = boolean | number | string | null | undefined
+
+type VideoAttributeRecord = Record<string, VideoAttributeValue>
+
+interface MarkdownVideoTagOptions {
+  /**
+   * Add a `controls` attribute to generated `<video>` tags.
+   *
+   * @default true
+   */
+  controls?: boolean;
+
+  /**
+   * Add a `preload` attribute. Set to `false` to omit it.
+   *
+   * @default "metadata"
+   */
+  preload?: "auto" | "metadata" | "none" | false;
+
+  /**
+   * Add an `autoplay` attribute.
+   *
+   * @default false
+   */
+  autoplay?: boolean;
+
+  /**
+   * Add a `loop` attribute.
+   *
+   * @default false
+   */
+  loop?: boolean;
+
+  /**
+   * Add a `muted` attribute.
+   *
+   * @default false
+   */
+  muted?: boolean;
+
+  /**
+   * Add a `playsinline` attribute.
+   *
+   * @default true
+   */
+  playsInline?: boolean;
+
+  /**
+   * Add a `poster` attribute.
+   */
+  poster?: string;
+
+  /**
+   * Extra class names for generated `<video>` tags.
+   */
+  className?: string;
+
+  /**
+   * Extra attributes for generated `<video>` tags.
+   */
+  attrs?: VideoAttributeRecord;
+
+  /**
+   * Copy the video label into `aria-label` when the video has no explicit aria label.
+   *
+   * @default true
+   */
+  labelAsAriaLabel?: boolean;
+
+  /**
+   * Validate the parsed video source before emitting a token.
+   * Defaults to the markdown-exit link validator.
+   */
+  validateSrc?: (src: string) => boolean;
+}
+
+type MarkdownRenderer = (content: string) => Promise<string>
+
+type HighlightPluginOptions = {
+  hljs: HLJSApi;
+  inline: boolean;
+}
+
+type HighlightPlugin = (md: MarkdownExit, options?: HighlightPluginOptions) => void
+// #endregion markdown
+
+// #region rouen
+type WindowPane = [x: number, y: number, width: number, height: number, offset: number]
+
+type SpritePosition = [x: number, y: number]
+
+type RouenTheme = "Day" | "Dusk"
+
+type RouenPalette = Lowercase<RouenTheme>
+
+type SpriteTile = {
+  file: string;
+  x: number;
+  y: number;
+  frameWidth: number;
+  frameHeight: number;
+  frames: number;
+}
+
+type PhotoCraftLayer = {
+  id: number;
+  name: string;
+  kind: string;
+  children?: PhotoCraftLayer[];
+}
+
+type PhotoCraftDocument = {
+  layers: PhotoCraftLayer[];
+  width: number;
+  height: number;
+  layerComps: {
+    id: number;
+    name: string;
+  }[];
+}
+
+type PixelRect = [number, number, number, number]
+
+type SpritePlane = [name: string, x: number, y: number, width: number, height: number, count: number, u: number, v: number]
+
+type SpriteFrame = {
+  layer: string;
+  file: string;
+  crop: string;
+  box: PixelRect;
+  tile: string;
+  offset: number;
+}
+
+type PixelBuffer = Uint32Array
+
+interface PhotoCraftLayerExport {
+  files: string[];
+  skipped: string[];
+}
+// #endregion rouen
 
 // #region pagefind
 // grabbed from https://github.com/Pagefind/pagefind/blob/main/pagefind_web_js/types/index.d.ts & https://github.com/Pagefind/pagefind/blob/main/pagefind_web_js/lib/search_wrapper.ts
@@ -723,21 +1389,27 @@ type PagefindModule = {
 // #endregion pagefind
 
 export type {
-  QualityProfile,
   PolychromeWasmInstance,
-  PolychromeWorkerInitMessage,
-  PolychromeWorkerResizeMessage,
-  PolychromeWorkerSetIntensityMessage,
-  PolychromeWorkerControlMessage,
-  PolychromeWorkerMessage,
+  PolychromeFrame,
   PolychromeWorkerConfig,
-  FallbackBuffers,
-  NetInfo,
+  PolychromeWorkerMessage,
+  PolychromeEffectProps,
+  PolychromeFieldOffsets,
   ScreenSize,
   ImageTuple,
+  ColorTheme,
+  PageMetadata,
+  SoundscapeNote,
+  SoundscapeTrack,
   ProjectPageConfig,
   GithubRepoResponse,
   ProjectData,
+  ProjectSearch,
+  GithubUserStats,
+  ProjectAction,
+  GithubRepoStats,
+  LanguageStats,
+  SearchableProject,
   BlogPostMeta,
   BlogFilters,
   PaginationInfo,
@@ -748,8 +1420,85 @@ export type {
   ParsedBlogSearch,
   ParsedPost,
   DateMode,
+  BlogQueryValue,
+  BlogFilterInput,
+  BlogPostTiming,
+  DateParts,
+  AdjacentPost,
+  PublishedDate,
+  ParsedBlogData,
+  MarkRendered,
   DocfindSchema,
+  DocfindResult,
   DocfindModule,
+  UiColor,
+  UiTooltipPlacement,
+  UiAlertProps,
+  UiAppBarProps,
+  UiBannerProps,
+  UiButtonProps,
+  UiButtonGroupValue,
+  UiButtonGroupOption,
+  UiButtonGroupProps,
+  UiButtonGroupEmits,
+  UiCardProps,
+  UiCheckboxProps,
+  UiCheckboxEmits,
+  UiColProps,
+  UiDividerProps,
+  UiIconProps,
+  UiListProps,
+  UiListItemProps,
+  UiMenuProps,
+  OdometerStat,
+  UiOdometerProps,
+  UiPageCoverProps,
+  UiProgressCircularProps,
+  UiReadmeRendererProps,
+  UiRowProps,
+  UiSearchBarProps,
+  UiSearchBarEmits,
+  UiShowcaseProps,
+  UiStepperVerticalProps,
+  UiStepperVerticalItemProps,
+  UiTabProps,
+  UiTabEmits,
+  UiTabPanelProps,
+  UiTabsProps,
+  UiTabsEmits,
+  UiTextFieldProps,
+  UiTextFieldEmits,
+  UiThemeButtonProps,
+  UiTooltipProps,
+  UiTooltipRect,
+  UiWordmarkProps,
+  ContributionType,
+  ConsentMenuBounds,
+  WordmarkPlacement,
+  ProjectActionsProps,
+  ProjectPageProps,
+  BlogArchiveProps,
+  OgImageProps,
+  ErrorPageProps,
+  PrerenderItem,
+  ResolvedVideoOptions,
+  VideoAttributeValue,
+  VideoAttributeRecord,
+  MarkdownVideoTagOptions,
+  MarkdownRenderer,
+  HighlightPlugin,
+  WindowPane,
+  SpritePosition,
+  RouenPalette,
+  SpriteTile,
+  PhotoCraftLayer,
+  PhotoCraftDocument,
+  PixelRect,
+  SpritePlane,
+  SpriteFrame,
+  PixelBuffer,
+  RouenTheme,
+  PhotoCraftLayerExport,
   PagefindIndexOptions,
   PagefindRankingWeights,
   PagefindSearchOptions,

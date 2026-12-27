@@ -9,13 +9,9 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
-  /**
-   * Maximum number of visible items before the list scrolls.  
-   * Note : mainly tailored for desktop, not really accurate too.
-   */
-  maxItems?: number;
-}>()
+import type { UiStepperVerticalProps } from "~/types"
+
+const props = defineProps<UiStepperVerticalProps>()
 
 const rootStyle = computed(() => {
   if (!props.maxItems) {

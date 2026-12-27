@@ -1,193 +1,45 @@
 <template>
   <div>
-    <p class="mb-4">
-      {{ t("home.resume.subtitle") }}<br>
-    </p>
-    <UiStepperVertical>
-      <UiStepperVerticalItem
-        :subtitle="t('home.resume.summary.title')"
-        title="EDM115"
-        :icon="mdiAccountTieOutline"
-      >
-        <UiList>
-          <UiListItem no-hover>
-            <template #title>
-              {{ t("home.resume.summary.1") }}
-            </template>
-            {{ t("home.resume.summary.location") }}<br>
-            <NuxtLink
-              to="mailto:contact@edm115.dev"
-              target="_blank"
-              external
-              aria-label="EDM115's email"
-            >
-              contact@edm115.dev
-            </NuxtLink><br>
-            <NuxtLink
-              to="tel:+33667980504"
-              target="_blank"
-              aria-label="EDM115's phone number"
-            >
-              +33 6 67 98 05 04
-            </NuxtLink>
-          </UiListItem>
-        </UiList>
-      </UiStepperVerticalItem>
+    <details
+      v-for="entry in entries"
+      :key="entry.key"
+    >
+      <summary>
+        <span>
+          <strong>{{ t(`${entry.key}.title`) }}</strong>
+          <span class="date">{{ t(`${entry.key}.date`) }}</span>
+        </span>
+        <UiIcon :icon="plus" />
+      </summary>
+      <div class="detail">
+        <p>{{ t(`${entry.key}.location`) }}</p>
+        <p>{{ t(`${entry.key}.description.${entry.education ? '1' : 'summary'}`) }}</p>
+        <ul v-if="!entry.education">
+          <li
+            v-for="index in detailCount(entry.key)"
+            :key="index"
+          >
+            {{ t(`${entry.key}.description.details.${index - 1}`) }}
+          </li>
+        </ul>
+      </div>
+    </details>
 
-      <UiStepperVerticalItem
-        :subtitle="t('home.resume.experience.professional')"
-        :title="t('home.resume.experience.full-time.agorinfo.title')"
-        :icon="mdiBriefcaseOutline"
-      >
-        <UiList>
-          <UiListItem no-hover>
-            <template #title>
-              {{ t("home.resume.experience.full-time.agorinfo.date") }}
-            </template>
-            <template #subtitle>
-              <div class="mb-2">
-                {{ t("home.resume.experience.full-time.agorinfo.location") }}
-              </div>
-            </template>
-            {{ t("home.resume.experience.full-time.agorinfo.description.summary") }}
-            <ul
-              class="mt-4 ml-4"
-              style="text-align: left; list-style-type: disc;"
-            >
-              <li
-                v-for="(detail, index) in tm('home.resume.experience.full-time.agorinfo.description.details') as VueMessageType"
-                :key="index"
-                style="text-wrap: balance;"
-              >
-                {{ detail }}
-              </li>
-            </ul>
-          </UiListItem>
-        </UiList>
-      </UiStepperVerticalItem>
-
-      <UiStepperVerticalItem
-        :subtitle="t('home.resume.experience.professional')"
-        :title="t('home.resume.experience.internships.nexelec.title')"
-        :icon="mdiBriefcaseOutline"
-      >
-        <UiList>
-          <UiListItem no-hover>
-            <template #title>
-              {{ t("home.resume.experience.internships.nexelec.date") }}
-            </template>
-            <template #subtitle>
-              <div class="mb-2">
-                {{ t("home.resume.experience.internships.nexelec.location") }}
-              </div>
-            </template>
-            {{ t("home.resume.experience.internships.nexelec.description.summary") }}
-            <ul
-              class="mt-4 ml-4"
-              style="text-align: left; list-style-type: disc;"
-            >
-              <li
-                v-for="(detail, index) in tm('home.resume.experience.internships.nexelec.description.details') as VueMessageType"
-                :key="index"
-                style="text-wrap: balance;"
-              >
-                {{ detail }}
-              </li>
-            </ul>
-          </UiListItem>
-        </UiList>
-      </UiStepperVerticalItem>
-
-      <UiStepperVerticalItem
-        :subtitle="t('home.resume.experience.professional')"
-        :title="t('home.resume.experience.internships.koumoul.title')"
-        :icon="mdiBriefcaseOutline"
-      >
-        <UiList>
-          <UiListItem no-hover>
-            <template #title>
-              {{ t("home.resume.experience.internships.koumoul.date") }}
-            </template>
-            <template #subtitle>
-              <div class="mb-2">
-                {{ t("home.resume.experience.internships.koumoul.location") }}
-              </div>
-            </template>
-            {{ t("home.resume.experience.internships.koumoul.description.summary") }}
-            <ul
-              class="mt-4 ml-4"
-              style="text-align: left; list-style-type: disc;"
-            >
-              <li
-                v-for="(detail, index) in tm('home.resume.experience.internships.koumoul.description.details') as VueMessageType"
-                :key="index"
-                style="text-wrap: balance;"
-              >
-                {{ detail }}
-              </li>
-            </ul>
-          </UiListItem>
-        </UiList>
-      </UiStepperVerticalItem>
-
-      <UiStepperVerticalItem
-        :subtitle="t('home.resume.education.title')"
-        :title="t('home.resume.education.university.title')"
-        :icon="mdiSchoolOutline"
-      >
-        <UiList>
-          <UiListItem no-hover>
-            <template #title>
-              {{ t("home.resume.education.university.date") }}
-            </template>
-            <template #subtitle>
-              <div class="mb-2">
-                {{ t("home.resume.education.university.location") }}
-              </div>
-            </template>
-            {{ t("home.resume.education.university.description.1") }}
-          </UiListItem>
-        </UiList>
-      </UiStepperVerticalItem>
-
-      <UiStepperVerticalItem
-        :subtitle="t('home.resume.education.title')"
-        :title="t('home.resume.education.high-school.title')"
-        :icon="mdiSchoolOutline"
-      >
-        <UiList>
-          <UiListItem no-hover>
-            <template #title>
-              {{ t("home.resume.education.high-school.date") }}
-            </template>
-            <template #subtitle>
-              <div class="mb-2">
-                {{ t("home.resume.education.high-school.location") }}
-              </div>
-            </template>
-            {{ t("home.resume.education.high-school.description.1") }}
-          </UiListItem>
-        </UiList>
-      </UiStepperVerticalItem>
-    </UiStepperVertical>
-    <UiButton
-      class="mt-4"
-      color="secondary"
-      :prepend-icon="mdiFileDownload"
-      :text="t('home.downloadResume')"
-      :link="resumeLink"
-      aria="Download PDF resume"
-    />
+    <NuxtLink
+      class="text-link"
+      :to="locale === 'fr' ? '/docs/CV_EDM115.pdf' : '/docs/Resume_EDM115.pdf'"
+      external
+      target="_blank"
+    >
+      <span>{{ t("home.downloadResume") }}</span>
+      <UiIcon :icon="download" />
+    </NuxtLink>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { VueMessageType } from "vue-i18n"
-
-import mdiAccountTieOutline from "~icons/mdi/accountTieOutline"
-import mdiBriefcaseOutline from "~icons/mdi/briefcaseOutline"
-import mdiFileDownload from "~icons/mdi/fileDownload"
-import mdiSchoolOutline from "~icons/mdi/schoolOutline"
+import download from "~icons/lucide/download"
+import plus from "~icons/lucide/plus"
 
 const {
   locale,
@@ -195,35 +47,91 @@ const {
   tm,
 } = useI18n()
 
-const resumeLink = computed(() => {
-  return locale.value === "fr"
-    ? "/docs/CV_EDM115.pdf"
-    : "/docs/Resume_EDM115.pdf"
-})
+function detailCount(key: string) {
+  const lines: unknown = tm(`${key}.description.details`)
+
+  return Array.isArray(lines)
+    ? lines.length
+    : 0
+}
+
+const entries = [
+  { key: "home.resume.experience.full-time.agorinfo" },
+  { key: "home.resume.experience.internships.nexelec" },
+  { key: "home.resume.experience.internships.koumoul" },
+  {
+    key: "home.resume.education.university", education: true,
+  },
+  {
+    key: "home.resume.education.high-school", education: true,
+  },
+]
 </script>
 
 <style scoped lang="scss">
-.mt-4 {
-  margin-top: 16px;
+details {
+  border-block-start: 1px solid var(--line);
+
+  &:last-of-type {
+    border-block-end: 1px solid var(--line);
+    margin-bottom: 1.25rem;
+  }
+
+  &[open] .ui-icon {
+    transform: rotate(45deg);
+  }
 }
 
-.mr-2 {
-  margin-right: 8px;
+summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding-block: 1rem;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover,
+  .ui-icon {
+    color: var(--primary-text);
+  }
+
+  .ui-icon {
+    flex-shrink: 0;
+    font-size: 1.25rem;
+    transition: transform 180ms ease;
+  }
+
+  strong {
+    font-size: 1.05rem;
+    font-weight: 620;
+    letter-spacing: -0.02em;
+  }
+
+  .date {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+  }
 }
 
-.ml-4 {
-  margin-left: 16px;
-}
+.detail {
+  font-size: 0.96rem;
+  color: var(--text-dark);
+  line-height: 1.7;
+  padding-bottom: 1rem;
 
-.mb-2 {
-  margin-bottom: 8px;
-}
+  ul {
+    padding-left: 1.125rem;
+  }
 
-.mb-4 {
-  margin-bottom: 16px;
-}
-
-.mt-4 {
-  margin-top: 16px;
+  p,
+  li {
+    margin-bottom: 0.45rem;
+  }
 }
 </style>

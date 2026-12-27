@@ -26,33 +26,13 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+import type {
+  UiTooltipPlacement,
+  UiTooltipProps,
+  UiTooltipRect,
+} from "~/types"
 
-  /**
-   * Tooltip text to display
-   */
-  text: string;
-
-  /**
-   * Preferred location around the activator
-   */
-  location?: "top" | "bottom" | "left" | "right";
-
-  /**
-   * Whether the tooltip should activate on click or on hover (default)
-   */
-  activateOnClick?: boolean;
-
-  /**
-   * Gap between the tooltip and the activator in pixels
-   */
-  gap?: number;
-
-  /**
-   * Viewport padding when clamping in pixels
-   */
-  padding?: number;
-}>()
+const props = defineProps<UiTooltipProps>()
 
 const open = ref(false)
 const GAP = computed(() => props.gap ?? 8)
@@ -115,7 +95,7 @@ function getTooltipRect() {
   }
 }
 
-function tryPlacement(place: "top" | "bottom" | "left" | "right") {
+function tryPlacement(place: UiTooltipPlacement) {
   const {
     width: tw,
     height: th,
@@ -150,12 +130,7 @@ function tryPlacement(place: "top" | "bottom" | "left" | "right") {
 
 function willOverflow({
   x, y, tw, th,
-}: {
-  x: number;
-  y: number;
-  tw: number;
-  th: number;
-}) {
+}: UiTooltipRect) {
   return (
     x < PADDING.value
     || y < PADDING.value
@@ -164,7 +139,7 @@ function willOverflow({
   )
 }
 
-function clampAxisFor(placement: "top" | "bottom" | "left" | "right", x: number, y: number, tw: number, th: number) {
+function clampAxisFor(placement: UiTooltipPlacement, x: number, y: number, tw: number, th: number) {
   // clamp to keep inside viewport padding box
   const minX = PADDING.value, maxX = vw.value - tw - PADDING.value
   const minY = PADDING.value, maxY = vh.value - th - PADDING.value

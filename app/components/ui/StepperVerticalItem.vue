@@ -58,38 +58,12 @@
 </template>
 
 <script setup lang="ts">
-import type { Component } from "vue"
-
 import mdiChevronDown from "~icons/mdi/chevronDown"
 import mdiChevronUp from "~icons/mdi/chevronUp"
 
-const props = defineProps<{
+import type { UiStepperVerticalItemProps } from "~/types"
 
-  /**
-   * Primary heading for the step item
-   */
-  title: string;
-
-  /**
-   * Secondary descriptive text under the title
-   */
-  subtitle?: string;
-
-  /**
-   * Optional icon shown in the step marker
-   */
-  icon?: Component;
-
-  /**
-   * Foreground color applied to the item content and borders
-   */
-  color?: string;
-
-  /**
-   * Background color applied behind the item and marker
-   */
-  bgColor?: string;
-}>()
+const props = defineProps<UiStepperVerticalItemProps>()
 
 const isOpen = ref(false)
 const uid = useId()

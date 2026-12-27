@@ -1,0 +1,122 @@
+[
+  {
+    "file": "Sky.png",
+    "x": 0,
+    "y": 0,
+    "frameWidth": 1944,
+    "frameHeight": 572,
+    "frames": 1
+  },
+  {
+    "file": "Sun.png",
+    "x": 0,
+    "y": 2370,
+    "frameWidth": 128,
+    "frameHeight": 121,
+    "frames": 1
+  },
+  {
+    "file": "Sun streaks.png",
+    "x": 1280,
+    "y": 2200,
+    "frameWidth": 204,
+    "frameHeight": 165,
+    "frames": 1
+  },
+  {
+    "file": "Cloud banks.png",
+    "x": 0,
+    "y": 580,
+    "frameWidth": 2080,
+    "frameHeight": 376,
+    "frames": 1
+  },
+  {
+    "file": "High wisps.png",
+    "x": 0,
+    "y": 960,
+    "frameWidth": 1728,
+    "frameHeight": 160,
+    "frames": 1
+  },
+  {
+    "file": "Old town.png",
+    "x": 0,
+    "y": 1124,
+    "frameWidth": 1920,
+    "frameHeight": 600,
+    "frames": 1
+  },
+  {
+    "file": "Rooftops.png",
+    "x": 0,
+    "y": 1732,
+    "frameWidth": 1576,
+    "frameHeight": 344,
+    "frames": 1
+  },
+  {
+    "file": "Listener and chimney.png",
+    "x": 1584,
+    "y": 1732,
+    "frameWidth": 524,
+    "frameHeight": 764,
+    "frames": 1
+  },
+  {
+    "file": "Reflections.png",
+    "x": 0,
+    "y": 2090,
+    "frameWidth": 196,
+    "frameHeight": 100,
+    "frames": 8
+  },
+  {
+    "file": "Cat.png",
+    "x": 0,
+    "y": 2200,
+    "frameWidth": 72,
+    "frameHeight": 88,
+    "frames": 12
+  },
+  {
+    "file": "First gull.png",
+    "x": 896,
+    "y": 2200,
+    "frameWidth": 40,
+    "frameHeight": 32,
+    "frames": 8
+  },
+  {
+    "file": "Second gull.png",
+    "x": 896,
+    "y": 2236,
+    "frameWidth": 40,
+    "frameHeight": 32,
+    "frames": 8
+  },
+  {
+    "file": "Third gull.png",
+    "x": 896,
+    "y": 2272,
+    "frameWidth": 40,
+    "frameHeight": 32,
+    "frames": 8
+  },
+  {
+    "file": "Headphones.png",
+    "x": 1232,
+    "y": 2200,
+    "frameWidth": 26,
+    "frameHeight": 26,
+    "frames": 1
+  },
+  {
+    "file": "Window masks.png",
+    "x": 0,
+    "y": 2320,
+    "frameWidth": 527,
+    "frameHeight": 121,
+    "frames": 1
+  }
+]

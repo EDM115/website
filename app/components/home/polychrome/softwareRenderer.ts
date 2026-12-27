@@ -1,10 +1,9 @@
+import type { PolychromeFieldOffsets } from "~/types"
+
 const sin = Math.sin
 const cos = Math.cos
-const sqrt = Math.sqrt
 const exp = Math.exp
-const pow = Math.pow
 const floor = Math.floor
-const ceil = Math.ceil
 const hypot = Math.hypot
 const PI = Math.PI
 const TAU = PI * 2
@@ -13,35 +12,9 @@ const ALT_GRID_SIZE = 128
 const CHANNELS = 4
 const standardGrid = new Float32Array(STANDARD_GRID_SIZE * STANDARD_GRID_SIZE * CHANNELS)
 const altGrid = new Float32Array(ALT_GRID_SIZE * ALT_GRID_SIZE * CHANNELS)
-let causticSitesX = new Float32Array(0)
-let causticSitesY = new Float32Array(0)
-let causticSiteColumns = 0
-let causticSiteOriginX = 0
-let causticSiteOriginY = 0
-
-interface FieldOffsets {
-  part1X: number;
-  part1Y: number;
-  part2X: number;
-  part2Y: number;
-  part3X: number;
-  part3Y: number;
-}
 
 function fract(value: number) {
   return value - floor(value)
-}
-
-function hash(i: number, j: number) {
-  return fract(sin(((i * 127.1) + (j * 311.7)) + 134.1) * 43758.5453123)
-}
-
-function rand2x(i: number, j: number) {
-  return fract(sin((i * 269.5) + (j * 183.3)) * 43758.5453123)
-}
-
-function rand2y(i: number, j: number) {
-  return fract(sin((i * 113.5) + (j * 271.9)) * 43758.5453123)
 }
 
 function clamp(value: number, min = 0, max = 1) {
@@ -71,35 +44,14 @@ function writeGridPixel(grid: Float32Array, pointer: number, hue: number, bright
   grid[pointer + 3] = clamp(alpha) * 255
 }
 
-// Voronoi sites depend only on their cell and the current frame. Cache them once instead of recalculating six trigonometric hashes for every neighbouring sample.
-function prepareCausticSites(scale: number, aspect: number, time: number) {
-  causticSiteOriginX = -1
-  causticSiteOriginY = -1
-  causticSiteColumns = ceil(scale * aspect) + 3
-  const rows = ceil(scale) + 3
-  const required = causticSiteColumns * rows
-
-  if (causticSitesX.length < required) {
-    causticSitesX = new Float32Array(required)
-    causticSitesY = new Float32Array(required)
-  }
-
-  for (let row = 0; row < rows; row++) {
-    const cellY = causticSiteOriginY + row
-
-    for (let column = 0; column < causticSiteColumns; column++) {
-      const cellX = causticSiteOriginX + column
-      const phase = hash(cellX, cellY) * TAU
-      const index = (row * causticSiteColumns) + column
-
-      causticSitesX[index] = cellX + rand2x(cellX, cellY) + (sin((time * 1.2) + phase) * 0.28)
-      causticSitesY[index] = cellY + rand2y(cellX, cellY) + (cos((time * 1.35) + phase) * 0.28)
-    }
-  }
-}
-
 // The expensive procedural field is evaluated on a compact grid. Bilinear reconstruction keeps the final canvas full-resolution and smooth while avoiding hundreds of thousands of trigonometric calls per frame.
 function rasterizeGrid(buffer: Uint8ClampedArray, width: number, height: number, grid: Float32Array, gridSize: number) {
+  if (width === gridSize && height === gridSize) {
+    buffer.set(grid)
+
+    return
+  }
+
   const gridMaximum = gridSize - 1
   const widthMaximum = Math.max(1, width - 1)
   const heightMaximum = Math.max(1, height - 1)
@@ -139,70 +91,33 @@ export function renderPolychromeCaustics(
   height: number,
   time: number,
   intensity: number,
-  quality: number,
+  _quality: number,
   pointerX: number,
   pointerY: number,
 ) {
   const gridMaximum = STANDARD_GRID_SIZE - 1
-  const aspect = width / height
-  const scale = 8.5 * quality
-  const interaction = 0.35 + (clamp(intensity) * 0.65)
   const lightX = clamp(pointerX)
   const lightY = clamp(pointerY)
+  const lift = 0.62 + (clamp(intensity) * 0.38)
+  const tilt = (lightX * 0.78) + (lightY * 0.52)
   let pointer = 0
 
-  prepareCausticSites(scale, aspect, time)
-
+  // Model the broad reflected light here, the native-resolution pass adds the fixed foil grain
   for (let gridY = 0; gridY < STANDARD_GRID_SIZE; gridY++) {
     const v = gridY / gridMaximum
-    const py = v * scale
 
     for (let gridX = 0; gridX < STANDARD_GRID_SIZE; gridX++) {
       const u = gridX / gridMaximum
-      const px = u * scale * aspect
-      const cellX = floor(px)
-      const cellY = floor(py)
-      let firstDistance = 1e9
-      let secondDistance = 1e9
-
-      for (let offsetY = -1; offsetY <= 1; offsetY++) {
-        for (let offsetX = -1; offsetX <= 1; offsetX++) {
-          const neighbourX = cellX + offsetX
-          const neighbourY = cellY + offsetY
-          const siteIndex = ((neighbourY - causticSiteOriginY) * causticSiteColumns) + (neighbourX - causticSiteOriginX)
-          const deltaX = (causticSitesX[siteIndex] ?? 0) - px
-          const deltaY = (causticSitesY[siteIndex] ?? 0) - py
-          const distance = (deltaX * deltaX) + (deltaY * deltaY)
-
-          if (distance < firstDistance) {
-            secondDistance = firstDistance
-            firstDistance = distance
-          } else if (distance < secondDistance) {
-            secondDistance = distance
-          }
-        }
-      }
-
-      const causticDistance = sqrt(secondDistance) - sqrt(firstDistance)
-      const causticOffset = causticDistance - 0.09
-      const caustic = pow(exp(-((causticOffset * causticOffset) / (2 * 0.045 * 0.045))), 0.85)
-      const interference = (sin(((u * 15.7) + (v * 9.2)) - (time * 0.34)) + cos(((u * 8.1) - (v * 17.3)) + (time * 0.27))) * 0.5
-      const hue = fract((u * 0.86) - (v * 0.58) + (time * 0.018) + (lightX * 0.22) - (lightY * 0.14) + (interference * 0.055))
-      const sweepDistance = ((u - lightX) * 0.78) + ((v - lightY) * 0.42)
-      const sweep = exp(-((sweepDistance * sweepDistance) / 0.055))
-      const foilLine = pow(Math.abs(sin((((u * aspect) * 39) - (v * 31)) + (time * 0.45))), 18)
-      const sparkleX = u * 46 * aspect
-      const sparkleY = v * 46
-      const sparkleCellX = floor(sparkleX)
-      const sparkleCellY = floor(sparkleY)
-      const sparkleDeltaX = fract(sparkleX) - rand2x(sparkleCellX, sparkleCellY)
-      const sparkleDeltaY = fract(sparkleY) - rand2y(sparkleCellX, sparkleCellY)
-      const sparklePulse = clamp(1 - (Math.abs(fract((time * 0.27) + hash(sparkleCellX, sparkleCellY)) - 0.5) * 5))
-      const sparkleDistance = (sparkleDeltaX * sparkleDeltaX) + (sparkleDeltaY * sparkleDeltaY)
-      const sparkle = pow(clamp(1 - (sparkleDistance * 55)), 4) * pow(sparklePulse, 3)
-      const white = clamp((sweep * 0.22) + (sparkle * 0.82) + (foilLine * caustic * 0.18))
-      const brightness = 0.72 + (caustic * 0.28) + (sweep * 0.12)
-      const alpha = interaction * (0.10 + (caustic * 0.32) + (sweep * 0.17) + (foilLine * 0.08) + (sparkle * 0.62))
+      // Bend across the bands so the highlight and its colours follow the same curve
+      const bend = ((u - 0.5) * (v - 0.5) * 0.2) + (0.04 * sin((v * 7.5) - (u * 4.6) + tilt))
+      const phase = (u * 0.87) + (v * 0.53) + bend - tilt
+      const sheen = 0.5 + (0.5 * cos(phase * 11.0))
+      const secondary = 0.5 + (0.5 * cos(((u - v) * 16.0) + (tilt * 6.0)))
+      const reflection = exp(-(phase * phase) * 62.0)
+      const hue = fract((phase * 2.45) + (tilt * 0.35) + (0.06 * secondary) + (time * 0.018) + 0.36)
+      const white = (reflection * 0.18) + (sheen * secondary * 0.08)
+      const brightness = 0.84 + (sheen * 0.16)
+      const alpha = lift * (0.095 + (sheen * 0.36) + (reflection * 0.17) + (secondary * 0.05))
 
       writeGridPixel(standardGrid, pointer, hue, brightness, white, alpha)
       pointer += CHANNELS
@@ -212,7 +127,7 @@ export function renderPolychromeCaustics(
   rasterizeGrid(buffer, width, height, standardGrid, STANDARD_GRID_SIZE)
 }
 
-function createFieldOffsets(time: number): FieldOffsets {
+function createFieldOffsets(time: number): PolychromeFieldOffsets {
   return {
     part1X: 50 * sin(-(time / 143.6340)),
     part1Y: 50 * cos(-(time / 99.4324)),
@@ -223,7 +138,7 @@ function createFieldOffsets(time: number): FieldOffsets {
   }
 }
 
-function holographicField(u: number, v: number, scale: number, offsets: FieldOffsets) {
+function holographicField(u: number, v: number, scale: number, offsets: PolychromeFieldOffsets) {
   const centerX = (u - 0.5) * scale
   const centerY = (v - 0.5) * scale
   const fieldPart1X = centerX + offsets.part1X
@@ -245,18 +160,21 @@ export function renderPolychromeAlt(
   height: number,
   timeSeconds: number,
   intensity: number,
-  quality: number,
+  _quality: number,
   pointerX: number,
   pointerY: number,
 ) {
   const gridMaximum = ALT_GRID_SIZE - 1
-  const polychromeScale = quality * 50
-  const holographicScale = quality * 250
   const interaction = clamp(intensity)
   const lightX = clamp(pointerX)
   const lightY = clamp(pointerY)
-  const polychromeOffsets = createFieldOffsets(timeSeconds + (lightY * 2.221))
-  const holographicOffsets = createFieldOffsets(timeSeconds + (lightY * 7.221))
+  // Move the centre of all three waves together, independently of the colour rotation
+  const offsetX = (lightX - 0.5) * interaction * 0.42
+  const offsetY = (lightY - 0.5) * interaction * 0.42
+  const angle = ((lightX - 0.5) * 2.4) + ((lightY - 0.5) * 1.25) + (timeSeconds * 0.38)
+
+  const polychromeOffsets = createFieldOffsets((timeSeconds * 1.8) + (lightY * 2.221))
+
   let pointer = 0
 
   for (let gridY = 0; gridY < ALT_GRID_SIZE; gridY++) {
@@ -264,22 +182,12 @@ export function renderPolychromeAlt(
 
     for (let gridX = 0; gridX < ALT_GRID_SIZE; gridX++) {
       const u = gridX / gridMaximum
-      const polychromeField = holographicField(u, v, polychromeScale, polychromeOffsets)
-      const holographicFieldValue = holographicField(u, v, holographicScale, holographicOffsets)
-      const polychrome = 0.5 + (0.5 * cos((lightX * 2.612) + ((polychromeField - 0.5) * PI)))
-      const holographic = 0.5 + (0.5 * cos((lightX * 2.612) + ((holographicFieldValue - 0.5) * PI)))
-      const gridSize = 0.79
-      const diagonalA = Math.max(0, (7 * cos((v * gridSize * 45) + (u * gridSize * 20))) - 6)
-      const diagonalB = Math.max(0, (7 * cos((v * gridSize * 45) - (u * gridSize * 20))) - 6)
-      const vertical = Math.max(0, (7 * Math.abs(cos(u * gridSize * 20))) - 6)
-      const lattice = 0.5 * Math.max(vertical, diagonalA, diagonalB)
-      const edgeDistance = Math.max(Math.abs((u - 0.5) * 2), Math.abs((v - 0.5) * 2))
-      const edgeRamp = clamp((edgeDistance - 0.42) / 0.58)
-      const edgeEmphasis = edgeRamp * edgeRamp * (3 - (2 * edgeRamp))
-      const hue = fract(polychrome + (holographic * 0.34) + (lattice * 0.18) + (timeSeconds * 0.04))
-      const white = clamp((lattice * 0.34) + (pow(holographic, 10) * 0.16))
-      const brightness = 0.42 + (polychrome * 0.18) + (holographic * 0.08) + (lattice * 0.10) + (edgeEmphasis * 0.08)
-      const alpha = ((0.22 + (interaction * 0.38)) * (0.28 + (polychrome * 0.18) + (holographic * 0.14) + (lattice * 0.22))) + (edgeEmphasis * 0.10)
+      const field = holographicField(u - offsetX, v - offsetY, 54.0, polychromeOffsets)
+      const turn = 0.5 + (0.5 * cos(angle + ((field - 0.5) * PI)))
+      const hue = fract(turn + (lightY * 0.04) + 0.58)
+      const white = 0.11 + (turn * 0.055)
+      const brightness = 0.96
+      const alpha = 0.44 + (interaction * 0.28) + (turn * 0.1)
 
       writeGridPixel(altGrid, pointer, hue, brightness, white, alpha)
       pointer += CHANNELS

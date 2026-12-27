@@ -7,24 +7,29 @@
     "loading": "Chargement...",
     "nav": {
       "next": "Suivant",
+      "posts": "Navigation entre les articles",
       "previous": "Précédent",
       "range": "Page {page} sur {totalPages}"
     },
-    "no_results": "Aucun article de blog ne correspond à votre recherche",
+    "no_results": "Aucun article ne correspond à \"{query}\", essayez un autre mot-clé ou effacez la recherche",
     "rss": "Flux RSS",
     "search_help": "Tapez simplement ce que vous cherchez, 3 caractères minimum\nVous pouvez mettre du texte entre guillemets pour rechercher une correspondance exacte (\"recherche\")\nVous pouvez rechercher avant ou après une date (before:YYYY-MM-DD, after:YYYY-MM) pour filtrer par date\nIl est aussi possible de rechercher une date spécifique (at:YYYY)\nVous pouvez filtrer par tags en utilisant tag:nom\nUtilisez un seul tag: avec des virgules pour exiger tous les tags sur le même post (tag:nuxt,typescript)\nUtilisez plusieurs tag: séparés pour correspondre à n'importe lequel de ces tags (tag:nuxt tag:typescript)\nSi un tag contient des espaces, utilisez des guillemets autour",
-    "search_placeholder": "Rechercher dans les blogs...",
+    "search_placeholder": "Rechercher un article...",
     "tag_filter": "Filtrer les articles par le tag {tag}",
     "telegram": {
       "description": "Posts Telegram de mon canal (\\@EDM115bots)",
       "head": "Posts Telegram - EDM115",
       "link": "\\@EDM115bots",
-      "no_results": "Aucun post Telegram ne correspond à votre recherche",
-      "search_placeholder": "Rechercher dans les posts Telegram...",
+      "no_results": "Aucun article ne correspond à \"{query}\", essayez un autre mot-clé ou effacez la recherche",
+      "search_placeholder": "Rechercher sur Telegram...",
       "title": "Posts Telegram"
     },
-    "telegram_button": "Posts du canal Telegram",
-    "title": "Blog"
+    "telegram_button": "Archives Telegram",
+    "title": "Blog",
+    "help": "Aide à la recherche",
+    "results": "{count} articles | {count} article | {count} articles",
+    "copySection": "Copier le lien vers cette section",
+    "copied": "Copié !"
   },
   "codex": {
     "description": "Outils, SDKs, RFCs et mods non officiels pour l'application de bureau Codex",
@@ -35,25 +40,26 @@
   "cookies": {
     "accept": "Accepter",
     "reject": "Refuser",
-    "text": "Nous utilisons Cloudflare Web Analytics pour collecter des données anonymes sur votre utilisation de ce site. Êtes-vous d'accord ?"
+    "text": "Autoriser les statistiques de visite anonymes avec Cloudflare Web Analytics ?",
+    "settings": "Statistiques de visite"
   },
   "error": {
-    "back": "Retour à l'accueil"
+    "back": "Retour à l'accueil",
+    "notFound": "Page introuvable"
   },
   "home": {
     "about": {
       "age": "{age} ans",
       "birthday": "18 Juin",
       "fav": "Mes technos préférées en ce moment sont Vue, TS et Python",
-      "github": "Vous pouvez consulter tous mes projets sur mon ",
-      "recap": "Dev fullstack • Enthousiaste Python • Apprenant rapide",
       "tagline": {
         "1": "Je suis un développeur français junior polyvalent qui aime explorer différents langages de programmation et adore l'open source",
         "2": "Je suis très passionné et impliqué dans tout ce que j'entreprends"
       },
-      "title": "À propos"
+      "title": "À propos",
+      "listen": "Écouter sur Spotify"
     },
-    "alternativeAnimation": "Rendu d'effet alternatif",
+    "alternativeAnimation": "Mode hologramme",
     "back": "Retour",
     "blog": "Blog",
     "codex": "CodexMods",
@@ -103,7 +109,7 @@
             "date": "Février 2025 - Juin 2025",
             "description": {
               "details": [
-                "Mise à jour et nettoyage d'un monorepo TypeScript (Next.js, Fastify, Prisma, …) et amélioration des temps de build",
+                "Mise à jour et nettoyage d'un monorepo TypeScript (Next.js, Fastify, Prisma, ...) et amélioration des temps de build",
                 "Refonte de la qualité de code : introduction d'OxLint, correction de centaines d'avertissements et suppression de presque tous les any",
                 "Amélioration de la DX & CI : Actions locales avec act, labels pour cibler les jobs, outil de hash et Git hooks",
                 "Amélioration de perf & UX : memoization, dynamic import, purge CSS et corrections d'incohérences UI",
@@ -142,14 +148,27 @@
     "skills": "Compétences",
     "social": "Liens sociaux",
     "stats": "Stats",
-    "unzip": "unzip-bot"
+    "unzip": "unzip-bot",
+    "intro": "Je développe des outils open source et je compose de la musique électronique",
+    "soundOn": "Avec musique",
+    "soundOff": "Sans musique",
+    "soundError": "Audio indisponible",
+    "expand": "Agrandir le paysage",
+    "pauseScene": "Mettre l'animation en pause",
+    "resumeScene": "Relancer l'animation",
+    "view": "Rouen depuis les toits",
+    "pet": "Caresser le chat"
   },
   "main": {
     "description": "Trouvez toutes les infos sur EDM115, ses projets, articles de blog, ...",
     "head": "EDM115 - Développeur français/gamer/producteur de musique"
   },
   "navbar": {
-    "close": "Fermer"
+    "close": "Fermer",
+    "main": "Menu principal",
+    "top": "Retour en haut",
+    "theme": "Changer de thème",
+    "toc": "Dans cet article"
   },
   "nuxtSiteConfig": {
     "description": "Trouvez toutes les infos sur EDM115, ses projets, articles de blog, ...",
@@ -157,21 +176,23 @@
   },
   "opensource": {
     "issue": {
-      "closed": "fermée",
-      "ignored": "ignorée",
+      "closed": "Closed",
+      "duplicate": "Duplicate",
+      "ignored": "Ignored",
       "multiple": "Issues",
-      "open": "ouverte",
+      "open": "Open",
       "title": "Issue",
-      "unknown": "État d'issue inconnu"
+      "unknown": "Unknown issue state"
     },
     "link": "Ouvrir dans GitHub",
     "pr": {
-      "closed": "fermée",
-      "merged": "fusionnée",
+      "closed": "Closed",
+      "draft": "Draft",
+      "merged": "Merged",
       "multiple": "Pull Requests",
-      "open": "ouverte",
+      "open": "Open",
       "title": "Pull Request",
-      "unknown": "État de pull request inconnu"
+      "unknown": "Unknown pull request state"
     }
   },
   "projects": {
@@ -180,19 +201,22 @@
     "demo": "Démo",
     "description": "Une liste de tous mes projets intéressants",
     "documentation": "Documentation",
-    "gh": "Retrouvez tous mes projets sur mon GitHub",
+    "gh": "Mon profil GitHub",
     "head": "Projets - EDM115",
     "more-info": "Plus d'infos",
     "npm": "Voir sur npmx",
     "project": "Projet",
     "pypi": "Voir sur PyPI",
-    "title": "Mes projets"
+    "title": "Mes projets",
+    "search": "Rechercher un projet...",
+    "empty": "Aucun projet ne correspond à \"{query}\", essayez un autre mot-clé ou effacez la recherche",
+    "count": "{count} projets | {count} projet | {count} projets"
   },
   "stats": {
-    "loc": "Lignes de code dans mes projets",
-    "projects": "Projets réalisés (publics)",
+    "loc": "Lignes de code",
+    "projects": "Dépôts publics",
     "title": "Stats",
-    "users": "Utilisateurs de mes services (doit encore être actualisé via une API)"
+    "users": "Utilisateurs (dernier relevé)"
   },
   "unzip": {
     "about": {
@@ -205,8 +229,36 @@
     "github": "EDM115/unzip-bot",
     "head": "unzip-bot - EDM115",
     "help": {
-      "subtitle": "Vous avez une erreur avec le bot ? Vous voulez savoir ce que cela signifie ? Cette section est pour vous !",
-      "title": "Aide"
+      "subtitle": "Sélectionnez le message d'erreur du bot pour savoir ce qu'il signifie",
+      "title": "Aide",
+      "topics": {
+        "archives": "Archives",
+        "telegram": "Telegram",
+        "downloads": "Téléchargements",
+        "other": "Autres problèmes"
+      },
+      "missing": "Aucun message d'erreur",
+      "other": "Autre erreur",
+      "errors": {
+        "rename": "Le bot n'a pas pu renommer le fichier, essayez un autre nom",
+        "extract": "Le bot n'a pas pu extraire cette archive, vérifiez que vous avez envoyé toutes les parties",
+        "empty": "Saisissez un nom de fichier avant de valider",
+        "password": "Vérifiez le mot de passe et la présence de toutes les parties, l'archive peut aussi être endommagée ou dans un format incompatible",
+        "forward": "Le canal d'origine restreint l'enregistrement de fichiers, le bot ne peut pas transférer celui-ci",
+        "deleted": "Renvoyez le fichier et gardez le message du bot jusqu'à la fin du transfert",
+        "edit": "Vous pouvez ignorer cette erreur, Telegram a refusé une modification identique au message précédent",
+        "host": "Le bot ne parvient pas à joindre le serveur, vérifiez l'URL et réessayez",
+        "interrupted": "Le téléchargement s'est interrompu avant la fin, relancez-le",
+        "disconnected": "Le serveur a fermé la connexion, réessayez plus tard",
+        "certificate": "Le bot n'a pas pu vérifier le certificat du site, envoyez le fichier sur Telegram",
+        "chunk": "Le serveur a envoyé une réponse invalide, essayez un autre lien de téléchargement",
+        "absolute": "Envoyez l'URL complète, avec https:// ou http://",
+        "blocked": "Débloquez le bot dans Telegram avant de réessayer",
+        "concurrent": "Attendez la fin du transfert en cours avant d'en lancer un autre",
+        "memory": "Le serveur a manqué de mémoire, réessayez plus tard",
+        "contact": "Écrivez-moi sur Telegram",
+        "report": "Signalez l'erreur dans le groupe Telegram"
+      }
     },
     "stats": {
       "data": "Gigaoctets traités",

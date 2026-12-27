@@ -1,180 +1,145 @@
 <template>
-  <UiRow>
-    <UiCol
+  <ul class="skills">
+    <li
       v-for="skill in skills"
       :key="skill.name"
-      cols="4"
-      md="6"
-      lg="4"
+      ref="rows"
+      :style="{ '--score': skill.value }"
     >
-      <UiCard
-        small
-        variant="flat"
+      <UiIcon
+        :icon="skill.icon"
+        aria-hidden="true"
+      />
+      <span>{{ skill.name }}</span>
+      <span
+        class="meter"
+        aria-hidden="true"
       >
-        <template #title>
-          {{ skill.name }}
-        </template>
-
-        <div class="progress-container">
-          <UiProgressCircular
-            :id="'skillsCounter-' + skill.id"
-            color="primary"
-            style="padding: 8px; --pc-duration: 3s; --pc-ease: cubic-bezier(.42,0,.58,1);"
-            :model-value="skill.displayedValue"
-            :size="100"
-          >
-            <div class="percentage">
-              {{ skill.displayedValue }} %
-            </div>
-          </UiProgressCircular>
-          <UiIcon
-            :icon="skill.icon"
-            class="background-icon"
-          />
-        </div>
-      </UiCard>
-    </UiCol>
-  </UiRow>
+        <span />
+      </span>
+      <span class="value">
+        <span class="sr-only">{{ skill.value }}%</span>
+        <span aria-hidden="true" />
+      </span>
+    </li>
+  </ul>
 </template>
 
 <script setup lang="ts">
-import logosDocker from "~icons/logos/dockerIcon"
-import logosGit from "~icons/logos/gitIcon"
-import logosJava from "~icons/logos/java"
-import logosMysql from "~icons/logos/mysqlIcon"
-import logosPython from "~icons/logos/python"
-import logosReact from "~icons/logos/react"
-import logosTypescript from "~icons/logos/typescriptIcon"
-import logosVue from "~icons/logos/vue"
+import bash from "~icons/simple-icons/gnubash"
+import docker from "~icons/simple-icons/docker"
+import git from "~icons/simple-icons/git"
+import java from "~icons/devicon-plain/java"
+import python from "~icons/simple-icons/python"
+import react from "~icons/simple-icons/react"
+import sql from "~icons/devicon-plain/mysql"
+import typescript from "~icons/simple-icons/typescript"
+import vue from "~icons/simple-icons/vuedotjs"
 
-import terminal from "~~/public/img/icons/terminal.svg"
-
-let observer: IntersectionObserver | null = null
-
-const skills = ref([
+const skills = [
   {
-    id: 0, name: "Python", value: 85, displayedValue: 0, icon: logosPython,
+    name: "Python", value: 85, icon: python,
   },
   {
-    id: 1, name: "Java", value: 75, displayedValue: 0, icon: logosJava,
+    name: "TypeScript", value: 85, icon: typescript,
   },
   {
-    id: 2, name: "React", value: 60, displayedValue: 0, icon: logosReact,
+    name: "Vue", value: 85, icon: vue,
   },
   {
-    id: 3, name: "TypeScript", value: 85, displayedValue: 0, icon: logosTypescript,
+    name: "Git", value: 90, icon: git,
   },
   {
-    id: 4, name: "Vue", value: 85, displayedValue: 0, icon: logosVue,
+    name: "Bash", value: 80, icon: bash,
   },
   {
-    id: 5, name: "Docker", value: 70, displayedValue: 0, icon: logosDocker,
+    name: "Java", value: 75, icon: java,
   },
   {
-    id: 6, name: "Git", value: 90, displayedValue: 0, icon: logosGit,
+    name: "Docker", value: 70, icon: docker,
   },
   {
-    id: 7, name: "SQL", value: 70, displayedValue: 0, icon: logosMysql,
+    name: "SQL", value: 70, icon: sql,
   },
   {
-    id: 8, name: "Bash", value: 80, displayedValue: 0, icon: markRaw(terminal),
+    name: "React", value: 60, icon: react,
   },
-])
+]
 
-function callback(entries: IntersectionObserverEntry[]) {
-  entries.forEach((entry) => {
-    if (!entry.isIntersecting) {
-      return
-    }
+const rows = useTemplateRef("rows")
 
-    const [ , id ] = entry.target.id.split("-")
-
-    if (id === undefined) {
-      return
-    }
-
-    const skill = skills.value[parseInt(id)]
-
-    if (!skill) {
-      return
-    }
-
-    skill.displayedValue = skill.value
-
-    observer?.unobserve(entry.target)
-  })
-}
-
-onMounted(() => {
-  observer = new IntersectionObserver(callback, {
-    root: null,
-    rootMargin: "0px",
-    threshold: 0.8,
-  })
-
-  for (let i = 0; i < skills.value.length; i++) {
-    const element = document.getElementById(`skillsCounter-${i}`)
-
-    if (element) {
-      observer.observe(element)
+useIntersectionObserver(rows, (entries, observer) => {
+  for (const {
+    target, intersectionRatio,
+  } of entries) {
+    if (intersectionRatio >= 0.8) {
+      target.classList.add("revealed")
+      observer.unobserve(target)
     }
   }
-})
-
-onBeforeUnmount(() => {
-  observer?.disconnect()
-  observer = null
-})
+}, { threshold: 0.8 })
 </script>
 
 <style scoped lang="scss">
-.progress-container {
-  position: relative;
-  display: inline-block;
-  transition: all 0.5s ease-in-out;
-  z-index: 2;
-  overflow: hidden;
+/* The bar and its label share a single animated percentage */
+@property --skill-progress {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
 }
 
-.background-icon {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 35%;
-  height: 35%;
-  display: flex;
+.skills {
+  display: grid;
+  gap: 1.15rem;
+  list-style: none;
+}
+
+li {
+  --skill-progress: var(--score);
+  display: grid;
   align-items: center;
-  justify-content: center;
-  font-size: 50px;
-  transition: all 0.5s ease-in-out;
-  z-index: 1;
+  grid-template-columns: 1.5rem 5.5rem 1fr 2.5rem;
+  gap: clamp(0.5rem, 1vw, 0.8rem);
+  font-weight: 540;
+  font-size: 0.95rem;
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    transition: --skill-progress 3s ease-in-out;
+
+    &:not(.revealed) {
+      --skill-progress: 0;
+    }
+  }
 }
 
-.background-icon svg {
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  display: block;
+.ui-icon {
+  color: var(--text-dark);
+  font-size: 1.45rem;
 }
 
-.progress-container:hover .background-icon {
-  filter: opacity(0.8) blur(1.5px);
+.value {
+  color: var(--text-muted);
+  font: 0.875rem var(--font-mono);
+  font-feature-settings: var(--font-mono-features);
+  text-align: right;
+
+  [aria-hidden]::after {
+    counter-reset: skill var(--skill-progress);
+    content: counter(skill) "%";
+  }
 }
 
-.percentage {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  opacity: 0;
-  transition: all 0.5s ease-in-out;
-  z-index: 2;
-}
+.meter {
+  height: 0.6rem;
+  background: var(--bg-light);
+  mask-image: repeating-linear-gradient(to right, #000 0 calc(5% - 2px), transparent calc(5% - 2px) 5%);
 
-.progress-container:hover .percentage {
-  opacity: 1;
+  span {
+    display: block;
+    height: 100%;
+    background: var(--primary);
+    transform-origin: left;
+    transform: scaleX(calc(var(--skill-progress) / 100));
+  }
 }
 </style>

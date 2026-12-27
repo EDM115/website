@@ -25,27 +25,14 @@
 </template>
 
 <script setup lang="ts">
-import { colorVars } from "./colors"
+import type {
+  UiTabsEmits,
+  UiTabsProps,
+} from "~/types"
 
-const props = defineProps<{
+const props = defineProps<UiTabsProps>()
 
-  /**
-   * Current active tab value
-   */
-  modelValue: string | number;
-
-  /**
-   * Optional color for the active tab
-   */
-  color?: keyof typeof colorVars;
-
-  /**
-   * Alignment for the tab headers
-   */
-  alignTabs?: "left" | "center" | "right";
-}>()
-
-const emit = defineEmits<(e: "update:modelValue", value: string | number) => void>()
+const emit = defineEmits<UiTabsEmits>()
 
 const styleVars = computed(() => ({
   "--ui-tabs-accent": `var(--${props.color})`,

@@ -13,64 +13,18 @@ jobs:
       - name: "Check out repo"
         uses: actions/checkout@v7
 
-      - name: "Refresh contributions JSON"
-        uses: actions/github-script@v9
+      - name: "Set up Node.js"
+        uses: actions/setup-node@v7
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const fs = await import("node:fs/promises")
+          node-version-file: .node-version
 
-            const path = "app/assets/data/contributions.json"
-            const contribs = JSON.parse(await fs.readFile(path, "utf-8"))
+      - name: "Install pnpm"
+        uses: pnpm/action-setup@v6
 
-            console.log(`>> Found ${contribs.length} contributions to process\n`)
-
-            for (const item of contribs) {
-              console.log(`\n>> Processing ${item.link} ...`)
-              const oldState = item.state
-              const oldDesc = item.description
-
-              try {
-                const parts = new URL(item.link).pathname.split("/")
-                const [ , owner, repo, , number ] = parts
-                const num = parseInt(number, 10)
-
-                if (item.type === "pr") {
-                  const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: num })
-                  item.state = pr.merged ? "merged" : pr.state
-                  item.description = pr.title.replace(/`/g, "")
-                } else {
-                  const { data: issue } = await github.rest.issues.get({ owner, repo, issue_number: num })
-
-                  if (issue.state === "open") {
-                    item.state = "open"
-                  } else {
-                    item.state = issue.state_reason === "completed"
-                      ? "closed"
-                      : "ignored"
-                  }
-
-                  item.description = issue.title.replace(/`/g, "")
-                }
-
-                if (item.state !== oldState || item.description !== oldDesc) {
-                  console.log(
-                    `✅ Updated ${item.link}\n` +
-                    `\tstate : "${oldState}" → "${item.state}"\n` +
-                    `\tdesc :  "${oldDesc}" → "${item.description}"`
-                  )
-                } else {
-                  console.log(`⚪ No change for ${item.link}`)
-                }
-              } catch (err) {
-                console.log(`⚠️ Skipping ${item.link} : ${err.message}`)
-                continue
-              }
-
-              console.log("")
-            }
-
-            await fs.writeFile(path, JSON.stringify(contribs, null, 2) + "\n\n", "utf-8")
+      - name: "Refresh contributions JSON"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pnpm cli:update-oss
 
       - name: "Commit and push if changed"
         run: |

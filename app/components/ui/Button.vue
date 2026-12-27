@@ -7,8 +7,8 @@
     :class="classes"
     :aria-disabled="disabled ? 'true' : undefined"
     :aria-label="aria"
-    @click="unFocus"
   >
+    <UiGlass v-if="variant === 'frosted'" />
     <component
       :is="prependIcon"
       v-if="!hasExpandableIcon && !icon && prependIcon"
@@ -45,9 +45,10 @@
       </span>
     </template>
     <component
-      :is="appendIcon"
-      v-if="!hasExpandableIcon && !icon && appendIcon"
+      :is="linkIcon"
+      v-if="!hasExpandableIcon && !icon && linkIcon"
       class="ui-btn--icon-append"
+      aria-hidden="true"
     />
   </NuxtLink>
 
@@ -57,8 +58,8 @@
     :disabled
     :aria-label="aria"
     type="button"
-    @click="unFocus"
   >
+    <UiGlass v-if="variant === 'frosted'" />
     <component
       :is="prependIcon"
       v-if="!hasExpandableIcon && !icon && prependIcon"
@@ -103,97 +104,11 @@
 </template>
 
 <script setup lang="ts">
-import type { Component } from "vue"
+import arrowUpRight from "~icons/lucide/arrow-up-right"
 
-import { colorVars } from "./colors"
+import type { UiButtonProps } from "~/types"
 
-const props = defineProps<{
-
-  /**
-   * Size of the button
-   * @default "md"
-   */
-  size?: "sm" | "md" | "lg";
-
-  /**
-   * The text to display inside the button  
-   * If an `icon` is provided, the text won't be rendered  
-   * If you pass a children element to an `UiButton` with `text` set, only the text will be rendered
-   */
-  text?: string;
-
-  /**
-   * The link to navigate to when the button is clicked  
-   * Uses `NuxtLink` under the hood for prefetching
-   */
-  link?: string;
-
-  /**
-   * The color of the button
-   */
-  color?: keyof typeof colorVars;
-
-  /**
-   * The hover color of the button  
-   * If not provided, defaults to the same as `color`
-   */
-  hoverColor?: keyof typeof colorVars;
-
-  /**
-   * The variant of the button  
-   * - `elevated` : Fully color the button, with a nice box shadow  
-   * - `outlined` : Adds a colored inner border with no background  
-   * - `tonal` : Tints the background with the provided color  
-   * - `flat` : Transparent background with no shadow  
-   * - `frosted` : Glassy frosted background with blur
-   * @default "elevated"
-   */
-  variant?: "elevated" | "outlined" | "tonal" | "flat" | "frosted";
-
-  /**
-   * Makes the button into a Floating Action Button  
-   * If enabled, will stick it to a corner of the screen  
-   * When no value is provided, it defaults to `bottom right`
-   */
-  fab?: boolean | "bottom right" | "bottom left" | "top right" | "top left";
-
-  /**
-   * Transforms the button into a circular shape with the icon displayed in the middle  
-   * No text can be rendered this way
-   */
-  icon?: Component;
-
-  /**
-   * Inserts an icon at before the text
-   */
-  prependIcon?: Component;
-
-  /**
-   * Inserts an icon at after the text
-   */
-  appendIcon?: Component;
-
-  /**
-   * Disables any interaction with the button
-   */
-  disabled?: boolean;
-
-  /**
-   * Aria label for accessibility
-   */
-  aria?: string;
-
-  /**
-   * Turns the button into an expandable icon button. Requires an `icon`  
-   * The button displays only the icon until hover/focus reveals the text on the right
-   */
-  expandable?: boolean;
-
-  /**
-   * If the button is in an expanded state (for expandable buttons)
-   */
-  expanded?: boolean;
-}>()
+const props = defineProps<UiButtonProps>()
 
 function fabClassBuilder(fab: boolean | string): string {
   if (typeof fab === "boolean") {
@@ -207,6 +122,13 @@ function fabClassBuilder(fab: boolean | string): string {
 
 const hasExpandableIcon = computed(() => Boolean(props.expandable && props.icon))
 const isExpanded = computed(() => Boolean(hasExpandableIcon.value && props.expanded))
+const linkExternal = computed(() => Boolean(props.link && (!props.link.startsWith("/") || props.link.startsWith("/docs/") || props.link.startsWith("/feeds/"))))
+const linkTarget = computed(() => (linkExternal.value
+  ? "_blank"
+  : "_self"))
+const linkIcon = computed(() => (linkExternal.value
+  ? arrowUpRight
+  : props.appendIcon))
 
 const classes = computed(() => [
   "ui-btn",
@@ -235,7 +157,7 @@ const classes = computed(() => [
   props.prependIcon && !hasExpandableIcon.value
     ? "ui-btn--icon-prepend"
     : "",
-  props.appendIcon && !hasExpandableIcon.value
+  linkIcon.value && !hasExpandableIcon.value
     ? "ui-btn--icon-append"
     : "",
   props.fab
@@ -245,22 +167,6 @@ const classes = computed(() => [
     ? "ui-btn--disabled"
     : "",
 ])
-
-const isLocal = computed(() => props.link !== undefined && props.link.startsWith("/"))
-const isLocalButNewTab = computed(() => props.link !== undefined && (props.link.startsWith("/docs/") || props.link.startsWith("/feeds/")))
-
-const linkTarget = computed(() => ((isLocal.value && !isLocalButNewTab.value)
-  ? "_self"
-  : "_blank"))
-const linkExternal = computed(() => !isLocal.value || isLocalButNewTab.value)
-
-function unFocus() {
-  const activeElement = document.activeElement as HTMLElement | null
-
-  if (activeElement) {
-    activeElement.blur()
-  }
-}
 </script>
 
 <style scoped lang="scss">
@@ -271,76 +177,69 @@ function unFocus() {
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: 0.25rem;
+  padding-inline: var(--button-inset);
+  border-radius: var(--button-inset);
+  font-weight: 600;
+  line-height: 1.3;
   cursor: pointer;
-  transition: all .2s;
   background-color: var(--surface);
   color: var(--text);
-  transition: color 0.25s ease-in-out, background-color 0.25s ease-in-out, box-shadow 0.25s ease-in-out;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, scale 180ms ease;
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(:disabled, .ui-btn--disabled):focus-visible {
+      scale: 1.035;
+    }
+
+    @media (hover: hover) {
+      &:not(:disabled, .ui-btn--disabled):hover {
+        scale: 1.035;
+      }
+
+      &:not(:disabled, .ui-btn--disabled):active {
+        scale: 0.98;
+      }
+    }
+  }
+
+  &:is(.ui-btn--elevated, .ui-btn--tonal, .ui-btn--frosted) {
+    box-shadow: var(--button-shadow);
+  }
 
   &--sm {
-    padding: 0 0.75rem;
+    --button-inset: 0.75rem;
     font-size: 0.75rem;
     min-height: 1.75rem;
     --ui-btn-height: 28px;
   }
 
   &--md {
-    padding: 0 1rem;
+    --button-inset: 0.875rem;
     font-size: 0.875rem;
     min-height: 2.25rem;
     --ui-btn-height: 36px;
   }
 
   &--lg {
-    padding: 0 1.25rem;
+    --button-inset: 1.125rem;
     font-size: 1rem;
     min-height: 2.75rem;
     --ui-btn-height: 44px;
   }
 
   &--elevated {
-    box-shadow: var(--shadow-md);
-    background-color: var(--surface);
+    background-color: rgb(from var(--surface) r g b / 72%);
+    backdrop-filter: blur(5px);
 
-    &.ui-btn--primary {
-      color: var(--dark-mode-bg);
-      background-color: var(--primary);
+    &:hover:not(:disabled) {
+      box-shadow: var(--button-shadow), inset 0 0 0 3rem rgb(from var(--text) r g b / 8%);
     }
 
-    &.ui-btn--secondary {
-      color: var(--dark-mode-bg);
-      background-color: var(--secondary);
-    }
-
-    &.ui-btn--accent {
-      color: var(--dark-mode-bg);
-      background-color: var(--accent);
-    }
-
-    &.ui-btn--error {
-      color: var(--dark-mode-bg);
-      background-color: var(--error);
-    }
-
-    &.ui-btn--info {
-      color: var(--dark-mode-bg);
-      background-color: var(--info);
-    }
-
-    &.ui-btn--success {
-      color: var(--dark-mode-bg);
-      background-color: var(--success);
-    }
-
-    &.ui-btn--warning {
-      color: var(--dark-mode-bg);
-      background-color: var(--warning);
-    }
-
-    &.ui-btn--text {
-      color: var(--dark-mode-bg);
-      background-color: var(--text);
+    @each $color in primary, secondary, accent, error, info, success, warning, text {
+      &.ui-btn--#{$color} {
+        color: var(--on-primary);
+        background-color: rgb(from var(--#{$color}) r g b / 86%);
+      }
     }
   }
 
@@ -417,8 +316,8 @@ function unFocus() {
     }
 
     &:hover,
-    &:focus-within {
-      color: var(--surface);
+    &:focus-visible {
+      color: var(--primary-text);
     }
 
     & .ui-btn--inside-text {
@@ -431,7 +330,7 @@ function unFocus() {
     box-shadow: none;
 
     &.ui-btn--primary {
-      color: var(--primary);
+      color: var(--primary-text);
     }
 
     &.ui-btn--secondary {
@@ -464,14 +363,17 @@ function unFocus() {
   }
 
   &--frosted {
-    background: var(--glass-bg);
-    backdrop-filter: var(--backdrop-filter);
-    border: var(--glass-border);
-    box-shadow: var(--glass-shadow);
+    position: relative;
+    isolation: isolate;
+    background: transparent;
     color: var(--text);
 
+    &:is(:hover, :focus-visible) .glass-surface {
+      background-color: var(--glass-hover);
+    }
+
     &.ui-btn--primary {
-      color: var(--primary);
+      color: var(--primary-text);
     }
 
     &.ui-btn--secondary {
@@ -510,7 +412,7 @@ function unFocus() {
   &--hover {
     &--primary:hover,
     &--primary:focus-within {
-      color: var(--primary);
+      color: var(--primary-text);
     }
 
     &--secondary:hover,
@@ -580,11 +482,10 @@ function unFocus() {
   }
 
   &--inside-text {
-    background-color: inherit;
     color: inherit;
   }
 
-  &--icon-only {
+  &.ui-btn--icon-only {
     border-radius: 50%;
     padding: 0.2em;
     height: 2em;
@@ -592,14 +493,20 @@ function unFocus() {
     font-size: 1.5em;
   }
 
-  &--icon-prepend {
-    grid-area: prepend;
-    margin-inline: calc(var(--ui-btn-height) / -9) calc(var(--ui-btn-height) / 9);
+  svg.ui-btn--icon-only {
+    width: 1em;
+    height: 1em;
   }
 
-  &--icon-append {
+  svg.ui-btn--icon-prepend {
+    grid-area: prepend;
+    margin-inline-end: calc(var(--ui-btn-height) / 9);
+  }
+
+  svg.ui-btn--icon-append {
     grid-area: append;
-    margin-inline: calc(var(--ui-btn-height) / 9) calc(var(--ui-btn-height) / -9);
+    margin-inline-start: calc(var(--ui-btn-height) / 9);
+    flex-shrink: 0;
   }
 
   & button {
@@ -649,7 +556,7 @@ function unFocus() {
     &:hover,
     &:focus-within,
     &.ui-btn--expandable--expanded {
-      border-radius: 999px;
+      border-radius: 1em;
 
       .ui-btn--expandable-text {
         max-width: 24rem;
@@ -658,13 +565,10 @@ function unFocus() {
       }
 
       .ui-btn--expandable-wrapper {
-        padding-inline: calc(var(--ui-btn-height) / 4);
+        padding-inline: 1em;
       }
     }
   }
 }
 
-.light .ui-btn:not(.ui-btn--frosted):not(.ui-btn--flat) {
-  color: var(--dark-mode-text);
-}
 </style>

@@ -7,25 +7,14 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+import type {
+  UiTabEmits,
+  UiTabProps,
+} from "~/types"
 
-  /**
-   * Label shown on the tab header button
-   */
-  text: string;
+const props = defineProps<UiTabProps>()
 
-  /**
-   * Unique value identifying the tab
-   */
-  value: string | number;
-
-  /**
-   * Currently active tab value
-   */
-  currentValue?: string | number | null;
-}>()
-
-const emit = defineEmits<(e: "select", value: string | number) => void>()
+const emit = defineEmits<UiTabEmits>()
 
 const isActive = computed(() => props.currentValue === props.value)
 

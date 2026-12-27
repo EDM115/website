@@ -8,17 +8,9 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
-  /**
-   * The value associated with this panel
-   */
-  value: string | number;
+import type { UiTabPanelProps } from "~/types"
 
-  /**
-   * Currently active tab value
-   */
-  currentValue?: string | number | null;
-}>()
+const props = defineProps<UiTabPanelProps>()
 
 const isActive = computed(() => props.currentValue === props.value)
 </script>

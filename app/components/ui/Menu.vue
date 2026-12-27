@@ -20,19 +20,11 @@
 </template>
 
 <script setup lang="ts">
+import type { UiMenuProps } from "~/types"
+
 const open = ref(false)
 
-defineProps<{
-  /**
-   * Use this to avoid closing the menu when clicking on the activator
-   */
-  clickToClose?: boolean;
-
-  /**
-   * Apply a frosted glass effect to the menu background
-   */
-  frosted?: boolean;
-}>()
+defineProps<UiMenuProps>()
 </script>
 
 <style scoped lang="scss">

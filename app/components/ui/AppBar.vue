@@ -19,17 +19,9 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
-  /**
-   * Whether the background gets transparent
-   */
-  invisible?: boolean;
+import type { UiAppBarProps } from "~/types"
 
-  /**
-   * Allow clicks to pass through the bar except on its controls
-   */
-  hitThrough?: boolean;
-}>()
+defineProps<UiAppBarProps>()
 </script>
 
 <style scoped lang="scss">

@@ -1,5 +1,5 @@
 <template>
-  <UiContainer style="align-items: center; display: flex; flex-direction: column;">
+  <div>
     <div
       v-if="pending"
       class="loading"
@@ -24,19 +24,24 @@
     <!-- eslint-disable vue/no-v-html -->
     <div
       v-else
+      ref="readme"
       class="markdown-body"
       v-html="renderedContent || ''"
     />
     <!-- eslint-enable vue/no-v-html -->
-  </UiContainer>
+  </div>
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
-  name: string;
-  branch?: string;
-  path?: string;
-}>()
+import type { Token } from "markdown-exit"
+
+import { headingLink } from "./headingLink"
+
+import type { UiReadmeRendererProps } from "~/types"
+
+useInlineCode(useTemplateRef("readme"))
+
+const props = defineProps<UiReadmeRendererProps>()
 
 const key = computed(() => `readme-html:${props.name}:${props.branch ?? "master"}`)
 
@@ -79,15 +84,14 @@ const {
 
     if (import.meta.server || import.meta.dev) {
       const [
-        { default: mdiLinkVariant },
         { default: slugify },
         { default: emojiRegex },
-        { default: hljs },
         { default: mditAnchor },
         { default: mditAttrs },
         { default: mditHljs },
         { default: mditLinkAttributes },
         { default: brOnEmptyLines },
+        { default: mdCode },
         { default: videoControls },
         { default: videoTag },
         { full: emoji },
@@ -104,17 +108,14 @@ const {
         { emojiToName },
         { createMarkdownExit },
       ] = await Promise.all([
-        import.meta.server
-          ? import("~icons/mdi/linkVariant?raw")
-          : Promise.resolve({ "default": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M10.59 13.41c.41.39.41 1.03 0 1.42c-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0a5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24a2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24m2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0a5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24a2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24a.973.973 0 0 1 0-1.42\"/></svg>" }),
         import("@sindresorhus/slugify"),
         import("emoji-regex-xs"),
-        import("highlight.js"),
         import("markdown-it-anchor"),
         import("markdown-it-attrs"),
         import("markdown-it-highlightjs"),
         import("markdown-it-link-attributes"),
         import("~/utils/mdBreaks"),
+        import("~/utils/mdCode"),
         import("~/utils/mdVideoControls"),
         import("~/utils/mdVideoTag"),
         import("markdown-it-emoji"),
@@ -133,8 +134,6 @@ const {
       ])
 
       const { cleanMarkdown } = await import("~/composables/useCleanMarkdown")
-
-      type Token = import("markdown-exit").Token
 
       const erx = emojiRegex()
 
@@ -165,10 +164,8 @@ const {
         linkify: true,
         typographer: true,
       })
-        .use(mditHljs, {
-          hljs,
-          inline: true,
-        })
+        .use(mditHljs, { inline: true })
+        .use(mdCode)
         .use(emoji, { shortcuts: {} })
         .use(mditAnchor, {
           slugify: (s) => slugify(demojifyToGithub(s)),
@@ -203,58 +200,61 @@ const {
       md.linkify.set({
         fuzzyLink: true, urlAuth: true,
       })
-      md.core.ruler.push("heading_copy_icon", (state) => {
+      md.core.ruler.push("heading_links", (state) => {
         const { tokens } = state
+        const fragments = new Map<string, string>()
 
         for (let i = 0; i < tokens.length; i++) {
-          if (tokens[i]?.type === "heading_open" && i + 1 < tokens.length) {
-            const inline = tokens[i + 1]
-            const id = tokens[i]?.attrGet("id") || ""
+          const heading = tokens[i]
 
-            const html = `
-              <span
-                class="header-copy-icon"
-                role="button"
-                data-slug="${id}"
-              >
-                ${mdiLinkVariant.replace(/<svg\b[^>]*>/i, "<svg>")}
-              </span>
-            `.trim()
+          if (heading?.type !== "heading_open") {
+            continue
+          }
 
-            const newToken = new state.Token("html_inline", "", 0)
+          const id = heading.attrGet("id")
+          const children = tokens[i + 1]?.children
 
-            newToken.content = html
-            inline?.children?.unshift(newToken)
+          if (!id || !children) {
+            continue
+          }
+
+          // GitHub fragments can retain accents, underscores and unsplit camel case
+          const alias = slugify(getTokensText(children), {
+            decamelize: false,
+            preserveCharacters: ["_"],
+            transliterate: false,
+          })
+          const fragment = `#${id}`
+          const source = md.normalizeLink(`#${alias}`)
+
+          fragments.set(fragment, fragment)
+
+          if (alias && !fragments.has(source)) {
+            fragments.set(source, fragment)
+          }
+
+          const newToken = new state.Token("html_inline", "", 0)
+
+          newToken.content = headingLink(id)
+          children.unshift(newToken)
+        }
+
+        // Resolve forward references only after every original heading ID is known
+        for (const token of tokens) {
+          for (const child of token.children ?? []) {
+            if (child.type !== "link_open") {
+              continue
+            }
+
+            const href = child.attrGet("href")
+            const target = href?.startsWith("#") && fragments.get(href)
+
+            if (target && target !== href) {
+              child.attrSet("href", target)
+            }
           }
         }
       })
-
-      md.renderer.rules.fence = (tokens, idx) => {
-        const token = tokens[idx]
-
-        if (!token) {
-          return ""
-        }
-
-        const langName = token.info.trim()
-        const isSupported = hljs.getLanguage(langName)
-
-        const highlightedCode = isSupported
-          ? hljs.highlight(token.content, { language: langName }).value
-          : hljs.highlightAuto(token.content).value
-
-        return `
-          <div class='code-block'>
-            <div class='code-block-header'>
-              <span class='code-block-lang'>${langName || "plaintext"}</span>
-              <button class='copy-code-button' type='button'>
-                Copy
-              </button>
-            </div>
-            <pre><code class='hljs ${langName}'>${highlightedCode}</code></pre>
-          </div>
-        `
-      }
 
       const src = cleanMarkdown(raw ?? "", props.name, branchUsed)
 
@@ -266,11 +266,6 @@ const {
     return "Client-side rendering is disabled, you should NOT see this."
   },
 )
-
-onMounted(() => {
-  useCopySlug()
-  useCopyCode()
-})
 </script>
 
 <style scoped lang="scss">

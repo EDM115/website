@@ -13,6 +13,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: "Checkout"
         uses: actions/checkout@v7
@@ -61,8 +63,13 @@ jobs:
           restore-keys: |
             old-nuxt-cache-${{ github.ref_name }}-
 
+      - name: "Prepare site data"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pnpm prebuild
+
       - name: "Build for edm115.eu.org"
-        run: pnpm prebuild && pnpm nuxt generate --preset static
+        run: pnpm nuxt generate --preset static
 
       - name: "Cleanup build"
         run: |

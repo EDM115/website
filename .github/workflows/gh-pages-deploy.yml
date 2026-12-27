@@ -13,6 +13,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: "Checkout"
         uses: actions/checkout@v7
@@ -52,8 +54,13 @@ jobs:
           restore-keys: |
             gh-pages-nuxt-cache-${{ github.ref_name }}-
 
+      - name: "Prepare site data"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pnpm prebuild
+
       - name: "Build for GitHub Pages"
-        run: pnpm prebuild && pnpm nuxt generate --preset github_pages
+        run: pnpm nuxt generate --preset github_pages
 
       - name: "Cleanup build"
         run: find ./.output/public -type f \( -name "*.gz" -o -name "*.br" \) -delete

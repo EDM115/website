@@ -7,19 +7,9 @@
 </template>
 
 <script setup lang="ts">
-import type { Component } from "vue"
+import type { UiIconProps } from "~/types"
 
-const props = defineProps<{
-  /**
-   * The icon component to render
-   */
-  icon?: Component;
-
-  /**
-   * The size of the icon, ex "1em", "24px", "1.5rem", ... Defaults to "1em"
-   */
-  size?: string;
-}>()
+const props = defineProps<UiIconProps>()
 
 const computedSize = computed(() => props.size || "1em")
 </script>

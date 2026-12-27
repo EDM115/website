@@ -10,13 +10,9 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+import type { UiDividerProps } from "~/types"
 
-  /**
-   * Makes the divider vertical
-   */
-  vertical?: boolean;
-}>()
+defineProps<UiDividerProps>()
 </script>
 
 <style scoped lang="scss">

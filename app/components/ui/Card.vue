@@ -22,31 +22,9 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+import type { UiCardProps } from "~/types"
 
-  /**
-   * Visual style of the card surface
-   * - `elevated` : default with shadow
-   * - `outlined` : inner border, subtle bg
-   * - `flat` : no shadow, transparent bg
-   */
-  variant?: "elevated" | "outlined" | "flat";
-
-  /**
-   * Maximum width for the card container (px or any CSS size)
-   */
-  maxWidth?: string | number;
-
-  /**
-   * Display or not the actions slot
-   */
-  actions?: boolean;
-
-  /**
-   * Small variant, no content padding
-   */
-  small?: boolean;
-}>()
+const props = defineProps<UiCardProps>()
 
 const classes = computed(() => [
   "ui-card",

@@ -4,81 +4,11 @@ import type {
   Token,
 } from "markdown-exit"
 
-type VideoAttributeValue = boolean | number | string | null | undefined
-
-type VideoAttributeRecord = Record<string, VideoAttributeValue>
-
-export interface MarkdownVideoTagOptions {
-  /**
-   * Add a `controls` attribute to generated `<video>` tags.
-   *
-   * @default true
-   */
-  controls?: boolean;
-
-  /**
-   * Add a `preload` attribute. Set to `false` to omit it.
-   *
-   * @default "metadata"
-   */
-  preload?: "auto" | "metadata" | "none" | false;
-
-  /**
-   * Add an `autoplay` attribute.
-   *
-   * @default false
-   */
-  autoplay?: boolean;
-
-  /**
-   * Add a `loop` attribute.
-   *
-   * @default false
-   */
-  loop?: boolean;
-
-  /**
-   * Add a `muted` attribute.
-   *
-   * @default false
-   */
-  muted?: boolean;
-
-  /**
-   * Add a `playsinline` attribute.
-   *
-   * @default true
-   */
-  playsInline?: boolean;
-
-  /**
-   * Add a `poster` attribute.
-   */
-  poster?: string;
-
-  /**
-   * Extra class names for generated `<video>` tags.
-   */
-  className?: string;
-
-  /**
-   * Extra attributes for generated `<video>` tags.
-   */
-  attrs?: VideoAttributeRecord;
-
-  /**
-   * Copy the video label into `aria-label` when the video has no explicit aria label.
-   *
-   * @default true
-   */
-  labelAsAriaLabel?: boolean;
-
-  /**
-   * Validate the parsed video source before emitting a token.
-   * Defaults to the markdown-exit link validator.
-   */
-  validateSrc?: (src: string) => boolean;
-}
+import type {
+  MarkdownVideoTagOptions,
+  ResolvedVideoOptions,
+  VideoAttributeValue,
+} from "../types.ts"
 
 const questionMarkCode = "?".charCodeAt(0)
 const openBracketCode = "[".charCodeAt(0)
@@ -216,7 +146,7 @@ function setAttribute(token: Token, name: string, value: VideoAttributeValue) {
     : String(value))
 }
 
-function applyVideoOptions(token: Token, options: Required<Omit<MarkdownVideoTagOptions, "attrs" | "className" | "poster" | "validateSrc">> & Pick<MarkdownVideoTagOptions, "attrs" | "className" | "poster">) {
+function applyVideoOptions(token: Token, options: ResolvedVideoOptions) {
   setAttribute(token, "controls", options.controls)
   setAttribute(token, "preload", options.preload)
   setAttribute(token, "autoplay", options.autoplay)
