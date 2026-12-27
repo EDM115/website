@@ -22,13 +22,14 @@ export function usePageMetadata({
     articleTag: tags,
   })
 
-  const [src] = defineOgImage("SystemOgImageTakumi", {
+  // Some builds disables OG images, so defineOgImage returns nothing
+  const src = defineOgImage("SystemOgImageTakumi", {
     title: title(),
     description: description(),
     path,
     image,
     glowColor,
-  })
+  })?.[0]
 
   // zeroRuntime has no image resolver in the static site, so carry the generated URL in each route's payload
   if (import.meta.prerender && src) {
