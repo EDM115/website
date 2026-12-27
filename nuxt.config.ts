@@ -60,6 +60,8 @@ function getTokensText(tokens: Token[]) {
     .join("")
 }
 
+const legacyMirror = process.env["LEGACY_MIRROR"] === "true"
+
 export default defineNuxtConfig({
   modules: [
     "@nuxt/eslint",
@@ -164,6 +166,8 @@ export default defineNuxtConfig({
   },
   devServer: { port: 8888 },
   future: { typescriptBundlerResolution: true },
+  // Share component stylesheets across prerendered pages instead of embedding the same CSS in every HTML file
+  features: { inlineStyles: false },
   experimental: {
     asyncContext: true,
     buildCache: true,
@@ -390,7 +394,7 @@ export default defineNuxtConfig({
     },
     database: false,
     describedby: true,
-    enabled: true,
+    enabled: !legacyMirror,
     llmsTxt: {
       markdownLinks: true,
     },
@@ -470,7 +474,7 @@ export default defineNuxtConfig({
         weight: 400,
         style: "normal",
         preload: false,
-        global: true,
+        global: !legacyMirror,
       },
       {
         name: "STIX Two Math",
@@ -478,7 +482,7 @@ export default defineNuxtConfig({
         weight: 400,
         style: "normal",
         preload: false,
-        global: true,
+        global: !legacyMirror,
       },
     ],
     processCSSVariables: true,
@@ -534,7 +538,7 @@ export default defineNuxtConfig({
       height: 1080,
       width: 1920,
     },
-    enabled: true,
+    enabled: !legacyMirror,
     security: {
       renderTimeout: 30_000,
     },

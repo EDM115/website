@@ -222,8 +222,11 @@ import play from "~icons/lucide/play"
 import github from "~icons/simple-icons/github"
 import spotify from "~icons/simple-icons/spotify"
 
+import { joinURL } from "ufo"
+
 import type { RouenPalette } from "~/types"
 
+const { app } = useRuntimeConfig()
 const { t } = useI18n()
 const mounted = useMounted()
 const homeWordmark = useHomeWordmark()
@@ -274,9 +277,9 @@ watch([ isDark, motion ], async ([ dark, preference ], _, onCleanup) => {
 
   const sheet = new Image()
 
-  sheet.src = `/img/rouen/${next}${preference === "reduce"
+  sheet.src = joinURL(app.baseURL, `img/rouen/${next}${preference === "reduce"
     ? ""
-    : "-motion"}.webp`
+    : "-motion"}.webp`)
 
   try {
     await sheet.decode()
