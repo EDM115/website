@@ -884,7 +884,7 @@
     "name": "dracula/obsidian",
     "description": "The bounding box of inline code blocks is slightly offset to the bottom",
     "type": "issue",
-    "state": "open",
+    "state": "ignored",
     "link": "https://github.com/dracula/obsidian/issues/52"
   },
   {
@@ -1108,7 +1108,7 @@
     "name": "Rectify11/Installer",
     "description": "[BUG] Can't install updates from commits semver",
     "type": "issue",
-    "state": "closed",
+    "state": "ignored",
     "link": "https://github.com/Rectify11/Installer/issues/603"
   },
   {
@@ -1232,3 +1232,4 @@
     "link": "https://github.com/matafokka/ExcelDarkThemeFix/issues/10"
   }
 ]
+
